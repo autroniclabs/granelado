@@ -211,19 +211,19 @@
 ### Tarefa 13: Relatório de movimentações e exportação (R17, R20)
 
 **Arquivos:**
-- Criar: `supabase/migrations/0011_reports.sql`, `supabase/tests/100_reports.sql`, `src/lib/csv.ts`, `src/lib/csv.test.ts`, `src/app/(app)/relatorios/movimentacoes/page.tsx`.
+- Criar: `supabase/migrations/0012_reports.sql`, `supabase/tests/100_reports.sql`, `src/lib/csv.ts`, `src/lib/csv.test.ts`, `src/app/(app)/relatorios/movimentacoes/page.tsx`.
 
 **Interfaces:**
 - Consome: `movements`, `groups`, `products`, `orders`, `profiles`.
 - Produz (SQL): `movement_report(p_from date, p_to date, p_user int default null, p_product uuid default null, p_group int default null, p_type movement_type default null) returns table(order_number int, group_code int, sku text, product_name text, moved_at timestamptz, reason text, user_label text, qty numeric)` — exige `reports`; datas no fuso da loja; `user_label` = `lpad(user_code::text,4,'0') || ' - ' || name`; ordenado por `moved_at`; índices em `movements(store_id, created_at)`, `(store_id, user_id, created_at)`, `(store_id, group_id)`. TS: `toCsv(rows: Record<string, string|number|null>[], headers: string[]): string` (separador `;`, aspas e quebras de linha escapadas, UTF-8 com BOM para o Excel).
 
-- [ ] **Passo 1: Testes.** pgTAP: um pedido que consumiu dois grupos gera duas linhas com o mesmo número de pedido; venda tem `reason` nulo e pedido preenchido; inclusão tem pedido nulo e quantidade positiva; filtros por usuário, produto, grupo e tipo são combináveis; período é obrigatório (nulo → erro); grupo excluído continua aparecendo; seller não consegue. Vitest: `toCsv` escapa `;`, aspas e `\n` em motivo e nome.
+- [ ] **Passo 1: Testes.** pgTAP: um pedido que consumiu dois grupos gera duas linhas com o mesmo número de pedido; venda tem `reason` nulo e pedido preenchido; inclusão tem pedido nulo e quantidade positiva; filtros por usuário, produto, grupo e tipo são combináveis; período é obrigatório (nulo → erro); grupo excluído continua aparecendo; seller não consegue. Vitest: `toCsv` escapa `;`, aspas e `\n` em motivo e nome. O CSV também neutraliza textos que começam com `=`, `+`, `-` ou `@` (fórmulas de planilha). A tela mostra as 500 primeiras linhas com aviso; a planilha baixa tudo em lotes de 1.000 (provado com 1.100 linhas extras). Erros: `periodo_obrigatorio`, `periodo_invalido`.
 - [ ] **Passo 2–4:** falhar, implementar, passar. A página exige período e oferece filtros e botão "Baixar planilha". **Passo 5:** commit `feat: relatório de movimentações com filtros e CSV`.
 
 ### Tarefa 14: Relatório de fim de expediente (R8)
 
 **Arquivos:**
-- Criar: `supabase/migrations/0012_eod.sql`, `supabase/tests/110_eod.sql`, `src/app/(app)/relatorios/fim-de-expediente/page.tsx`.
+- Criar: `supabase/migrations/0013_eod.sql`, `supabase/tests/110_eod.sql`, `src/app/(app)/relatorios/fim-de-expediente/page.tsx`.
 
 **Interfaces:**
 - Consome: `orders`, `movements`, `audit_log`, `pending_orders`.
@@ -234,7 +234,7 @@
 ### Tarefa 15: Auditoria por leitura de etiquetas (R21)
 
 **Arquivos:**
-- Criar: `supabase/migrations/0013_audit.sql`, `supabase/tests/120_audit.sql`, `src/app/(app)/auditoria/page.tsx`, `src/app/(app)/auditoria/[id]/page.tsx`.
+- Criar: `supabase/migrations/0014_audit.sql`, `supabase/tests/120_audit.sql`, `src/app/(app)/auditoria/page.tsx`, `src/app/(app)/auditoria/[id]/page.tsx`.
 
 **Interfaces:**
 - Consome: `groups`, `resolve_group`, `movements`.
@@ -252,7 +252,7 @@
 ### Tarefa 16: Estado de acesso, tolerância e bloqueio (R15)
 
 **Arquivos:**
-- Criar: `src/lib/access.ts`, `src/lib/access.test.ts`, `supabase/migrations/0014_access.sql`, `supabase/tests/130_access.sql`, `src/components/GraceBanner.tsx`; modificar `src/proxy.ts` (nesta versão do Next o "middleware" se chama "proxy"), `src/app/primeiro-acesso/`, `src/lib/supabase/admin.ts`.
+- Criar: `src/lib/access.ts`, `src/lib/access.test.ts`, `supabase/migrations/0015_access.sql`, `supabase/tests/130_access.sql`, `src/components/GraceBanner.tsx`; modificar `src/proxy.ts` (nesta versão do Next o "middleware" se chama "proxy"), `src/app/primeiro-acesso/`, `src/lib/supabase/admin.ts`.
 
 **Interfaces:**
 - Produz (TS): `accessState(accessUntil: Date, now: Date): { state: 'active' | 'grace' | 'blocked'; daysLeft: number }` — `active` até `accessUntil`; `grace` pelos 3 dias seguintes; depois `blocked`. SQL: `store_access_state(p_store uuid) returns text` com a mesma regra; toda função de estoque e de pedido recusa loja `blocked` (exceto consulta e relatórios). O `GraceBanner` mostra "seu acesso será bloqueado em X dias" durante a tolerância; o middleware leva loja bloqueada para uma tela de aviso com os dados de contato do dono.
@@ -263,7 +263,7 @@
 ### Tarefa 17: Painel do dono, pagamentos manuais e convites de parceiros (R15, R16)
 
 **Arquivos:**
-- Criar: `supabase/migrations/0015_owner.sql`, `supabase/tests/140_owner.sql`, `src/app/(owner)/dono/page.tsx`, `src/app/(owner)/dono/actions.ts`, `src/app/convite/[token]/page.tsx`.
+- Criar: `supabase/migrations/0016_owner.sql`, `supabase/tests/140_owner.sql`, `src/app/(owner)/dono/page.tsx`, `src/app/(owner)/dono/actions.ts`, `src/app/convite/[token]/page.tsx`.
 
 **Interfaces:**
 - Consome: `stores`, `profiles`, `audit_log`, `register_store`.
