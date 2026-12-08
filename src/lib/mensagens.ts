@@ -11,6 +11,8 @@ const MENSAGENS: Record<string, string> = {
   sem_permissao: "Você não tem permissão para fazer isso.",
   ninguem_vira_gestor: "Não é possível cadastrar outro gestor.",
   nao_pode_desativar_a_si_mesmo: "Você não pode inativar a si mesmo.",
+  quantidades_invalidas: "As quantidades (fração mínima, máximo e conversão) precisam ser maiores que zero.",
+  produto_nao_encontrado: "Produto não encontrado.",
   usuario_nao_encontrado: "Usuário não encontrado.",
   gestor_nao_editavel: "O gestor não pode ser alterado por aqui.",
 };
