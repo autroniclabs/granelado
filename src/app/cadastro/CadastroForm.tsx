@@ -8,10 +8,10 @@ import { createBrowserClient } from "@/lib/supabase/browser";
 type Passo = "email" | "codigo" | "dados" | "pronto";
 
 // Cadastro da loja (R14): 1) e-mail, 2) código de 6 dígitos, 3) dados da loja e senha.
-export default function CadastroForm() {
+export default function CadastroForm({ convite }: { convite?: { token: string; email: string } }) {
   const supabase = useMemo(() => createBrowserClient(), []);
   const [passo, setPasso] = useState<Passo>("email");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(convite?.email ?? "");
   const [codigo, setCodigo] = useState("");
   const [cnpj, setCnpj] = useState("");
   const [empresa, setEmpresa] = useState("");
@@ -58,13 +58,16 @@ export default function CadastroForm() {
       setOcupado(false);
       return setErro("Não foi possível guardar a senha. Use uma senha mais forte.");
     }
-    const { error } = await supabase.rpc("register_store", {
+    const dados = {
       p_cnpj: normalizeCnpj(cnpj),
       p_company: empresa,
       p_responsible: responsavel,
       p_phone: celular,
       p_accepted_terms: termos,
-    });
+    };
+    const { error } = convite
+      ? await supabase.rpc("accept_invite", { p_token: convite.token, ...dados })
+      : await supabase.rpc("register_store", dados);
     setOcupado(false);
     if (error) return setErro(mensagemDeErro(error.message));
     setPasso("pronto");
@@ -80,7 +83,7 @@ export default function CadastroForm() {
           <p>Informe o seu e-mail. Enviaremos um código de 6 dígitos para confirmar.</p>
           <label>
             E-mail
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            <input type="email" required readOnly={!!convite} value={email} onChange={(e) => setEmail(e.target.value)} />
           </label>
           <button type="submit" disabled={ocupado}>Enviar código</button>
         </form>
@@ -129,7 +132,7 @@ export default function CadastroForm() {
       )}
 
       {passo === "pronto" && (
-        <p>Loja cadastrada! Você tem 21 dias de teste. <a href="/login">Entrar</a></p>
+        <p>Loja cadastrada! {convite ? "Seu acesso de parceiro já está liberado." : "Você tem 21 dias de teste."} <a href="/login">Entrar</a></p>
       )}
     </main>
   );
