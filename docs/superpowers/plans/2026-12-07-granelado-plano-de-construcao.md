@@ -227,7 +227,7 @@
 
 **Interfaces:**
 - Consome: `orders`, `movements`, `audit_log`, `pending_orders`.
-- Produz: `end_of_day_report(p_date date) returns jsonb` com `{pending_orders, inclusions, exceptions}` (exceções = avisos de grupo aberto ignorado e tentativas de etiqueta inválida); exige `reports`.
+- Produz: `end_of_day_report(p_date date) returns jsonb` com `{pending_orders, inclusions, exceptions}` (exceções = avisos de grupo aberto ignorado e tentativas de etiqueta inválida); exige `reports`. `p_date` nulo = hoje no fuso da loja; o dia é o dia local da loja; `pending_orders` traz os pedidos **do dia** ainda aguardando pagamento (os de dias anteriores seguem no caixa); cada exceção tem `kind` (`aviso_grupo_aberto_ignorado` ou `etiqueta_invalida`), hora, usuário e detalhe. Existe também `src/app/(app)/relatorios/layout.tsx` com atalhos entre os dois relatórios.
 
 - [ ] **Passo 1: Teste pgTAP:** pedido não liberado do dia aparece em `pending_orders`; inclusão do dia aparece; aviso ignorado aparece em `exceptions`; dia sem eventos devolve listas vazias. **Passo 2–4:** falhar, implementar, passar. **Passo 5:** commit `feat: relatório de fim de expediente`.
 
