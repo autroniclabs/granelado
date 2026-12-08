@@ -17,6 +17,8 @@ const MENSAGENS: Record<string, string> = {
   fracao_invalida: "A quantidade precisa ser múltipla da menor fração do produto.",
   quantidade_invalida: "A quantidade precisa ser maior que zero.",
   copias_invalidas: "O número de cópias da etiqueta precisa ser pelo menos 1.",
+  saldo_insuficiente: "A quantidade é maior que o saldo do grupo.",
+  etiqueta_invalida: "Etiqueta inválida ou já fora do estoque. Retire e descarte esta etiqueta.",
   produto_inativo: "Este produto está inativo.",
   produto_nao_encontrado: "Produto não encontrado.",
   usuario_nao_encontrado: "Usuário não encontrado.",
