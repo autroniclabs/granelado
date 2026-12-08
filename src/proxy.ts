@@ -34,7 +34,8 @@ export async function proxy(request: NextRequest) {
   // Loja com o acesso vencido além da tolerância (R15): só a tela de aviso.
   const caminho = request.nextUrl.pathname;
   if (data.user && !PUBLICAS.includes(caminho) && !caminho.startsWith("/convite/") && caminho !== "/bloqueado" && !caminho.startsWith("/dono")) {
-    const { data: acesso } = await supabase.rpc("my_access");
+    // Presença: o banco grava no máximo uma vez por minuto (aparece como "online" no painel do dono).
+    const [{ data: acesso }] = await Promise.all([supabase.rpc("my_access"), supabase.rpc("touch_presence")]);
     if (Array.isArray(acesso) && acesso[0]?.state === "blocked") {
       return NextResponse.redirect(new URL("/bloqueado", request.url));
     }

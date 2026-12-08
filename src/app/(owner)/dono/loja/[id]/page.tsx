@@ -6,7 +6,7 @@ import { TrocarCnpj, TrocarGestor } from "../../DonoForms";
 export const metadata = { title: "Loja — Painel do dono" };
 
 type Props = { params: Promise<{ id: string }> };
-type Pessoa = { user_id: string; user_code: number; name: string; role: string; active: boolean };
+type Pessoa = { user_id: string; user_code: number; name: string; role: string; active: boolean; online: boolean };
 const NIVEIS: Record<string, string> = { manager: "Gestor", supervisor: "Supervisor", seller: "Vendedor", cashier: "Caixa" };
 
 export default function LojaPage(props: Props) {
@@ -20,7 +20,6 @@ export default function LojaPage(props: Props) {
 async function Loja({ params }: Props) {
   const { id } = await params;
   const supabase = await createServerClient();
-  // Abrir o detalhe é um acesso de suporte: o banco registra no log da loja.
   const { data, error } = await supabase.rpc("owner_store_detail", { p_store: id });
   if (error) {
     return (
@@ -36,14 +35,18 @@ async function Loja({ params }: Props) {
     <main style={{ margin: "2rem auto", maxWidth: 900, padding: "0 1rem" }}>
       <p><a href="/dono">Voltar ao painel</a></p>
       <h1>Loja</h1>
-      <p>Este acesso de suporte ficou registrado no log da loja.</p>
+      <p>Verde: usou o sistema nos últimos 5 minutos. Cinza: não está online.</p>
 
       <h2>Pessoas</h2>
       <table>
-        <thead><tr><th>Código</th><th>Nome</th><th>Nível</th><th>Situação</th></tr></thead>
+        <thead><tr><th></th><th>Código</th><th>Nome</th><th>Nível</th><th>Situação</th></tr></thead>
         <tbody>
           {pessoas.map((p) => (
             <tr key={p.user_id}>
+              <td>
+                <span role="img" aria-label={p.online ? "online" : "offline"} title={p.online ? "online" : "offline"}
+                  style={{ display: "inline-block", width: 12, height: 12, borderRadius: "50%", background: p.online ? "#2e9e4f" : "#b5b5b5" }} />
+              </td>
               <td>{String(p.user_code).padStart(4, "0")}</td><td>{p.name}</td><td>{NIVEIS[p.role] ?? p.role}</td><td>{p.active ? "Ativa" : "Inativa"}</td>
             </tr>
           ))}

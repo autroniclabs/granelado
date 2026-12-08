@@ -1,3 +1,4 @@
+import NomearGestorBotao from "./NomearGestorBotao";
 import { Suspense } from "react";
 import { createServerClient } from "@/lib/supabase/server";
 import { formatUser } from "@/lib/formatUser";
@@ -30,6 +31,9 @@ async function ListaDeUsuarios() {
     .select("user_id, user_code, name, role, active")
     .order("user_code");
 
+  const { data: auth } = await supabase.auth.getUser();
+  const souGestor = pessoas?.some((p) => p.user_id === auth.user?.id && p.role === "manager") ?? false;
+
   if (!pessoas || pessoas.length === 0) {
     return (
       <main style={{ maxWidth: 720, margin: "2rem auto", padding: "0 1rem" }}>
@@ -59,6 +63,7 @@ async function ListaDeUsuarios() {
               <td>{p.active ? "Ativo" : "Inativo"}</td>
               {pode && (
                 <td>
+                  {p.role !== "manager" && souGestor && p.active && <NomearGestorBotao usuario={p.user_id} nome={p.name} />}
                   {p.role !== "manager" && (
                     <form action={alternarAtivo}>
                       <input type="hidden" name="usuario" value={p.user_id} />

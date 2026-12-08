@@ -78,7 +78,7 @@ select is((select string_agg(name || ':' || role, ',' order by user_code) from p
 
 -- Suporte
 select is(jsonb_array_length(public.owner_store_detail('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa')->'users'), 2, 'detalhe mostra as pessoas da loja');
-select is((select count(*)::int from public.audit_log where action = 'dono_suporte_acesso'), 1, 'acesso de suporte grava log');
+select is((select count(*)::int from public.audit_log where action = 'dono_suporte_acesso'), 0, 'abrir o detalhe nao grava log de suporte');
 
 -- Convites
 create temp table t_conv as select
