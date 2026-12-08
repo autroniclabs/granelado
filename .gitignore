@@ -16,3 +16,11 @@ supabase/.temp/
 Thumbs.db
 .vscode/
 .claude/
+
+# Next.js / Vercel
+.vercel
+*.tsbuildinfo
+/coverage
+/build
+*.pem
+npm-debug.log*
