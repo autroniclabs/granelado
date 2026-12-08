@@ -9,6 +9,10 @@ const MENSAGENS: Record<string, string> = {
   cnpj_invalido: "CNPJ inválido. Confira os números e letras digitados.",
   cnpj_ja_cadastrado: "Este CNPJ já está cadastrado.",
   sem_permissao: "Você não tem permissão para fazer isso.",
+  ninguem_vira_gestor: "Não é possível cadastrar outro gestor.",
+  nao_pode_desativar_a_si_mesmo: "Você não pode inativar a si mesmo.",
+  usuario_nao_encontrado: "Usuário não encontrado.",
+  gestor_nao_editavel: "O gestor não pode ser alterado por aqui.",
 };
 
 /** Mensagem em português para um código de erro do banco; texto genérico se não conhecemos o código. */

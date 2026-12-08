@@ -96,15 +96,15 @@
 ### Tarefa 5: Usuários da loja e login
 
 **Arquivos:**
-- Criar: `supabase/migrations/0004_users.sql`, `supabase/tests/40_users.sql`, `src/app/(app)/usuarios/page.tsx`, `src/app/(app)/usuarios/actions.ts`, `src/app/login/page.tsx`, `src/middleware.ts`.
+- Criar: `supabase/migrations/0004_users.sql`, `supabase/tests/40_users.sql`, `src/app/(app)/usuarios/page.tsx`, `src/app/(app)/usuarios/actions.ts`, `src/app/login/page.tsx`, `src/proxy.ts` (nesta versão do Next o "middleware" se chama "proxy"), `src/app/primeiro-acesso/`, `src/lib/supabase/admin.ts`.
 
 **Interfaces:**
 - Consome: `has_permission`, `next_counter`, `write_log`.
-- Produz: SQL `create_profile(p_user uuid, p_store uuid, p_name text, p_role user_role, p_phone text) returns int` (executável só pela service role; devolve `user_code`); `set_user_active(p_user uuid, p_active bool) returns void` (exige `manage_users`); TS `formatUser(code: number, name: string): string` → `"0007 - Maria Souza"` (4 dígitos com zeros à esquerda). Login por e-mail e senha; `middleware.ts` redireciona para `/login` sem sessão.
+- Produz: SQL `create_profile(p_user uuid, p_store uuid, p_name text, p_role user_role, p_phone text) returns int` (executável só pela service role; devolve `user_code`); `set_user_active(p_user uuid, p_active bool) returns void` (exige `manage_users`); TS `formatUser(code: number, name: string): string` → `"0007 - Maria Souza"` (4 dígitos com zeros à esquerda). Login por e-mail e senha; `proxy.ts` redireciona para `/login` sem sessão.
 
 - [ ] **Passo 1: Testes.** Vitest: `formatUser(7,'Maria Souza') === '0007 - Maria Souza'`. pgTAP: dois usuários na mesma loja recebem códigos 2 e 3 (o 1 é do gestor); inativar usuário não libera o código; usuário inativo não consegue chamar nenhuma função de estoque.
-- **Login do dono da plataforma:** o dono entra pela **mesma tela de login** (e-mail e senha) e não tem loja nem perfil. Criação da conta: o dono se cadastra uma vez no Supabase Auth e o construtor roda **uma vez**, no editor SQL do Supabase, `insert into platform_owners (user_id) select id from auth.users where email = '<e-mail do dono>'` (roteiro em `docs/publicacao.md`, Tarefa 19). Depois do login, `middleware.ts` envia o dono para `/dono` (Tarefa 17) e quem tem perfil para `/`; o dono **nunca** é bloqueado por fim de acesso (Tarefa 16) e não recebe permissões de loja. Teste pgTAP: `is_owner()` é verdadeiro para o dono e falso para usuários de loja, e um usuário de loja não consegue se inserir em `platform_owners`.
-- [ ] **Passo 2–4:** falhar, implementar, passar. Convite do usuário é feito por server action com a service role (`auth.admin.inviteUserByEmail`) seguida de `create_profile`.
+- **Login do dono da plataforma:** o dono entra pela **mesma tela de login** (e-mail e senha) e não tem loja nem perfil. Criação da conta: o dono se cadastra uma vez no Supabase Auth e o construtor roda **uma vez**, no editor SQL do Supabase, `insert into platform_owners (user_id) select id from auth.users where email = '<e-mail do dono>'` (roteiro em `docs/publicacao.md`, Tarefa 19). Depois do login, a própria tela de login envia o dono para `/dono` (Tarefa 17) e quem tem perfil para `/`; o dono **nunca** é bloqueado por fim de acesso (Tarefa 16) e não recebe permissões de loja. Teste pgTAP: `is_owner()` é verdadeiro para o dono e falso para usuários de loja, e um usuário de loja não consegue se inserir em `platform_owners`.
+- [ ] **Passo 2–4:** falhar, implementar, passar. O gestor cadastra a pessoa por server action com a service role (`auth.admin.createUser` com e-mail já confirmado, seguida de `create_profile`); a pessoa define a senha em `/primeiro-acesso` (e-mail → código de 6 dígitos → senha), a mesma página serve para "esqueci a senha". Escolha tomada para reaproveitar o código já testado do cadastro em vez do link de convite do Supabase.
 - [ ] **Passo 5:** commit `feat: usuários da loja e login`.
 
 ---
@@ -251,7 +251,7 @@
 ### Tarefa 16: Estado de acesso, tolerância e bloqueio (R15)
 
 **Arquivos:**
-- Criar: `src/lib/access.ts`, `src/lib/access.test.ts`, `supabase/migrations/0013_access.sql`, `supabase/tests/130_access.sql`, `src/components/GraceBanner.tsx`; modificar `src/middleware.ts`.
+- Criar: `src/lib/access.ts`, `src/lib/access.test.ts`, `supabase/migrations/0013_access.sql`, `supabase/tests/130_access.sql`, `src/components/GraceBanner.tsx`; modificar `src/proxy.ts` (nesta versão do Next o "middleware" se chama "proxy"), `src/app/primeiro-acesso/`, `src/lib/supabase/admin.ts`.
 
 **Interfaces:**
 - Produz (TS): `accessState(accessUntil: Date, now: Date): { state: 'active' | 'grace' | 'blocked'; daysLeft: number }` — `active` até `accessUntil`; `grace` pelos 3 dias seguintes; depois `blocked`. SQL: `store_access_state(p_store uuid) returns text` com a mesma regra; toda função de estoque e de pedido recusa loja `blocked` (exceto consulta e relatórios). O `GraceBanner` mostra "seu acesso será bloqueado em X dias" durante a tolerância; o middleware leva loja bloqueada para uma tela de aviso com os dados de contato do dono.

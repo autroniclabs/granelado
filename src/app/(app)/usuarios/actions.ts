@@ -1,0 +1,64 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { createServerClient } from "@/lib/supabase/server";
+import { mensagemDeErro } from "@/lib/mensagens";
+
+export type Resultado = { ok: boolean; mensagem: string } | null;
+
+const NIVEIS_CONVIDAVEIS = ["supervisor", "seller", "cashier"];
+
+/**
+ * Cadastra uma pessoa na loja de quem está logado. Quem pode: só quem tem a permissão
+ * "manage_users" (conferida no banco). A pessoa depois define a própria senha em /primeiro-acesso.
+ */
+export async function cadastrarUsuario(_anterior: Resultado, formData: FormData): Promise<Resultado> {
+  const supabase = await createServerClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return { ok: false, mensagem: mensagemDeErro("nao_autenticado") };
+
+  const { data: pode } = await supabase.rpc("has_permission", { p_key: "manage_users" });
+  if (!pode) return { ok: false, mensagem: mensagemDeErro("sem_permissao") };
+
+  const { data: meu } = await supabase.from("profiles").select("store_id").eq("user_id", auth.user.id).single();
+  if (!meu) return { ok: false, mensagem: mensagemDeErro("sem_permissao") };
+
+  const nome = String(formData.get("nome") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const celular = String(formData.get("celular") ?? "").trim();
+  const nivel = String(formData.get("nivel") ?? "");
+  if (!nome || !email || !celular) return { ok: false, mensagem: mensagemDeErro("campos_obrigatorios") };
+  if (!NIVEIS_CONVIDAVEIS.includes(nivel)) return { ok: false, mensagem: mensagemDeErro("ninguem_vira_gestor") };
+
+  const admin = createAdminClient();
+  const { data: criado, error: erroAuth } = await admin.auth.admin.createUser({ email, email_confirm: true });
+  if (erroAuth || !criado.user) {
+    return { ok: false, mensagem: "Não foi possível cadastrar este e-mail. Ele pode já estar em uso." };
+  }
+
+  const { error } = await admin.rpc("create_profile", {
+    p_user: criado.user.id,
+    p_store: meu.store_id,
+    p_name: nome,
+    p_role: nivel,
+    p_phone: celular,
+  });
+  if (error) {
+    await admin.auth.admin.deleteUser(criado.user.id); // não deixa conta solta sem loja
+    return { ok: false, mensagem: mensagemDeErro(error.message) };
+  }
+
+  revalidatePath("/usuarios");
+  return { ok: true, mensagem: `${nome} cadastrado(a). Peça para abrir a página "Primeiro acesso" e usar o e-mail ${email}.` };
+}
+
+/** Ativa ou inativa uma pessoa da loja (a regra e a permissão estão no banco). */
+export async function alternarAtivo(formData: FormData): Promise<void> {
+  const supabase = await createServerClient();
+  await supabase.rpc("set_user_active", {
+    p_user: String(formData.get("usuario")),
+    p_active: formData.get("ativar") === "1",
+  });
+  revalidatePath("/usuarios");
+}
