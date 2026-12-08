@@ -1,0 +1,18 @@
+# Dependências e builds
+node_modules/
+.next/
+out/
+dist/
+
+# Segredos: nunca vão para o GitHub
+.env
+.env.local
+.env.*.local
+supabase/.env
+supabase/.temp/
+
+# Sistema e editor
+.DS_Store
+Thumbs.db
+.vscode/
+.claude/
