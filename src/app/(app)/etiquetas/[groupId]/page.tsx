@@ -31,7 +31,7 @@ async function Etiquetas({ params, searchParams }: Props) {
   // O banco (RLS) só entrega grupos da loja de quem está logado.
   const { data: grupo } = await supabase
     .from("groups")
-    .select("code, status")
+    .select("code, status, products(name)")
     .eq("id", groupId)
     .maybeSingle();
 
@@ -44,6 +44,8 @@ async function Etiquetas({ params, searchParams }: Props) {
     );
   }
 
+  const produto = grupo.products as unknown as { name: string } | null;
+  const nomeDoProduto = produto?.name ?? "";
   const svg = await renderLabelSvg(grupo.code);
   const classes = ["etiquetas", termica ? "termica" : "", corte ? "com-corte" : ""].join(" ").trim();
 
@@ -71,12 +73,38 @@ async function Etiquetas({ params, searchParams }: Props) {
         </form>
         <ImprimirBotao groupId={groupId} reimpressao={reimpressao} />
       </div>
-      <div className={classes}>
-        {Array.from({ length: copias }, (_, i) => (
-          // SVG gerado por nós a partir de um número: não há texto de usuário nele.
-          <div key={i} className="etiqueta" dangerouslySetInnerHTML={{ __html: svg }} />
-        ))}
-      </div>
+      {termica ? (
+        // Térmica: cada etiqueta é uma página, então o nome vai acima de cada uma.
+        <div className={classes}>
+          {Array.from({ length: copias }, (_, i) => (
+            <div key={i} className="folha">
+              <p className="nome-produto">{nomeDoProduto}</p>
+              {/* SVG gerado por nós a partir de um número: não há texto de usuário nele. */}
+              <div className="etiqueta" dangerouslySetInnerHTML={{ __html: svg }} />
+            </div>
+          ))}
+        </div>
+      ) : (
+        // Folha comum: o nome fica no topo e se repete no topo de cada página impressa (thead).
+        <table className="folha-comum">
+          <thead>
+            <tr>
+              <th className="nome-produto">{nomeDoProduto}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div className={classes}>
+                  {Array.from({ length: copias }, (_, i) => (
+                    <div key={i} className="etiqueta" dangerouslySetInnerHTML={{ __html: svg }} />
+                  ))}
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      )}
     </main>
   );
 }

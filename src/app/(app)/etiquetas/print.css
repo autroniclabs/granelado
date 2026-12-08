@@ -25,9 +25,31 @@
 }
 
 /* Impressora térmica: uma etiqueta por página, página do tamanho da etiqueta. */
-.termica .etiqueta {
+.termica .folha {
   width: 40mm;
   break-after: page;
+}
+
+.termica .etiqueta {
+  width: 40mm;
+}
+
+/* Nome do produto no topo da página, só para a pessoa identificar as etiquetas (fora da etiqueta). */
+.nome-produto {
+  margin: 0 0 2mm;
+  font: bold 3.2mm/1.2 sans-serif;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.folha-comum {
+  border-collapse: collapse;
+}
+
+.folha-comum th,
+.folha-comum td {
+  padding: 0;
+  text-align: left;
 }
 
 @media print {
@@ -37,7 +59,7 @@
   .etiquetas {
     margin: 0;
   }
-  .termica .etiqueta:last-child {
+  .termica .folha:last-child {
     break-after: auto;
   }
 }
