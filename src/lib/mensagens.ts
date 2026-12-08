@@ -31,6 +31,9 @@ const MENSAGENS: Record<string, string> = {
   produto_nao_encontrado: "Produto não encontrado.",
   usuario_nao_encontrado: "Usuário não encontrado.",
   gestor_nao_editavel: "O gestor não pode ser alterado por aqui.",
+  auditoria_nao_encontrada: "Auditoria não encontrada.",
+  auditoria_encerrada: "Esta auditoria já foi encerrada.",
+  grupo_fora_do_escopo: "Este grupo é de outro produto e não faz parte desta auditoria.",
 };
 
 /** Mensagem em português para um código de erro do banco; texto genérico se não conhecemos o código. */

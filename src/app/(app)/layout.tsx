@@ -1,3 +1,4 @@
+import Link from "next/link";
 import SairBotao from "./SairBotao";
 
 // Menu das telas da loja. Todos os links aparecem para todos; cada página confere a permissão no banco.
@@ -10,6 +11,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <a href="/estoque">Estoque</a>
         <a href="/produtos">Produtos</a>
         <a href="/relatorios/movimentacoes">Relatórios</a>
+        <Link href="/auditoria">Auditoria</Link>
         <a href="/usuarios">Usuários</a>
         <SairBotao />
       </nav>
