@@ -9,6 +9,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <a href="/caixa">Caixa</a>
         <a href="/estoque">Estoque</a>
         <a href="/produtos">Produtos</a>
+        <a href="/relatorios/movimentacoes">Relatórios</a>
         <a href="/usuarios">Usuários</a>
         <SairBotao />
       </nav>

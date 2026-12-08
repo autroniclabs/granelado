@@ -25,6 +25,8 @@ const MENSAGENS: Record<string, string> = {
   pedido_nao_pendente: "Este pedido não está mais aguardando pagamento.",
   produto_irreversivel: "Este produto não aceita estorno (o corte não volta). Para disponibilizar de novo, faça uma inclusão.",
   grupo_excluido: "O grupo de origem foi excluído; não é possível estornar.",
+  periodo_obrigatorio: "Informe a data inicial e a data final do período.",
+  periodo_invalido: "A data inicial não pode ser depois da data final.",
   produto_inativo: "Este produto está inativo.",
   produto_nao_encontrado: "Produto não encontrado.",
   usuario_nao_encontrado: "Usuário não encontrado.",
