@@ -238,7 +238,7 @@ Cada usuário recebe, ao ser criado, um **código sequencial dentro da loja** (0
 
 A etiqueta do grupo traz **somente o QR code e o código numérico** correspondente (para digitar caso a leitura falhe). Não há nome do produto, unidade nem saldo impressos: o nome e os saldos aparecem na tela depois da leitura (R11). O tamanho continua servindo tanto a impressora comum quanto a térmica.
 
-**Nome do produto na página de impressão (complemento do dono, 2026-12-08):** a página impressa mostra, **no topo**, o nome do produto das etiquetas daquela página, só para a pessoa identificá-las. O nome **não faz parte da etiqueta** (que segue só com QR e código numérico). Na folha comum o nome se repete no topo de cada página impressa; na impressora térmica, em que cada etiqueta é uma página, o nome sai acima de cada etiqueta.
+**Nome do produto na página de impressão (complemento do dono, 2026-12-08):** a página impressa mostra, **no topo**, o nome do produto das etiquetas daquela página, só para a pessoa identificá-las. O nome **não faz parte da etiqueta** (que segue só com QR e código numérico). Isso vale **só para a folha comum**, onde o nome se repete no topo de cada página impressa. Na **impressora térmica não sai nome**: só a etiqueta (QR e número).
 
 O **código numérico** é um **número sequencial por loja**, dado automaticamente a cada grupo criado e **nunca reaproveitado** (mesmo critério da R18). O código não leva o CNPJ (R5); a separação entre lojas é garantida pelo sistema.
 

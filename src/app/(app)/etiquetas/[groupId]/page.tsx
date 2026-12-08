@@ -74,11 +74,10 @@ async function Etiquetas({ params, searchParams }: Props) {
         <ImprimirBotao groupId={groupId} reimpressao={reimpressao} />
       </div>
       {termica ? (
-        // Térmica: cada etiqueta é uma página, então o nome vai acima de cada uma.
+        // Térmica: só a etiqueta (QR e número), sem nome do produto (R19).
         <div className={classes}>
           {Array.from({ length: copias }, (_, i) => (
             <div key={i} className="folha">
-              <p className="nome-produto">{nomeDoProduto}</p>
               {/* SVG gerado por nós a partir de um número: não há texto de usuário nele. */}
               <div className="etiqueta" dangerouslySetInnerHTML={{ __html: svg }} />
             </div>

@@ -146,7 +146,7 @@
 
 **Interfaces:**
 - Consome: `groups.code`.
-- Produz (TS): `labelPayload(code: number): string` (conteúdo do QR: só o código numérico, sem CNPJ nem URL de loja); `renderLabelSvg(code: number): Promise<string>` (SVG com QR e o número abaixo). Página imprimível com N cópias (parâmetro `copies`), CSS de impressão para folha comum e para térmica, opção "traço de corte" desligada por padrão. O topo da página impressa mostra o nome do produto (fora da etiqueta; na térmica, acima de cada etiqueta). Reimpressão chama `write_log('reprint', …)` e exige `include_stock`.
+- Produz (TS): `labelPayload(code: number): string` (conteúdo do QR: só o código numérico, sem CNPJ nem URL de loja); `renderLabelSvg(code: number): Promise<string>` (SVG com QR e o número abaixo). Página imprimível com N cópias (parâmetro `copies`), CSS de impressão para folha comum e para térmica, opção "traço de corte" desligada por padrão. Na folha comum, o topo da página impressa mostra o nome do produto (fora da etiqueta); na térmica não sai nome. Reimpressão chama `write_log('reprint', …)` e exige `include_stock`.
 
 - [ ] **Passo 1: Testes Vitest.** `labelPayload(412) === '412'`; `renderLabelSvg(412)` contém o texto `412`; a SVG não contém o CNPJ nem o nome do produto.
 - [ ] **Passo 2–4:** falhar, implementar, passar; conferir a impressão visualmente no navegador (comum e térmica). **Passo 5:** commit `feat: etiquetas com QR e código numérico`.
