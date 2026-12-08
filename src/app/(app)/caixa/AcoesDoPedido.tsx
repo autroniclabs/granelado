@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { cancelarPedido, estornarPedido, liberarPedido, type ResultadoPedido } from "./actions";
 
-// Botões de um pedido: o caixa libera; quem resolve pendências também cancela ou estorna (com motivo).
+// Botões de um pedido: o caixa confirma o pagamento (o pedido fica "liberado"); quem resolve pendências também cancela ou estorna (com motivo).
 export default function AcoesDoPedido({
   pedido,
   situacao,
@@ -23,7 +23,7 @@ export default function AcoesDoPedido({
       {situacao === "awaiting_payment" && (
         <form action={liberar}>
           <input type="hidden" name="pedido" value={pedido} />
-          <button type="submit" disabled={ocupadoL}>Liberar</button>
+          <button type="submit" disabled={ocupadoL}>Confirmar</button>
         </form>
       )}
       {podeResolver && situacao === "awaiting_payment" && (
