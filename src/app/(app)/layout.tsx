@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import SairBotao from "./SairBotao";
+import GraceBanner from "@/components/GraceBanner";
 
 // Menu das telas da loja. Todos os links aparecem para todos; cada página confere a permissão no banco.
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -15,6 +17,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <a href="/usuarios">Usuários</a>
         <SairBotao />
       </nav>
+      <Suspense fallback={null}>
+        <GraceBanner />
+      </Suspense>
       {children}
     </>
   );

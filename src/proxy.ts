@@ -29,6 +29,15 @@ export async function proxy(request: NextRequest) {
   if (!data.user && !PUBLICAS.includes(request.nextUrl.pathname)) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
+
+  // Loja com o acesso vencido além da tolerância (R15): só a tela de aviso.
+  const caminho = request.nextUrl.pathname;
+  if (data.user && !PUBLICAS.includes(caminho) && caminho !== "/bloqueado" && !caminho.startsWith("/dono")) {
+    const { data: acesso } = await supabase.rpc("my_access");
+    if (Array.isArray(acesso) && acesso[0]?.state === "blocked") {
+      return NextResponse.redirect(new URL("/bloqueado", request.url));
+    }
+  }
   return response;
 }
 

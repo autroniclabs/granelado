@@ -258,6 +258,7 @@
 **Interfaces:**
 - Produz (TS): `accessState(accessUntil: Date, now: Date): { state: 'active' | 'grace' | 'blocked'; daysLeft: number }` — `active` até `accessUntil`; `grace` pelos 3 dias seguintes; depois `blocked`. SQL: `store_access_state(p_store uuid) returns text` com a mesma regra; toda função de estoque e de pedido recusa loja `blocked` (exceto consulta e relatórios). O `GraceBanner` mostra "seu acesso será bloqueado em X dias" durante a tolerância; o middleware leva loja bloqueada para uma tela de aviso com os dados de contato do dono.
 
+- **Feito (2026-12-08):** o bloqueio é uma trava única no banco (gatilho nas tabelas products, groups, movements, orders, audits e audit_items), em vez de editar cada função; recusa com `loja_bloqueada`. `my_access()` alimenta o aviso e o proxy, que leva loja bloqueada para `/bloqueado` (contato do dono vem da variável `CONTATO_DONO`; o painel do dono, na Tarefa 17, pode substituí-la). Sem prazo (`access_until` nulo) = sempre ativo. `primeiro-acesso` e `admin.ts` não precisaram de mudança.
 - [ ] **Passo 1: Testes.** Vitest: exatamente em `accessUntil` ainda `active`; 1 segundo depois `grace` com `daysLeft = 3`; 3 dias e 1 segundo depois `blocked`. pgTAP: `place_order` de loja bloqueada falha, relatório continua funcionando.
 - [ ] **Passo 2–4:** falhar, implementar, passar. **Passo 5:** commit `feat: tolerância e bloqueio por fim de acesso`.
 

@@ -31,6 +31,7 @@ const MENSAGENS: Record<string, string> = {
   produto_nao_encontrado: "Produto não encontrado.",
   usuario_nao_encontrado: "Usuário não encontrado.",
   gestor_nao_editavel: "O gestor não pode ser alterado por aqui.",
+  loja_bloqueada: "O acesso desta loja está bloqueado. Fale com o dono do sistema.",
   auditoria_nao_encontrada: "Auditoria não encontrada.",
   auditoria_encerrada: "Esta auditoria já foi encerrada.",
   grupo_fora_do_escopo: "Este grupo é de outro produto e não faz parte desta auditoria.",
