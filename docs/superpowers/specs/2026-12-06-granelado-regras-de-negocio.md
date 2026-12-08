@@ -51,7 +51,7 @@ O gestor ou o supervisor **inclui** no Granelado a quantidade de um produto que 
 
 ## R5 — Identificação da loja (aprovada)
 
-Cada loja é identificada pelo **CNPJ completo**, com 14 dígitos, só números, sem ponto, barra nem traço. O sistema valida os dígitos verificadores e não aceita dois cadastros com o mesmo CNPJ.
+Cada loja é identificada pelo **CNPJ completo**, com **14 caracteres**, sem ponto, barra, traço nem espaço. Aceita o **formato numérico** (14 dígitos) e o **formato alfanumérico** adotado pela Receita desde julho de 2026: os **12 primeiros** caracteres podem ser números ou **letras maiúsculas** (A–Z) e os **2 últimos** são sempre dígitos verificadores. O sistema ignora pontuação e minúsculas ao digitar, valida os dígitos verificadores (cada letra vale seu código ASCII menos 48) e não aceita dois cadastros com o mesmo CNPJ. Rejeita sequências com todos os caracteres iguais. **Não consulta a Receita** (decisão do dono): a existência e a situação da empresa são conferidas pelo contato telefônico.
 
 - Como cada filial tem o seu CNPJ completo, **cada filial é uma loja distinta**, com usuários, estoque e assinatura próprios.
 - O CNPJ é **obrigatório** para o cadastro; lojas sem CNPJ não se cadastram.
@@ -171,7 +171,7 @@ O Granelado controla **somente a quantidade que o lojista disponibiliza para ven
 
 **Passo 2 — formulário** (usado no **autocadastro** e no **cadastro feito pelo dono**), todos os campos obrigatórios:
 
-- **CNPJ** (14 dígitos, só números, validado, R5)
+- **CNPJ** (14 caracteres, numérico ou alfanumérico, validado, R5)
 - **Nome da empresa**
 - **Nome do responsável**
 - **Celular do responsável** (obrigatório; é o contato da R15)

@@ -114,7 +114,7 @@ Gestor ou supervisor abre uma auditoria de um produto ou de todos, lê o QR de c
 
 ## 8. Cadastro de lojas, teste gratuito e parceiros
 
-**Autocadastro (R14).** Passo 1: o lojista digita o e-mail e informa um **código de 6 dígitos** recebido por e-mail (10 minutos, com reenvio e limite de tentativas). Passo 2: formulário com **CNPJ** (14 dígitos, validado, único; filiais são lojas separadas, R5), **nome da empresa**, **nome do responsável**, **celular do responsável**, **senha** e **aceite dos termos de uso**. A loja só é criada ao concluir. O responsável vira o **gestor**. Login depois: e-mail e senha (o código serve só no cadastro e na recuperação de senha). Só o dono altera o CNPJ depois.
+**Autocadastro (R14).** Passo 1: o lojista digita o e-mail e informa um **código de 6 dígitos** recebido por e-mail (10 minutos, com reenvio e limite de tentativas). Passo 2: formulário com **CNPJ** (14 caracteres, numérico ou alfanumérico como o novo padrão da Receita, validado, único, sem consulta à Receita; filiais são lojas separadas, R5), **nome da empresa**, **nome do responsável**, **celular do responsável**, **senha** e **aceite dos termos de uso**. A loja só é criada ao concluir. O responsável vira o **gestor**. Login depois: e-mail e senha (o código serve só no cadastro e na recuperação de senha). Só o dono altera o CNPJ depois.
 
 **Cadastro pelo dono.** O dono cadastra a loja e o gestor recebe um convite por e-mail; no primeiro acesso confirma o e-mail e define a senha.
 

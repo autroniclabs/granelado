@@ -19,7 +19,7 @@ Anotações para serem escritas no manual quando ele for feito. Cada nota diz de
 
 1. Digite seu e-mail e informe o **código de 6 dígitos** que chegará na caixa de entrada (confira o spam; vale por 10 minutos, e há "reenviar código").
 2. Preencha todos os campos, que são obrigatórios:
-   - **CNPJ:** 14 números, sem ponto, barra nem traço.
+   - **CNPJ:** 14 caracteres, sem ponto, barra nem traço (os CNPJs novos da Receita podem ter letras).
    - **Nome da empresa.**
    - **Nome do responsável.**
    - **Celular do responsável** (é por ele que entraremos em contato).

@@ -18,7 +18,7 @@
 - Toda tabela de loja tem `store_id` e RLS ligada. Uma loja **nunca** vê dados de outra (anti-objetivo).
 - O projeto Supabase foi criado com a Data API ligada, **RLS automática ligada** e **exposição automática de tabelas e funções desligada**: toda migração dá `grant` explícito (`select` nas tabelas lidas pelo cliente e `execute` só nas funções públicas, para o papel `authenticated`) e `revoke` do papel `anon` onde não couber.
 - Exclusões são **lógicas**; usuários e produtos são inativados, nunca apagados. Contadores (código do grupo, código do usuário, número do pedido do dia) só crescem e nunca reaproveitam número.
-- CNPJ: 14 dígitos, só números, com dígitos verificadores válidos, único (R5).
+- CNPJ: 14 caracteres sem pontuação (12 primeiros números ou letras maiúsculas, 2 últimos dígitos verificadores), com verificadores válidos, único, sem consulta à Receita (R5).
 - Código da loja (SKU): obrigatório, único por loja ignorando maiúsculas e espaços nas pontas (R3).
 - Acesso: teste de 21 dias, tolerância de 3 dias, depois bloqueio; guarda de dados de 30 dias (R15).
 - Plano único R$ 197,00 por mês; cobrança manual na v1, camada de pagamento trocável.
@@ -86,12 +86,12 @@
 - Criar: `src/lib/cnpj.ts`, `src/lib/cnpj.test.ts`, `supabase/migrations/0003_register_store.sql`, `supabase/tests/30_register_store.sql`, `src/app/cadastro/page.tsx`, `src/app/cadastro/actions.ts`.
 
 **Interfaces:**
-- Produz (TS): `normalizeCnpj(input: string): string` (remove tudo que não é dígito); `validateCnpj(input: string): boolean` (14 dígitos, dígitos verificadores corretos, rejeita todos iguais). SQL: `register_store(p_cnpj text, p_company text, p_responsible text, p_phone text) returns uuid` — roda com a sessão do usuário recém-verificado; cria a loja (`access_until = now() + interval '21 days'`), o perfil `manager` com `user_code = next_counter(store,'user')`; recusa CNPJ inválido ou repetido; grava log. Também valida o CNPJ em SQL (função `is_valid_cnpj(text) returns boolean`).
+- Produz (TS): `normalizeCnpj(input: string): string` (remove pontuação e espaços e põe em maiúsculas); `validateCnpj(input: string): boolean` (14 caracteres: 12 primeiros `[0-9A-Z]`, 2 últimos dígitos; verificadores calculados com valor = código ASCII − 48 e pesos 5,4,3,2,9,8,7,6,5,4,3,2 / 6,5,…,2; rejeita todos iguais). A migração 0003 troca a restrição da coluna `stores.cnpj` para `^[0-9A-Z]{12}[0-9]{2}$`. SQL: `register_store(p_cnpj text, p_company text, p_responsible text, p_phone text) returns uuid` — roda com a sessão do usuário recém-verificado; cria a loja (`access_until = now() + interval '21 days'`), o perfil `manager` com `user_code = next_counter(store,'user')`; recusa CNPJ inválido ou repetido; grava log. Também valida o CNPJ em SQL (função `is_valid_cnpj(text) returns boolean`).
 - Fluxo da página: e-mail → `signInWithOtp({email})` → digitar código de 6 dígitos → `verifyOtp` → formulário (CNPJ, nome da empresa, nome do responsável, celular, senha, aceite dos termos) → `updateUser({password})` + `register_store`. A loja só existe depois do formulário.
 
-- [ ] **Passo 1: Testes.** Vitest `validateCnpj`: `'11.222.333/0001-81'` normaliza para `11222333000181` e é válido; `'11111111111111'` é inválido; 13 dígitos é inválido. pgTAP: `register_store` com CNPJ válido cria loja + gestor com `user_code = 1`; segundo cadastro com o mesmo CNPJ falha; `access_until` fica ~21 dias à frente.
+- [ ] **Passo 1: Testes.** Vitest `validateCnpj`: `'11.222.333/0001-81'` normaliza para `11222333000181` e é válido; `'12.abc.345/01de-35'` (alfanumérico, exemplo oficial da Receita) é válido; `'12ABC34501DE36'` é inválido (verificador errado); `'11111111111111'` é inválido; 13 caracteres é inválido. pgTAP: `register_store` com CNPJ válido cria loja + gestor com `user_code = 1`; segundo cadastro com o mesmo CNPJ falha; `access_until` fica ~21 dias à frente.
 - [ ] **Passo 2:** ver falhar. **Passo 3:** implementar funções e a página (o aceite dos termos é obrigatório no formulário; reenvio de código com limite de tentativas). **Passo 4:** ver passar.
-- [ ] **Passo 5:** configurar SMTP (Resend) no Supabase para o ambiente de nuvem e testar um cadastro real de ponta a ponta; commit `feat: cadastro de loja com código por e-mail`.
+- [ ] **Passo 5:** no Supabase de nuvem: aplicar as migrações (`supabase link` + `supabase db push`), configurar SMTP (Resend), colar o texto de `supabase/templates/codigo.html` nos modelos **Confirm signup** e **Magic link** (Authentication → Emails; o modelo padrão manda link, não código) e definir a validade do código em 600 s; testar um cadastro real de ponta a ponta; commit `feat: cadastro de loja com código por e-mail`. (O ambiente local já foi verificado de ponta a ponta com um script: código errado recusado, código certo aceito, loja criada, segunda loja recusada, login por senha.)
 
 ### Tarefa 5: Usuários da loja e login
 

@@ -269,7 +269,7 @@
       // Number of characters used in the email OTP.
       "otp_length": 6,
       // Number of seconds before the email OTP expires (defaults to 1 hour).
-      "otp_expiry": 3600,
+      "otp_expiry": 600,
 
       // Use a production-ready SMTP server
       // "smtp": {
@@ -282,13 +282,19 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // E-mails em português com o CÓDIGO de 6 dígitos (cadastro novo usa "confirmation";
+      // quem já existe usa "magic_link"). No Supabase online, o mesmo texto vai em
+      // Authentication > Emails (ver docs/publicacao.md).
+      "template": {
+        "confirmation": {
+          "subject": "Seu código de acesso ao Granelado",
+          "content_path": "./supabase/templates/codigo.html"
+        },
+        "magic_link": {
+          "subject": "Seu código de acesso ao Granelado",
+          "content_path": "./supabase/templates/codigo.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {
