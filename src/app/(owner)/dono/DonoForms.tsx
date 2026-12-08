@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import {
-  bloquearLoja, convidarParceiro, definirAcesso, registrarPagamento, trocarCnpj, trocarGestor, type ResultadoDono,
+  bloquearLoja, convidarParceiro, definirAcesso, registrarPagamento, excluirGestor, trocarCnpj, type ResultadoDono,
 } from "./actions";
 
 type Acao = (a: ResultadoDono, f: FormData) => Promise<ResultadoDono>;
@@ -69,17 +69,27 @@ export function TrocarCnpj({ loja }: { loja: string }) {
   );
 }
 
-export function TrocarGestor({ loja, pessoas }: { loja: string; pessoas: { user_id: string; user_code: number; name: string }[] }) {
-  const [r, enviar, ocupado] = useActionState<ResultadoDono, FormData>(trocarGestor as Acao, null);
+type Pessoa = { user_id: string; user_code: number; name: string; principal?: boolean };
+const rotulo = (p: Pessoa) => `${String(p.user_code).padStart(4, "0")} - ${p.name}${p.principal ? " (gestor principal)" : ""}`;
+
+export function ExcluirGestor({ loja, gestores, candidatos }: { loja: string; gestores: Pessoa[]; candidatos: Pessoa[] }) {
+  const [r, enviar, ocupado] = useActionState<ResultadoDono, FormData>(excluirGestor as Acao, null);
+  if (gestores.length === 0) return <p>Esta loja não tem gestor ativo.</p>;
   return (
-    <form action={enviar}>
+    <form action={enviar} onSubmit={(e) => { if (!window.confirm("Excluir este gestor? A pessoa fica inativa.")) e.preventDefault(); }}>
       <input type="hidden" name="loja" value={loja} />
-      <label>Novo gestor
+      <label>Gestor a excluir
         <select name="pessoa" required>
-          {pessoas.map((p) => <option key={p.user_id} value={p.user_id}>{String(p.user_code).padStart(4, "0")} - {p.name}</option>)}
+          {gestores.map((p) => <option key={p.user_id} value={p.user_id}>{rotulo(p)}</option>)}
         </select>
       </label>
-      <button type="submit" disabled={ocupado}>Passar o papel de gestor</button>
+      <label>Quem assume (obrigatório se for o gestor principal)
+        <select name="sucessor" defaultValue="">
+          <option value="">— ninguém —</option>
+          {candidatos.map((p) => <option key={p.user_id} value={p.user_id}>{rotulo(p)}</option>)}
+        </select>
+      </label>
+      <button type="submit" disabled={ocupado}>Excluir gestor</button>
       <Retorno r={r} />
     </form>
   );

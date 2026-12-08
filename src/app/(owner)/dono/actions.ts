@@ -52,8 +52,13 @@ export async function trocarCnpj(_a: ResultadoDono, f: FormData) {
   return r;
 }
 
-export async function trocarGestor(_a: ResultadoDono, f: FormData) {
-  const r = await rodar("owner_change_manager", { p_store: texto(f.get("loja")), p_user: texto(f.get("pessoa")) }, "Gestor alterado.");
+export async function excluirGestor(_a: ResultadoDono, f: FormData) {
+  const sucessor = texto(f.get("sucessor"));
+  const r = await rodar(
+    "owner_remove_manager",
+    { p_store: texto(f.get("loja")), p_user: texto(f.get("pessoa")), p_successor: sucessor === "" ? null : sucessor },
+    "Gestor excluído.",
+  );
   if (r?.ok) revalidatePath(`/dono/loja/${texto(f.get("loja"))}`);
   return r;
 }

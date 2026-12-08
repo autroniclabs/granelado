@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createServerClient } from "@/lib/supabase/server";
 import { mensagemDeErro } from "@/lib/mensagens";
@@ -70,4 +71,23 @@ export async function nomearGestor(_anterior: Resultado, formData: FormData): Pr
   if (error) return { ok: false, mensagem: mensagemDeErro(error.message) };
   revalidatePath("/usuarios");
   return { ok: true, mensagem: "Gestor nomeado." };
+}
+
+/** Um gestor exclui outro gestor: o principal exclui qualquer um; os demais, só quem nomearam. */
+export async function excluirGestor(_anterior: Resultado, formData: FormData): Promise<Resultado> {
+  const supabase = await createServerClient();
+  const { error } = await supabase.rpc("remove_manager", { p_user: String(formData.get("usuario")) });
+  if (error) return { ok: false, mensagem: mensagemDeErro(error.message) };
+  revalidatePath("/usuarios");
+  return { ok: true, mensagem: "Gestor excluído." };
+}
+
+/** Pedido de saída do próprio gestor. O principal indica quem assume; depois disso a conta dele é encerrada e ele sai do sistema. */
+export async function pedirMinhaExclusao(_anterior: Resultado, formData: FormData): Promise<Resultado> {
+  const sucessor = String(formData.get("sucessor") ?? "");
+  const supabase = await createServerClient();
+  const { error } = await supabase.rpc("leave_management", { p_successor: sucessor === "" ? null : sucessor });
+  if (error) return { ok: false, mensagem: mensagemDeErro(error.message) };
+  await supabase.auth.signOut();
+  redirect("/login");
 }

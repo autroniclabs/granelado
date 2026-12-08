@@ -1,6 +1,6 @@
 -- Tarefa 17: painel do dono, cobranca manual e convites de parceiros (R15, R16).
 begin;
-select plan(27);
+select plan(28);
 
 insert into auth.users (id, email, email_confirmed_at) values
   ('00000000-0000-0000-0000-0000000000d1', 'dono@plataforma.test', now()),
@@ -29,7 +29,7 @@ begin
     'select public.owner_mark_paid(''aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'', now() + interval ''30 days'')',
     'select public.owner_block(''aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'')',
     'select public.owner_change_cnpj(''aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'', ''11444777000161'')',
-    'select public.owner_change_manager(''aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'', ''00000000-0000-0000-0000-0000000000a2'')',
+    'select public.owner_remove_manager(''aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'', ''00000000-0000-0000-0000-0000000000a1'', ''00000000-0000-0000-0000-0000000000a2'')',
     'select public.owner_store_detail(''aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'')',
     'select public.owner_invite_partner(''x@y.com'', null, null)',
     'select * from public.owner_list_invites()'] loop
@@ -71,10 +71,11 @@ select public.owner_change_cnpj('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '11.444.
 select is((select cnpj from public.owner_list_stores() where name = 'Loja A'), '11444777000161', 'CNPJ valido e gravado normalizado');
 select is((select count(*)::int from public.audit_log where action = 'dono_cnpj_alterado'), 1, 'troca de CNPJ grava log');
 
--- Gestor
-select throws_ok($$select public.owner_change_manager('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '00000000-0000-0000-0000-0000000000b1')$$, 'P0001', 'usuario_nao_encontrado', 'novo gestor precisa ser da loja');
-select public.owner_change_manager('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '00000000-0000-0000-0000-0000000000a2');
-select is((select string_agg(name || ':' || role, ',' order by user_code) from public.profiles where store_id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'), 'Gestor A:supervisor,Supervisor A:manager', 'gestor trocado; o anterior vira supervisor');
+-- Gestor (o principal sai e o sucessor assume)
+select throws_ok($$select public.owner_remove_manager('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '00000000-0000-0000-0000-0000000000a1', null)$$, 'P0001', 'indique_o_novo_gestor', 'excluir o gestor principal exige indicar o sucessor');
+select throws_ok($$select public.owner_remove_manager('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000b1')$$, 'P0001', 'usuario_nao_encontrado', 'o sucessor precisa ser da loja');
+select public.owner_remove_manager('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a2');
+select is((select string_agg(name || ':' || role || ':' || active, ',' order by user_code) from public.profiles where store_id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'), 'Gestor A:manager:false,Supervisor A:manager:true', 'gestor principal excluido; o sucessor vira gestor');
 
 -- Suporte
 select is(jsonb_array_length(public.owner_store_detail('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa')->'users'), 2, 'detalhe mostra as pessoas da loja');

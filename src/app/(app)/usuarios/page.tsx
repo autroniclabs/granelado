@@ -1,4 +1,5 @@
 import NomearGestorBotao from "./NomearGestorBotao";
+import { ExcluirGestorBotao, PedirMinhaExclusao } from "./AcoesDeGestor";
 import { Suspense } from "react";
 import { createServerClient } from "@/lib/supabase/server";
 import { formatUser } from "@/lib/formatUser";
@@ -28,11 +29,13 @@ async function ListaDeUsuarios() {
   // A segurança por loja é do banco (RLS): esta lista só traz as pessoas da loja de quem está logado.
   const { data: pessoas } = await supabase
     .from("profiles")
-    .select("user_id, user_code, name, role, active")
+    .select("user_id, user_code, name, role, active, nominated_by")
     .order("user_code");
 
   const { data: auth } = await supabase.auth.getUser();
-  const souGestor = pessoas?.some((p) => p.user_id === auth.user?.id && p.role === "manager") ?? false;
+  const eu = pessoas?.find((p) => p.user_id === auth.user?.id);
+  const souGestor = eu?.role === "manager" && eu.active;
+  const souPrincipal = souGestor && eu?.nominated_by === null;
 
   if (!pessoas || pessoas.length === 0) {
     return (
@@ -59,11 +62,13 @@ async function ListaDeUsuarios() {
           {pessoas.map((p) => (
             <tr key={p.user_id}>
               <td>{formatUser(p.user_code, p.name)}</td>
-              <td>{NIVEIS[p.role] ?? p.role}</td>
+              <td>{p.role === "manager" && p.nominated_by === null ? "Gestor principal" : NIVEIS[p.role] ?? p.role}</td>
               <td>{p.active ? "Ativo" : "Inativo"}</td>
               {pode && (
                 <td>
                   {p.role !== "manager" && souGestor && p.active && <NomearGestorBotao usuario={p.user_id} nome={p.name} />}
+                  {p.role === "manager" && p.active && p.user_id !== eu?.user_id && p.nominated_by !== null &&
+                    (souPrincipal || p.nominated_by === eu?.user_id) && <ExcluirGestorBotao usuario={p.user_id} nome={p.name} />}
                   {p.role !== "manager" && (
                     <form action={alternarAtivo}>
                       <input type="hidden" name="usuario" value={p.user_id} />
@@ -78,6 +83,12 @@ async function ListaDeUsuarios() {
         </tbody>
       </table>
       {pode && <NovoUsuarioForm />}
+      {souGestor && (
+        <PedirMinhaExclusao
+          principal={souPrincipal}
+          candidatos={pessoas.filter((p) => p.active && p.user_id !== eu?.user_id).map((p) => ({ user_id: p.user_id, label: formatUser(p.user_code, p.name) }))}
+        />
+      )}
     </main>
   );
 }
