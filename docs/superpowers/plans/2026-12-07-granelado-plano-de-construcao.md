@@ -142,7 +142,7 @@
 ### Tarefa 8: Etiquetas (QR + código numérico) (R19)
 
 **Arquivos:**
-- Criar: `src/lib/label.ts`, `src/lib/label.test.ts`, `src/app/(app)/etiquetas/[groupId]/page.tsx`, `src/app/(app)/etiquetas/print.css`.
+- Criar: `supabase/migrations/0007_reprint.sql` (`log_reprint(p_group uuid)`, exige `include_stock`), `supabase/tests/65_reprint.sql`, `src/lib/label.ts`, `src/lib/label.test.ts`, `src/app/(app)/etiquetas/[groupId]/page.tsx`, `src/app/(app)/etiquetas/print.css`.
 
 **Interfaces:**
 - Consome: `groups.code`.
@@ -154,7 +154,7 @@
 ### Tarefa 9: Leitura de código, baixa, exclusão e substituição de etiqueta (R9, R12)
 
 **Arquivos:**
-- Criar: `supabase/migrations/0007_group_ops.sql`, `supabase/tests/70_group_ops.sql`.
+- Criar: `supabase/migrations/0008_group_ops.sql`, `supabase/tests/70_group_ops.sql`.
 
 **Interfaces:**
 - Consome: `groups`, `movements`, `has_permission('adjust_stock')`.
@@ -170,7 +170,7 @@
 ### Tarefa 10: Pedido (R7, R8, R11, R13)
 
 **Arquivos:**
-- Criar: `supabase/migrations/0008_orders.sql`, `supabase/tests/80_orders.sql`.
+- Criar: `supabase/migrations/0009_orders.sql`, `supabase/tests/80_orders.sql`.
 
 **Interfaces:**
 - Consome: `groups`, `movements`, `next_counter`, `stores.timezone`.
@@ -182,7 +182,7 @@
 ### Tarefa 11: Caixa, cancelamento e estorno (R8, R13)
 
 **Arquivos:**
-- Criar: `supabase/migrations/0009_order_flow.sql`, `supabase/tests/90_order_flow.sql`.
+- Criar: `supabase/migrations/0010_order_flow.sql`, `supabase/tests/90_order_flow.sql`.
 
 **Interfaces:**
 - Consome: `orders`, `movements`, `groups`, `products.reversible`, `products.max_qty`.
@@ -211,7 +211,7 @@
 ### Tarefa 13: Relatório de movimentações e exportação (R17, R20)
 
 **Arquivos:**
-- Criar: `supabase/migrations/0010_reports.sql`, `supabase/tests/100_reports.sql`, `src/lib/csv.ts`, `src/lib/csv.test.ts`, `src/app/(app)/relatorios/movimentacoes/page.tsx`.
+- Criar: `supabase/migrations/0011_reports.sql`, `supabase/tests/100_reports.sql`, `src/lib/csv.ts`, `src/lib/csv.test.ts`, `src/app/(app)/relatorios/movimentacoes/page.tsx`.
 
 **Interfaces:**
 - Consome: `movements`, `groups`, `products`, `orders`, `profiles`.
@@ -223,7 +223,7 @@
 ### Tarefa 14: Relatório de fim de expediente (R8)
 
 **Arquivos:**
-- Criar: `supabase/migrations/0011_eod.sql`, `supabase/tests/110_eod.sql`, `src/app/(app)/relatorios/fim-de-expediente/page.tsx`.
+- Criar: `supabase/migrations/0012_eod.sql`, `supabase/tests/110_eod.sql`, `src/app/(app)/relatorios/fim-de-expediente/page.tsx`.
 
 **Interfaces:**
 - Consome: `orders`, `movements`, `audit_log`, `pending_orders`.
@@ -234,7 +234,7 @@
 ### Tarefa 15: Auditoria por leitura de etiquetas (R21)
 
 **Arquivos:**
-- Criar: `supabase/migrations/0012_audit.sql`, `supabase/tests/120_audit.sql`, `src/app/(app)/auditoria/page.tsx`, `src/app/(app)/auditoria/[id]/page.tsx`.
+- Criar: `supabase/migrations/0013_audit.sql`, `supabase/tests/120_audit.sql`, `src/app/(app)/auditoria/page.tsx`, `src/app/(app)/auditoria/[id]/page.tsx`.
 
 **Interfaces:**
 - Consome: `groups`, `resolve_group`, `movements`.
@@ -251,7 +251,7 @@
 ### Tarefa 16: Estado de acesso, tolerância e bloqueio (R15)
 
 **Arquivos:**
-- Criar: `src/lib/access.ts`, `src/lib/access.test.ts`, `supabase/migrations/0013_access.sql`, `supabase/tests/130_access.sql`, `src/components/GraceBanner.tsx`; modificar `src/proxy.ts` (nesta versão do Next o "middleware" se chama "proxy"), `src/app/primeiro-acesso/`, `src/lib/supabase/admin.ts`.
+- Criar: `src/lib/access.ts`, `src/lib/access.test.ts`, `supabase/migrations/0014_access.sql`, `supabase/tests/130_access.sql`, `src/components/GraceBanner.tsx`; modificar `src/proxy.ts` (nesta versão do Next o "middleware" se chama "proxy"), `src/app/primeiro-acesso/`, `src/lib/supabase/admin.ts`.
 
 **Interfaces:**
 - Produz (TS): `accessState(accessUntil: Date, now: Date): { state: 'active' | 'grace' | 'blocked'; daysLeft: number }` — `active` até `accessUntil`; `grace` pelos 3 dias seguintes; depois `blocked`. SQL: `store_access_state(p_store uuid) returns text` com a mesma regra; toda função de estoque e de pedido recusa loja `blocked` (exceto consulta e relatórios). O `GraceBanner` mostra "seu acesso será bloqueado em X dias" durante a tolerância; o middleware leva loja bloqueada para uma tela de aviso com os dados de contato do dono.
@@ -262,7 +262,7 @@
 ### Tarefa 17: Painel do dono, pagamentos manuais e convites de parceiros (R15, R16)
 
 **Arquivos:**
-- Criar: `supabase/migrations/0014_owner.sql`, `supabase/tests/140_owner.sql`, `src/app/(owner)/dono/page.tsx`, `src/app/(owner)/dono/actions.ts`, `src/app/convite/[token]/page.tsx`.
+- Criar: `supabase/migrations/0015_owner.sql`, `supabase/tests/140_owner.sql`, `src/app/(owner)/dono/page.tsx`, `src/app/(owner)/dono/actions.ts`, `src/app/convite/[token]/page.tsx`.
 
 **Interfaces:**
 - Consome: `stores`, `profiles`, `audit_log`, `register_store`.

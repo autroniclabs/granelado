@@ -1,0 +1,43 @@
+/* Etiquetas do grupo (R19): folha comum (várias por página) ou térmica (uma por página). */
+.etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4mm;
+  margin-top: 1rem;
+}
+
+.etiqueta {
+  width: 30mm;
+  background: #fff;
+  break-inside: avoid;
+}
+
+.etiqueta svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Traço de corte: só um guia, desligado por padrão. */
+.com-corte .etiqueta {
+  outline: 0.3mm dashed #000;
+  outline-offset: 1mm;
+}
+
+/* Impressora térmica: uma etiqueta por página, página do tamanho da etiqueta. */
+.termica .etiqueta {
+  width: 40mm;
+  break-after: page;
+}
+
+@media print {
+  .nao-imprimir {
+    display: none !important;
+  }
+  .etiquetas {
+    margin: 0;
+  }
+  .termica .etiqueta:last-child {
+    break-after: auto;
+  }
+}
