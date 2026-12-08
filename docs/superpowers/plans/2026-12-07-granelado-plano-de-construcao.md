@@ -16,6 +16,7 @@
 - Quantidades: `numeric(14,3)` no banco e **string decimal** no TypeScript (nunca `float`). Toda quantidade é múltiplo da `min_fraction` do produto.
 - Nenhum preço, valor ou pagamento do cliente final em lugar nenhum (R2).
 - Toda tabela de loja tem `store_id` e RLS ligada. Uma loja **nunca** vê dados de outra (anti-objetivo).
+- O projeto Supabase foi criado com a Data API ligada, **RLS automática ligada** e **exposição automática de tabelas e funções desligada**: toda migração dá `grant` explícito (`select` nas tabelas lidas pelo cliente e `execute` só nas funções públicas, para o papel `authenticated`) e `revoke` do papel `anon` onde não couber.
 - Exclusões são **lógicas**; usuários e produtos são inativados, nunca apagados. Contadores (código do grupo, código do usuário, número do pedido do dia) só crescem e nunca reaproveitam número.
 - CNPJ: 14 dígitos, só números, com dígitos verificadores válidos, único (R5).
 - Código da loja (SKU): obrigatório, único por loja ignorando maiúsculas e espaços nas pontas (R3).
