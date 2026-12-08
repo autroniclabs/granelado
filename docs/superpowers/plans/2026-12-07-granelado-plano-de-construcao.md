@@ -194,7 +194,7 @@
 ### Tarefa 12: Telas do vendedor e do caixa (R7, R11)
 
 **Arquivos:**
-- Criar: `src/components/QrScanner.tsx`, `src/lib/quantity.ts`, `src/lib/quantity.test.ts`, `src/app/(app)/pedido/page.tsx`, `src/app/(app)/pedido/actions.ts`, `src/app/(app)/caixa/page.tsx`, `src/app/(app)/caixa/actions.ts`.
+- Criar (além do que está abaixo, feito junto): `supabase/migrations/0011_orders_overview.sql` (`orders_overview(p_date, p_pending)`: lista do caixa com produto, quantidade e vendedor, pois o navegador não lê `movements`), `supabase/tests/95_orders_overview.sql`, `src/lib/allocation.ts` (+ teste: distribui a quantidade pelos grupos escolhidos), `src/app/(app)/estoque/` (inclusão, baixa, exclusão, substituição e reimpressão), `src/app/(app)/layout.tsx` (menu); `tsconfig` passou para ES2020 (BigInt nas contas de quantidade); o login leva vendedor a `/pedido` e caixa a `/caixa`. Criar: `src/components/QrScanner.tsx`, `src/lib/quantity.ts`, `src/lib/quantity.test.ts`, `src/app/(app)/pedido/page.tsx`, `src/app/(app)/pedido/actions.ts`, `src/app/(app)/caixa/page.tsx`, `src/app/(app)/caixa/actions.ts`.
 
 **Interfaces:**
 - Consome: `resolve_group`, `open_group`, `place_order`, `release_order`, `cancel_order`, `refund_order`, `orders_of_day`.

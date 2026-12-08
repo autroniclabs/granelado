@@ -22,9 +22,13 @@ export default function LoginForm() {
       setOcupado(false);
       return setErro("E-mail ou senha incorretos.");
     }
-    // O dono da plataforma não tem loja: vai para o painel dele. Os demais vão para o sistema da loja.
+    // O dono da plataforma não tem loja: vai para o painel dele. Vendedor vai para o pedido, caixa para o caixa.
     const { data: dono } = await supabase.rpc("is_owner");
-    router.push(dono ? "/dono" : "/usuarios");
+    let destino = "/usuarios";
+    if (dono) destino = "/dono";
+    else if ((await supabase.rpc("has_permission", { p_key: "place_order" })).data) destino = "/pedido";
+    else if ((await supabase.rpc("has_permission", { p_key: "release_order" })).data) destino = "/caixa";
+    router.push(destino);
     router.refresh();
   }
 
