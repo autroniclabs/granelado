@@ -23,7 +23,7 @@ export default function AcoesDoPedido({
       {situacao === "awaiting_payment" && (
         <form action={liberar}>
           <input type="hidden" name="pedido" value={pedido} />
-          <button type="submit" disabled={ocupadoL}>Confirmar</button>
+          <button type="submit" disabled={ocupadoL}>Finalizar</button>
         </form>
       )}
       {podeResolver && situacao === "awaiting_payment" && (

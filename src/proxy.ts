@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Páginas que qualquer pessoa pode abrir sem entrar.
-const PUBLICAS = ["/", "/login", "/cadastro", "/primeiro-acesso", "/termos"];
+const PUBLICAS = ["/", "/login", "/cadastro", "/primeiro-acesso", "/termos", "/privacidade"];
 
 // Renova a sessão e manda para /login quem não entrou. (Nesta versão do Next, "middleware" se chama "proxy".)
 export async function proxy(request: NextRequest) {

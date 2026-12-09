@@ -285,6 +285,7 @@
 **Interfaces:**
 - Produz: página inicial com apresentação, plano único de R$ 197,00 por mês, 21 dias grátis sem cartão e botão para `/cadastro`; as páginas de termos e de privacidade existem com **texto provisório marcado como tal** (o dono decide o texto depois, ponto em aberto do design).
 
+- **Feito (2026-12-08):** texto escrito pelo dono (exemplos com tubos de PVC; "sem fidelidade, cancela a qualquer momento"). O botão do caixa passou a se chamar **Finalizar** (era "Confirmar"). O contato do rodapé vem da variável `CONTATO_EMAIL` (e-mail por enquanto; sem a variável, o rodapé mostra "Contato: em breve"). Termos e privacidade são texto provisório marcado na página. Páginas públicas em `src/app/(public)`; `/privacidade` entrou na lista de rotas públicas do `proxy`.
 - [ ] **Passo 1:** escrever o texto da página em português simples e aprovar com o dono. **Passo 2:** implementar e verificar no celular e no computador. **Passo 3:** commit `feat: landing page`.
 
 ### Tarefa 19: Isolamento final, painéis e publicação
