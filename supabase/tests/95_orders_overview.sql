@@ -35,7 +35,7 @@ select is((select product_name from public.orders_overview(null)), 'Corda de sis
 select is((select qty from public.orders_overview(null)), 2.000, 'traz a quantidade do pedido');
 select is((select seller_code || ' - ' || seller_name from public.orders_overview(null)), '7 - Maria Souza', 'traz o codigo e o nome do vendedor');
 select is((select note from public.orders_overview(null)), 'cliente joao', 'traz a observacao');
-select is((select qty from public.orders_overview(current_date - 1) where note = 'dia anterior'), 2.000, 'quantidade soma as linhas do pedido');
+select is((select qty from public.orders_overview((now() at time zone 'America/Sao_Paulo')::date - 1) where note = 'dia anterior'), 2.000, 'quantidade soma as linhas do pedido');
 select throws_ok($$select * from public.orders_overview(null, true)$$, 'P0001', 'sem_permissao', 'caixa nao ve a lista de pendentes');
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);

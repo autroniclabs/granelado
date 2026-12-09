@@ -3,7 +3,7 @@ import styles from "./publico.module.css";
 
 // Moldura das páginas públicas (início, termos, privacidade). O e-mail de contato vem da variável CONTATO_EMAIL.
 export default function PublicoLayout({ children }: { children: React.ReactNode }) {
-  const contato = process.env.CONTATO_EMAIL;
+  const contato = process.env.CONTATO_EMAIL ?? "automalabs9@gmail.com"; // e-mail público de contato informado pelo dono
   return (
     <div className={styles.pagina}>
       <header className={styles.topo}>
