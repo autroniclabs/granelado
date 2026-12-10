@@ -105,6 +105,27 @@ export async function liberarTemporariamente(_anterior: Resultado, formData: For
   return { ok: true, mensagem: `Liberado por ${horas} hora(s).` };
 }
 
+/** Pausa o acesso de uma pessoa agora, com motivo (gestor ou supervisor). A regra está no banco. */
+export async function pausarAcesso(_anterior: Resultado, formData: FormData): Promise<Resultado> {
+  const supabase = await createServerClient();
+  const { error } = await supabase.rpc("pause_user", {
+    p_user: String(formData.get("usuario")),
+    p_reason: String(formData.get("motivo") ?? ""),
+  });
+  if (error) return { ok: false, mensagem: mensagemDeErro(error.message) };
+  revalidatePath("/usuarios");
+  return { ok: true, mensagem: "Acesso pausado." };
+}
+
+/** Tira a pausa: a pessoa volta a acessar na ação seguinte. */
+export async function liberarPausa(_anterior: Resultado, formData: FormData): Promise<Resultado> {
+  const supabase = await createServerClient();
+  const { error } = await supabase.rpc("unpause_user", { p_user: String(formData.get("usuario")) });
+  if (error) return { ok: false, mensagem: mensagemDeErro(error.message) };
+  revalidatePath("/usuarios");
+  return { ok: true, mensagem: "Acesso liberado." };
+}
+
 /** Um gestor exclui outro gestor: o principal exclui qualquer um; os demais, só quem nomearam. */
 export async function excluirGestor(_anterior: Resultado, formData: FormData): Promise<Resultado> {
   const supabase = await createServerClient();

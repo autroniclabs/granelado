@@ -6,6 +6,7 @@ import { formatUser } from "@/lib/formatUser";
 import { alternarAtivo } from "./actions";
 import NovoUsuarioForm from "./NovoUsuarioForm";
 import { EscalaDaPessoa, LiberarForaDaEscala } from "./EscalaDoUsuario";
+import { PausarAcesso } from "./PausarAcesso";
 import { descreverHorario } from "@/lib/diasDaSemana";
 
 export const metadata = { title: "Usuários — Granelado" };
@@ -32,10 +33,10 @@ async function ListaDeUsuarios() {
   const { data: podeEscala } = await supabase.rpc("has_permission", { p_key: "store_settings" });
   // Escala e liberação vigente de cada pessoa (só quem gerencia acesso ou escala enxerga).
   const { data: escalas } = podeAcesso || podeEscala ? await supabase.rpc("list_schedules") : { data: null };
-  const escalaDe = new Map<string, { dias: number[] | null; starts_at: string | null; ends_at: string | null; override_until: string | null }>(
-    (escalas ?? []).map((e: { user_id: string; days: number[] | null; starts_at: string | null; ends_at: string | null; override_until: string | null }) => [
+  const escalaDe = new Map<string, { dias: number[] | null; starts_at: string | null; ends_at: string | null; override_until: string | null; pausado: string | null; motivo: string | null }>(
+    (escalas ?? []).map((e: { user_id: string; days: number[] | null; starts_at: string | null; ends_at: string | null; override_until: string | null; paused_at: string | null; pause_reason: string | null }) => [
       e.user_id,
-      { dias: e.days, starts_at: e.starts_at, ends_at: e.ends_at, override_until: e.override_until },
+      { dias: e.days, starts_at: e.starts_at, ends_at: e.ends_at, override_until: e.override_until, pausado: e.paused_at, motivo: e.pause_reason },
     ]),
   );
   // A segurança por loja é do banco (RLS): esta lista só traz as pessoas da loja de quem está logado.
@@ -104,8 +105,14 @@ async function ListaDeUsuarios() {
                           }
                         />
                       )}
+                      {escalaDe.get(p.user_id)?.pausado && (
+                        <div><strong>Pausado</strong>: {escalaDe.get(p.user_id)?.motivo}</div>
+                      )}
                       {podeAcesso && p.user_id !== eu?.user_id && (eu?.role === "manager" || p.role === "seller" || p.role === "cashier") && (
-                        <LiberarForaDaEscala usuario={p.user_id} nome={p.name} />
+                        <>
+                          <LiberarForaDaEscala usuario={p.user_id} nome={p.name} />
+                          <PausarAcesso usuario={p.user_id} nome={p.name} pausado={!!escalaDe.get(p.user_id)?.pausado} />
+                        </>
                       )}
                     </>
                   )}

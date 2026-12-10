@@ -356,7 +356,7 @@ esolve_group); grupo de outro produto numa auditoria por produto dá grupo_fora_
 - Produz (TS): botão "Pausar acesso" (pede o motivo) e "Liberar" na lista de usuários; pessoa pausada aparece marcada.
 
 - [ ] **Passo 1: Testes pgTAP (`180_pause.sql`).** gestor pausa vendedor com motivo: `access_gate()` dele passa a `pausado` e `insert` em `orders` falha com `pausado`; liberar volta ao normal; pausa sem motivo falha; supervisor pausa caixa, mas **não** outro supervisor nem o gestor; ninguém pausa a si mesmo; gestor não é pausável; pausa vale mesmo com liberação temporária vigente; log registra autor, alvo e motivo; usuário da loja B não pausa usuário da loja A.
-- [ ] **Passo 2–4:** falhar, implementar, passar; conferir na tela que a pessoa pausada com a página aberta é levada a `/acesso-negado?motivo=pausado` na ação seguinte. **Passo 5:** commit `feat: pausa de acesso (R23)`.
+- [x] **Passo 2–4 (feito 2026-12-10; 458 pgTAP, tsc/eslint/vitest limpos, pausada levada a `/acesso-negado?motivo=pausado` conferido no servidor local):** falhar, implementar, passar; conferir na tela que a pessoa pausada com a página aberta é levada a `/acesso-negado?motivo=pausado` na ação seguinte. **Passo 5:** commit `feat: pausa de acesso (R23)`.
 
 ### Tarefa 22: Aparelhos autorizados e sessão única (R24), banco e encaixe no login
 
