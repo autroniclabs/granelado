@@ -25,6 +25,7 @@
 - Câmera exige https (Vercel já fornece). Sem modo offline.
 - Migrações versionadas em `supabase/migrations/`. Trabalho em ramo curto por função, com pré-visualização da Vercel antes de entrar na principal.
 - Mensagem de commit termina com a linha de coautoria exigida pela sessão.
+- **Controle de acesso humano (R22 a R24, Fase 6):** horário, escala, pausa e aparelho valem **no banco** (gatilho nas tabelas de operação, como o bloqueio da R15) e **também no `proxy`**; o horário é sempre o do **fuso da loja** (`stores.timezone`), nunca o do aparelho ou do servidor; o gestor **nunca** tem escala; o dono da plataforma e quem não tem loja **nunca** são barrados; a verificação entra na mesma consulta `my_access()` que o `proxy` já faz (sem ida extra ao banco).
 
 ## Foco da revisão (entradas que a spec não cobre mas podem quebrar)
 
@@ -33,6 +34,11 @@
 3. **Pedido lançado perto da meia-noite:** o número reinicia pelo dia no fuso da loja, não do servidor (Tarefa 10).
 4. **Ler o QR de outra loja ou código inexistente/digitado errado:** mensagem de erro, sem vazar que o código existe em outra loja (Tarefas 9 e 12).
 5. **Quantidade que não é múltiplo da fração mínima, zero, negativa ou com casas demais** (Tarefas 7 e 10).
+6. **Horário perto da virada do dia e do fuso:** segunda 22:30 em Brasília já é terça em UTC; início do horário vale, fim não vale; expediente que cruza a meia-noite é recusado na configuração (Tarefa 20).
+7. **Gestor trancado fora da própria loja:** o gestor nunca é barrado por horário nem por pausa, e ninguém pausa a si mesmo nem o gestor (Tarefas 20 e 21).
+8. **Aparelho perdido, navegador limpo, cabeçalho ausente:** vira "aguardando aprovação"; o terceiro aparelho é recusado pelo limite; usuário sem nenhum aparelho registrado ainda passa (Tarefa 22).
+9. **Dois aparelhos se derrubando em sequência (vai e volta):** o aviso ao gestor não pode virar uma enxurrada (no máximo 1 por usuário e tipo a cada 10 minutos) (Tarefa 22).
+10. **Supervisor tentando aprovar ou pausar quem está acima dele ou outro supervisor, e gestor de outra loja decidindo aparelho de uma loja que não é a dele** (Tarefas 21, 22 e 24).
 
 ---
 
@@ -306,7 +312,103 @@ esolve_group); grupo de outro produto numa auditoria por produto dá grupo_fora_
 
 ---
 
+## Fase 6 — Controle de acesso humano (R22 a R24)
+
+**Spec:** `docs/superpowers/specs/2026-12-09-controle-de-acesso-humano-design.md` (aprovado em 2026-12-10). **Ramo:** `feat/controle-de-acesso`, empilhado sobre `feat/isolamento-publicacao`. As migrações 0019 a 0022 vão para a nuvem **junto** com as 0001 a 0018 no primeiro `db push` (a nuvem ainda está vazia). Papéis: `manager` (gestor), `supervisor`, `seller`, `cashier`. Códigos de erro e mensagens ficam em `src/lib/mensagens.ts`.
+
+**Limite assumido e registrado:** a trava do banco vale para **gravações** (gatilhos nas mesmas 6 tabelas da R15: products, groups, movements, orders, audits, audit_items). As **telas** são barradas pelo `proxy`. Quem chamar a API direto com sessão válida num aparelho não autorizado ainda conseguiria **ler** as tabelas liberadas ao navegador; isso fica como ponto em aberto do roteiro de publicação.
+
+### Tarefa 20: Expediente, escala e liberação temporária (R22)
+
+**Arquivos:**
+- Criar: `supabase/migrations/0019_schedule.sql`, `supabase/tests/170_schedule.sql`, `src/lib/gate.ts`, `src/lib/gate.test.ts`, `src/app/acesso-negado/page.tsx`, `src/app/(app)/configuracoes/expediente/{page.tsx,actions.ts,FormExpediente.tsx}`, `src/app/(app)/usuarios/EscalaDoUsuario.tsx`.
+- Modificar: `src/proxy.ts`, `src/lib/mensagens.ts`, `src/lib/permissions.ts` e `permissions.test.ts`, `supabase/tests/20_permissions.sql` (nova permissão), `src/app/(app)/usuarios/{page.tsx,actions.ts}`, `src/app/(app)/layout.tsx` (link "Expediente" para o gestor).
+
+**Interfaces:**
+- Consome: `current_store()`, `has_permission(text)`, `write_log(...)`, `block_if_store_blocked` como modelo de gatilho, `my_access()`.
+- Produz (SQL, migração 0019):
+  - Colunas em `stores`: `opens_at time`, `closes_at time`, `open_days smallint[]` (0 = domingo … 6 = sábado); nulos = sem restrição; `check (closes_at > opens_at)`.
+  - Tabela `user_schedules(user_id uuid primary key references profiles, store_id uuid not null, days smallint[] not null, starts_at time not null, ends_at time not null, check (ends_at > starts_at))` e `access_overrides(id uuid primary key default gen_random_uuid(), store_id, user_id, until timestamptz not null, reason text not null, created_by uuid, created_at timestamptz default now())`, ambas com RLS ligada e **sem** `grant` direto.
+  - Nova permissão `manage_access` (gestor e supervisor sim; vendedor e caixa não): redefinir `permission_keys()` e `role_default_permission(...)` com `create or replace` e manter `src/lib/permissions.ts` igual.
+  - `schedule_allows(p_at timestamptz, p_tz text, p_days smallint[], p_starts time, p_ends time) returns boolean` (imutável; dia da semana e hora no fuso `p_tz`; início **inclusive**, fim **exclusive**).
+  - `set_store_hours(p_opens time, p_closes time, p_days smallint[]) returns void` (exige `store_settings`; três nulos removem a restrição; `closes <= opens` ou dias fora de 0–6 → `expediente_invalido`; log `expediente_alterado`).
+  - `set_user_schedule(p_user uuid, p_days smallint[], p_starts time, p_ends time) returns void` (exige `store_settings`; alvo ativo da mesma loja e **não gestor**; dias nulos removem a escala; escala fora do expediente da loja → `escala_fora_do_expediente`; log `escala_alterada`).
+  - `grant_override(p_user uuid, p_until timestamptz, p_reason text) returns uuid` e `revoke_override(p_override uuid) returns void` (exigem `manage_access`; supervisor só para vendedor e caixa; `p_until` no futuro e **até 24 h**, senão `prazo_invalido`; motivo em branco → `motivo_obrigatorio`; logs `liberacao_temporaria` e `liberacao_cancelada`).
+  - `access_gate() returns text` (stable, security definer): `null` ou `'fora_do_horario'`. Devolve `null` quando não há `auth.uid()`, perfil ativo, quando o perfil é gestor, quando há liberação vigente, ou quando loja e usuário não têm restrição; senão exige estar **dentro do expediente da loja e da escala da pessoa** (as duas, se existirem).
+  - `block_if_user_gated()` + gatilho `trava_acesso_humano` (antes de insert/update) nas 6 tabelas da R15: se `access_gate()` não for nulo, `raise exception` com o próprio código.
+  - `note_gate_denied(p_reason text) returns void`: grava no log `acesso_negado` (no máximo 1 por pessoa e motivo a cada 10 minutos); o `proxy` chama quando barra.
+  - `my_access()` é **recriada** (`drop` + `create`) devolvendo `(state text, access_until timestamptz, gate text)`.
+- Produz (TS): `type Gate = 'fora_do_horario' | 'pausado' | 'aparelho_pendente' | 'aparelho_nao_autorizado' | 'sessao_encerrada'` e `gateMessage(g: Gate): { titulo: string; texto: string }` em `src/lib/gate.ts` (os cinco motivos já definidos aqui, em português simples); página `/acesso-negado?motivo=<Gate>` com botão "Sair"; `proxy` leva para ela quem tiver `gate` e não está em `/acesso-negado`, `/login` ou `/primeiro-acesso`, chamando `note_gate_denied`.
+
+- [ ] **Passo 1: Testes.** pgTAP (`170_schedule.sql`): `schedule_allows` com horários fixos (início passa, fim não; **segunda 22:30 em Brasília** é segunda e **terça 01:30 UTC** não confunde; dia fora da lista não passa; fuso diferente muda o resultado); `set_store_hours` recusa vendedor (`sem_permissao`), `closes <= opens` e dia 7 (`expediente_invalido`); loja sem expediente: `access_gate()` nulo; loja aberta só nos outros dias da semana (calculados a partir de hoje no fuso da loja): vendedor recebe `fora_do_horario`, **gestor continua nulo**, e `insert` em `orders` falha com `fora_do_horario`; liberação vigente devolve nulo, vencida volta a barrar; supervisor libera vendedor mas não outro supervisor (`sem_permissao`); `p_until` de 25 h → `prazo_invalido`; escala fora do expediente falha; dono da plataforma e usuário sem loja nunca são barrados; usuário da loja B não consegue liberar nem alterar escala de usuário da loja A (`usuario_nao_encontrado`); `my_access()` devolve `gate`. Vitest: `gateMessage` devolve título e texto para cada motivo; `permissions.test.ts` com `manage_access`.
+- [ ] **Passo 2–4:** falhar, implementar (SQL, `gate.ts`, `proxy`, telas "Expediente" e "Escala" no cadastro da pessoa, com botão de liberação temporária), passar; `npm run build` e conferir à mão uma loja com horário restrito. **Passo 5:** commit `feat: expediente, escala e liberação temporária (R22)`.
+
+### Tarefa 21: Pausa de acesso (R23)
+
+**Arquivos:**
+- Criar: `supabase/migrations/0020_pause.sql`, `supabase/tests/180_pause.sql`, `src/app/(app)/usuarios/PausarAcesso.tsx`.
+- Modificar: `src/app/(app)/usuarios/{page.tsx,actions.ts}`, `src/lib/mensagens.ts`.
+
+**Interfaces:**
+- Consome: `access_gate()` (Tarefa 20), `manage_access`, `write_log`.
+- Produz (SQL): colunas `profiles.paused_at timestamptz`, `paused_by uuid`, `pause_reason text`; `pause_user(p_user uuid, p_reason text) returns void` e `unpause_user(p_user uuid) returns void` (exigem `manage_access`; ninguém pausa a si mesmo → `nao_pode_pausar_a_si_mesmo`; alvo ativo da mesma loja e **não gestor**; supervisor só pausa `seller` e `cashier` → `sem_permissao`; motivo em branco → `motivo_obrigatorio`; pausar quem já está pausado → `usuario_ja_pausado`; logs `acesso_pausado` e `acesso_liberado`). `access_gate()` redefinida: **`'pausado'` vem antes** de qualquer outra checagem e **a liberação temporária não levanta a pausa**.
+- Produz (TS): botão "Pausar acesso" (pede o motivo) e "Liberar" na lista de usuários; pessoa pausada aparece marcada.
+
+- [ ] **Passo 1: Testes pgTAP (`180_pause.sql`).** gestor pausa vendedor com motivo: `access_gate()` dele passa a `pausado` e `insert` em `orders` falha com `pausado`; liberar volta ao normal; pausa sem motivo falha; supervisor pausa caixa, mas **não** outro supervisor nem o gestor; ninguém pausa a si mesmo; gestor não é pausável; pausa vale mesmo com liberação temporária vigente; log registra autor, alvo e motivo; usuário da loja B não pausa usuário da loja A.
+- [ ] **Passo 2–4:** falhar, implementar, passar; conferir na tela que a pessoa pausada com a página aberta é levada a `/acesso-negado?motivo=pausado` na ação seguinte. **Passo 5:** commit `feat: pausa de acesso (R23)`.
+
+### Tarefa 22: Aparelhos autorizados e sessão única (R24), banco e encaixe no login
+
+**Arquivos:**
+- Criar: `supabase/migrations/0021_devices.sql`, `supabase/tests/190_devices.sql`, `src/lib/device.ts`, `src/lib/device.test.ts`.
+- Modificar: `src/lib/supabase/{browser.ts,server.ts}`, `src/proxy.ts`, `src/app/login/LoginForm.tsx`, `src/app/primeiro-acesso/PrimeiroAcessoForm.tsx`, `src/app/cadastro/CadastroForm.tsx`, `src/lib/mensagens.ts`.
+
+**Interfaces:**
+- Consome: `access_gate()` e `manage_access` (Tarefas 20 e 21), `write_log`.
+- Produz (SQL, migração 0021):
+  - `user_devices(id uuid primary key default gen_random_uuid(), store_id uuid not null, user_id uuid not null, code_hash text not null, label text, status text not null check (status in ('approved','pending','refused','revoked')), created_at timestamptz default now(), decided_by uuid, decided_at timestamptz, unique (user_id, code_hash))`, `profiles.session_device uuid` e `access_alerts(id uuid primary key default gen_random_uuid(), store_id uuid not null, kind text not null, user_id uuid, device_id uuid, created_at timestamptz default now(), seen_at timestamptz)`; RLS ligada, **sem** `grant` direto.
+  - `device_code() returns text`: lê `current_setting('request.headers', true)::json ->> 'x-dispositivo'`; devolve `null` se ausente ou se não for um UUID; `device_hash(p_code text) returns text` = `encode(sha256(convert_to(p_code, 'UTF8')), 'hex')`.
+  - `register_login(p_label text) returns text` (`'ok'` ou `'pendente'`): sem código no cabeçalho → `dispositivo_ausente`; **pessoa sem nenhum aparelho** → cria o aparelho já `approved` (o primeiro é automático); aparelho conhecido `approved` → vira o `session_device` da pessoa; se havia outro `session_device`, grava o alerta `sessao_derrubada` (**no máximo 1 por pessoa e tipo a cada 10 minutos**) e o log; aparelho novo (a pessoa já tem outro) → cria `pending`, alerta `aparelho_novo`, devolve `'pendente'`; aparelho `refused` ou `revoked` → `aparelho_nao_autorizado`.
+  - `access_gate()` redefinida, nesta ordem: `pausado`; **aparelho** (só se a pessoa tem pelo menos um registro de aparelho): cabeçalho ausente ou aparelho `refused`/`revoked`/desconhecido → `aparelho_nao_autorizado`, `pending` → `aparelho_pendente`, `approved` mas diferente de `profiles.session_device` → `sessao_encerrada`; por fim o horário. **Gestor não tem escala, mas tem aparelho.** Pessoa sem nenhum aparelho registrado passa (o primeiro login a registra).
+  - `decide_device(p_device uuid, p_approve boolean) returns void` (exige `manage_access`; alvo da mesma loja e `pending`, senão `aparelho_nao_pendente`; supervisor decide só de `seller`/`cashier`; aparelho de **gestor** → `gestor_confirma_por_codigo`; aprovar com 2 aparelhos `approved` já ativos → `limite_de_aparelhos`; logs `aparelho_aprovado` e `aparelho_recusado`); `revoke_device(p_device uuid) returns void` (mesmas regras de quem pode; log `aparelho_revogado`); `confirm_device_by_code() returns void` (gestor; aprova o **seu próprio** aparelho `pending` indicado pelo cabeçalho, **somente** se `auth.jwt() -> 'amr'` tiver um item `method = 'otp'` com `timestamp` dos últimos 10 minutos, senão `codigo_recente_necessario`).
+- Produz (TS): `getDeviceCode(): string` em `src/lib/device.ts` (lê ou cria o cookie `granelado_dispositivo` com UUID v4, 2 anos, `path=/`, `SameSite=Lax`, **não** `HttpOnly` porque o navegador precisa lê-lo); `deviceHeaders(code: string | undefined): Record<string, string>` (`{ "x-dispositivo": code }` ou `{}`); os clientes do navegador, do servidor e do `proxy` enviam o cabeçalho `x-dispositivo`. O `LoginForm`, o `PrimeiroAcessoForm` e o `CadastroForm` chamam `register_login` depois de entrar; resposta `pendente` leva a `/acesso-negado?motivo=aparelho_pendente`.
+- **Passo 0 (investigação de 15 minutos, antes do código):** confirmar no Supabase local que o `verifyOtp` põe `{method: 'otp', timestamp}` em `auth.jwt() -> 'amr'` e como o `pgTAP` simula isso com `set_config('request.jwt.claims', ..., true)`; registrar a conclusão nesta tarefa. Se o formato for outro, ajustar a checagem de `confirm_device_by_code` antes de seguir.
+
+- [ ] **Passo 1: Testes.** pgTAP (`190_devices.sql`, cabeçalho simulado com `set_config('request.headers', '{"x-dispositivo":"<uuid>"}', true)`): primeiro login aprova sozinho e define `session_device`; segundo código vira `pending` com alerta `aparelho_novo` e `access_gate()` = `aparelho_pendente`, `insert` em `orders` falha; supervisor aprova aparelho de vendedor, **não** o de outro supervisor nem o de gestor; gestor aprova o de supervisor; terceiro aprovado falha com `limite_de_aparelhos` (e passa depois de `revoke_device`); aparelho revogado → `aparelho_nao_autorizado`; cabeçalho ausente para quem já tem aparelho → `aparelho_nao_autorizado`; usuário **sem** nenhum aparelho passa; login no aparelho B derruba o A (`sessao_encerrada`) e grava **um** alerta mesmo com vários vai-e-vem em 10 minutos; `confirm_device_by_code` funciona com `amr` `otp` recente e falha sem ele ou com `otp` de 30 minutos atrás; `decide_device` num aparelho de gestor falha com `gestor_confirma_por_codigo`; gestor da loja B não decide aparelho da loja A. Vitest: `getDeviceCode` cria o cookie uma vez e reaproveita; `deviceHeaders(undefined)` devolve `{}`.
+- [ ] **Passo 2–4:** falhar, implementar, passar; conferir à mão no navegador comum e em janela anônima (segundo aparelho). **Passo 5:** commit `feat: aparelhos autorizados e sessão única (R24)`.
+
+### Tarefa 23: Aprovação de aparelhos, avisos no painel e confirmação do gestor (R24)
+
+**Arquivos:**
+- Criar: `supabase/migrations/0022_alerts.sql`, `supabase/tests/195_alerts.sql`, `src/app/(app)/aparelhos/{page.tsx,actions.ts,FilaDeAparelhos.tsx}`, `src/app/aparelho/confirmar/{page.tsx,ConfirmarPorCodigo.tsx}`, `src/components/AvisosDeAcesso.tsx`.
+- Modificar: `src/app/(app)/layout.tsx` (menu "Aparelhos" com contador de pendências e `AvisosDeAcesso` dentro de `Suspense`, só para quem tem `manage_access`), `src/proxy.ts` (deixar `/aparelho/confirmar` passar para o gestor com aparelho pendente), `src/lib/mensagens.ts`.
+
+**Interfaces:**
+- Consome: `user_devices`, `access_alerts`, `decide_device`, `revoke_device`, `confirm_device_by_code` (Tarefa 22).
+- Produz (SQL): `list_pending_devices() returns table (device_id uuid, user_id uuid, user_code int, user_name text, role user_role, label text, requested_at timestamptz)` (só o que a pessoa pode decidir: supervisor vê vendedor e caixa); `list_user_devices(p_user uuid) returns table (device_id uuid, label text, status text, created_at timestamptz, decided_at timestamptz)`; `list_access_alerts() returns table (alert_id uuid, kind text, user_name text, user_code int, created_at timestamptz, seen_at timestamptz)` (últimos 30 dias da loja, só para quem tem `manage_access`) e `mark_alerts_seen() returns void`. Todas exigem `manage_access` e só devolvem dados da loja de quem chama.
+- Produz (TS): página `/aparelhos` com a fila ("Aprovar" e "Recusar" por linha, motivo opcional), lista de aparelhos por pessoa com "Revogar" e a lista de avisos (aparelho novo, sessão derrubada); página `/aparelho/confirmar` em que o gestor com aparelho novo pede o código por e-mail (`signInWithOtp`), digita (`verifyOtp`) e chama `confirm_device_by_code`.
+
+- [ ] **Passo 1: Testes pgTAP (`195_alerts.sql`).** supervisor vê na fila só aparelhos de vendedor e caixa, gestor vê os de supervisor também; vendedor chamando qualquer `list_*` recebe `sem_permissao`; `list_access_alerts` lista `aparelho_novo` e `sessao_derrubada` e `mark_alerts_seen` preenche `seen_at`; gestor da loja B nunca vê pendências, aparelhos nem avisos da loja A.
+- [ ] **Passo 2–4:** falhar, implementar, passar. **Passo 5:** verificar no navegador o roteiro completo: vendedor entra em segundo aparelho → gestor vê o aviso e aprova → vendedor passa a lançar; gestor em segundo aparelho confirma pelo código do e-mail. **Passo 6:** commit `feat: aprovação de aparelhos e avisos no painel (R24)`.
+
+### Tarefa 24: Fechamento da Fase 6
+
+**Arquivos:**
+- Modificar: `supabase/tests/200_isolation_full.sql`, `docs/publicacao.md`, `docs/manual-do-usuario/notas-para-o-manual.md`, `docs/superpowers/specs/2026-12-06-granelado-regras-de-negocio.md` (resumo de R22 a R24 com link para o documento de 2026-12-09).
+
+**Interfaces:**
+- Consome: todas as funções novas das Tarefas 20 a 23.
+
+- [ ] **Passo 1: Isolamento.** Estender `200_isolation_full.sql`: com ids da loja B, o usuário da loja A tenta `set_user_schedule`, `grant_override`, `revoke_override`, `pause_user`, `unpause_user`, `decide_device`, `revoke_device`, e as `list_*` novas: tudo falha ou devolve vazio; `user_devices`, `access_alerts`, `user_schedules` e `access_overrides` não são legíveis direto pelo navegador. Plantar uma falha de propósito (por exemplo, tirar o filtro de loja de `decide_device`) e confirmar que o teste a pega; desfazer.
+- [ ] **Passo 2:** suíte inteira (`npm run test`, `npm run test:db` do PowerShell) e `npm run build` sem erro; reiniciar o banco local (`npx supabase db reset`) e repetir.
+- [ ] **Passo 3:** conferência real com `next dev` e `curl.exe`: loja com horário restrito barra vendedor e não o gestor; pausa barra na ação seguinte; segundo aparelho fica pendente; primeiro aparelho do usuário recém-criado entra direto.
+- [ ] **Passo 4:** documentar. Acrescentar em `docs/publicacao.md` o ponto em aberto da leitura direta pela API, a lembrança de que as migrações 0019 a 0022 sobem **junto** com as demais, e os testes novos do roteiro (celular real em segundo aparelho). Acrescentar o uso das três regras ao manual do usuário.
+- [ ] **Passo 5:** commit `test: isolamento das regras de acesso humano e documentação (R22 a R24)`; push do ramo. **Só depois** disso o dono decide sobre o `db push` na nuvem.
+
+---
+
 ## Conferência do plano contra o design
 
+- Fase 6 (R22 a R24) → Tarefas 20 a 24, a partir de `2026-12-09-controle-de-acesso-humano-design.md`: seção 3 R22 → Tarefa 20; R23 → Tarefa 21; R24 → Tarefas 22 e 23; seção 7 (sem gargalo, valer também no banco) → `my_access()` recriada e gatilhos nas Tarefas 20 a 22; isolamento → Tarefa 24.
 - Seções 4 e 5 → Tarefas 3, 5, 6, 7, 8, 9. Seção 6 → Tarefas 10, 11, 12. Seção 7 → Tarefas 13, 14. Seção 7b → Tarefa 15. Seção 8 → Tarefas 4, 16, 17. Seção 9 → Tarefa 17. Seção 10 → Tarefa 17 (cobrança manual). Seção 11 → Tarefa 18. Seção 12 → Tarefas 1, 2 e 19.
 - Pontos em aberto do design (termos de uso, conteúdo extra do painel do dono, domínio, contador, tamanho exato da etiqueta) **não bloqueiam** nenhuma tarefa; ficam no roteiro da Tarefa 19.
