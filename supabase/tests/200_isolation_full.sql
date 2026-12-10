@@ -1,7 +1,7 @@
--- Tarefa 19: isolamento completo entre lojas. Um usuario da loja A tenta ler e chamar cada funcao com ids e codigos da loja B:
+-- Tarefas 19 e 24: isolamento completo entre lojas. Um usuario da loja A tenta ler e chamar cada funcao com ids e codigos da loja B:
 -- tudo deve falhar ou voltar vazio. Nenhuma loja real entra antes deste teste passar.
 begin;
-select plan(21);
+select plan(28);
 
 insert into auth.users (id, email, email_confirmed_at) values
   ('00000000-0000-0000-0000-0000000000a1', 'gestor@a.test', now()),
@@ -67,7 +67,19 @@ select * from public.record_count((select audit from t_b), 1, 5);
 reset role;
 insert into public.invites (token, email, partner_label) values ('99999999-9999-9999-9999-999999999999', 'x@b.test', 'convite de B');
 update public.groups set balance = balance + 1 where code = 3 and store_id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';  -- saldo de B "adulterado"
-create temp table t_antes as select pg_temp.saldoB() as saldo, pg_temp.pendentesB() as pend;
+-- Controle de acesso humano (R22 a R24) da loja B: escala, liberacao, pausa, aparelhos e aviso.
+insert into public.user_schedules (user_id, store_id, days, starts_at, ends_at) values
+  ('00000000-0000-0000-0000-0000000000b3', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', '{1,2}', '08:00', '12:00');
+insert into public.access_overrides (id, store_id, user_id, until, reason, created_by) values
+  ('0e000000-0000-0000-0000-000000000001', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', '00000000-0000-0000-0000-0000000000b3', now() + interval '2 hours', 'x', '00000000-0000-0000-0000-0000000000b1');
+update public.profiles set paused_at = now(), paused_by = '00000000-0000-0000-0000-0000000000b1', pause_reason = 'x' where user_id = '00000000-0000-0000-0000-0000000000b3';
+insert into public.user_devices (id, store_id, user_id, code_hash, label, status) values
+  ('db000000-0000-0000-0000-000000000001', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', '00000000-0000-0000-0000-0000000000b3', 'hb1', 'Celular B', 'approved'),
+  ('db000000-0000-0000-0000-000000000002', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', '00000000-0000-0000-0000-0000000000b3', 'hb2', 'Tablet B', 'pending');
+insert into public.access_alerts (store_id, kind, user_id, device_id) values
+  ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'aparelho_novo', '00000000-0000-0000-0000-0000000000b3', 'db000000-0000-0000-0000-000000000002');
+create temp table t_antes as select pg_temp.saldoB() as saldo, pg_temp.pendentesB() as pend,
+  (select count(*) from public.profiles where paused_at is not null) as pausados;
 set local role authenticated;
 select pg_temp.eu('a1');
 
@@ -118,9 +130,36 @@ select is(pg_temp.linhas('select * from public.list_audits()'), 1::bigint, 'so a
 select is(pg_temp.linhas('select * from public.check_consistency()'), 0::bigint, 'o saldo adulterado em B nao aparece na verificacao de A');
 select is((select state from public.my_access()), 'active', 'my_access e da propria loja');
 
+-- 4b. Controle de acesso humano (R22 a R24): com ids da loja B, nada alcanca
+select is(pg_temp.falhas(array[
+  'select public.set_user_schedule(''00000000-0000-0000-0000-0000000000b3'', ''{3}'', ''08:00'', ''10:00'')',
+  'select public.grant_override(''00000000-0000-0000-0000-0000000000b3'', now() + interval ''1 hour'', ''x'')',
+  'select public.revoke_override(''0e000000-0000-0000-0000-000000000001'')',
+  'select public.pause_user(''00000000-0000-0000-0000-0000000000b3'', ''x'')',
+  'select public.unpause_user(''00000000-0000-0000-0000-0000000000b3'')',
+  'select public.decide_device(''db000000-0000-0000-0000-000000000002'', true)',
+  'select public.revoke_device(''db000000-0000-0000-0000-000000000001'')',
+  'select * from public.list_user_devices(''00000000-0000-0000-0000-0000000000b3'')']), 8,
+  'nenhuma das 8 funcoes de acesso humano alcanca a loja B');
+select is(pg_temp.linhas($$select 1 from public.list_pending_devices() where user_name = 'Vendedor B'$$), 0::bigint, 'fila de aparelhos nao traz B');
+select is(pg_temp.linhas($$select 1 from public.list_access_alerts() where user_name = 'Vendedor B'$$), 0::bigint, 'avisos de acesso nao trazem B');
+select is(pg_temp.linhas($$select 1 from public.list_schedules() where user_id = '00000000-0000-0000-0000-0000000000b3'$$), 0::bigint, 'escalas nao trazem B');
+select is(pg_temp.linhas('select 1 from public.user_devices') + pg_temp.linhas('select 1 from public.access_alerts')
+  + pg_temp.linhas('select 1 from public.user_schedules') + pg_temp.linhas('select 1 from public.access_overrides'), 0::bigint,
+  'aparelhos, avisos, escalas e liberacoes nao sao lidos direto pelo navegador');
+select lives_ok('select public.mark_alerts_seen()', 'marcar avisos como vistos roda para A');
+
 -- 5. Nada em B mudou com todas as tentativas
 reset role;
 select is((select saldo from t_antes) = pg_temp.saldoB() and (select pend from t_antes) = pg_temp.pendentesB(), true, 'saldos e pedidos de B continuam iguais');
+select is(
+  (select count(*) from public.access_alerts where store_id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb' and seen_at is null) = 1
+  and (select status from public.user_devices where id = 'db000000-0000-0000-0000-000000000002') = 'pending'
+  and (select status from public.user_devices where id = 'db000000-0000-0000-0000-000000000001') = 'approved'
+  and (select count(*) from public.access_overrides) = 1
+  and (select count(*) from public.profiles where paused_at is not null) = (select pausados from t_antes)
+  and (select days from public.user_schedules where user_id = '00000000-0000-0000-0000-0000000000b3') = '{1,2}',
+  true, 'avisos, aparelhos, liberacao, pausa e escala de B continuam como estavam');
 
 -- 6. Visitante sem login
 set local role anon;

@@ -268,3 +268,12 @@ Tipos de movimentação (lista confirmada pelo dono): **venda**, **inclusão**, 
 - **A auditoria nunca altera o saldo, nem automaticamente nem por botão dentro dela** (decisão do dono). As diferenças ficam **sempre a critério do gestor ou do supervisor**, que fazem as correções depois pelas ferramentas que já existem: baixa de saldo (R12), inclusão (R4), exclusão de grupo e substituição de etiqueta (R9). Se faltar saldo no sistema, a correção é uma **inclusão nova**, nunca soma a um grupo existente (R6).
 
 Pedidos lançados durante a auditoria mudam o saldo; por decisão do dono, a tela da auditoria **avisa** quando houve movimentação do grupo depois de ele ser lido.
+
+## R22 a R24 — Controle de acesso humano (aprovadas em 2026-12-10)
+
+Texto completo, decisões e abordagens em [controle de acesso humano](2026-12-09-controle-de-acesso-humano-design.md). Resumo:
+
+- **R22 — Expediente, escala e liberação temporária:** o gestor define dias e horário da loja (no fuso da loja) e a escala de cada subordinado, dentro do expediente. Fora disso a pessoa não acessa nada. O gestor não tem escala. Liberação temporária de até 24 horas, com motivo, pelo gestor ou pelo supervisor (para vendedor e caixa). Loja sem expediente não tem restrição.
+- **R23 — Pausa de acesso:** gestor ou supervisor pausa e libera uma pessoa na hora, com motivo. Vale na próxima ação e não é desfeita pela liberação temporária. Pausar não é inativar (R18).
+- **R24 — Aparelhos autorizados:** cada pessoa usa até 2 aparelhos aprovados, um por vez (sessão única). O primeiro é automático; os seguintes esperam o gestor ou o supervisor. O gestor aprova o próprio aparelho por código enviado ao e-mail dele. Tudo vai para o registro de atividades, e o gestor é avisado no painel.
+- **Onde vale:** nas telas (proxy) e nas gravações do banco (mesmas tabelas da R15). A leitura direta pela API com sessão válida em aparelho não autorizado é um ponto em aberto registrado em `docs/publicacao.md`.

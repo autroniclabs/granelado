@@ -40,3 +40,27 @@ O responsável pelo cadastro passa a ser o **gestor** da loja. Cada CNPJ complet
 - Gestor e supervisor abrem uma auditoria (de um produto ou de todos), leem o QR de cada grupo e digitam a quantidade encontrada.
 - O sistema mostra as diferenças e os grupos não conferidos, e gera o relatório ao encerrar.
 - **A auditoria não altera o saldo.** As correções são feitas depois, a critério de quem audita, com baixa, inclusão, exclusão de grupo ou substituição de etiqueta.
+
+## Expediente, escala e liberação temporária (R22)
+
+- Em **Configurações**, o gestor escolhe o **fuso horário** da loja; em **Configurações → Expediente**, os **dias** e o **horário** em que a loja funciona. Todos os horários valem no fuso da loja, não no do celular.
+- Na tela **Usuários**, o gestor define a **escala** de cada pessoa (dias e horário), sempre dentro do expediente da loja. O gestor nunca tem escala: entra a qualquer hora.
+- Fora do expediente ou da escala, a pessoa vê só a mensagem "fora do seu horário" e não acessa nada, nem para consultar. O início do horário vale; a hora de fim, não.
+- **Liberação temporária:** para inventário ou hora extra, o gestor (ou o supervisor, para vendedor e caixa) libera a pessoa por até 24 horas, informando o motivo. Pode ser cancelada antes.
+- Loja sem expediente configurado funciona sem restrição de horário.
+
+## Pausa de acesso (R23)
+
+- Gestor ou supervisor **pausa** uma pessoa na hora, com motivo, e depois a **libera**. O supervisor só pausa vendedor e caixa. Ninguém pausa a si mesmo, e o gestor não pode ser pausado.
+- Quem está com a tela aberta é barrado na **próxima ação**. A liberação temporária **não** levanta a pausa.
+- Pausar não é inativar: a pessoa continua cadastrada e volta assim que for liberada.
+
+## Aparelhos autorizados (R24)
+
+- Cada pessoa usa até **2 aparelhos aprovados**, **um de cada vez**. O **primeiro** aparelho é aprovado sozinho; os seguintes ficam **aguardando aprovação**.
+- O aparelho é reconhecido por um código guardado no navegador. **Quem limpar os dados do navegador, ou trocar de navegador, aparece como aparelho novo** e precisa de nova aprovação.
+- **Gestor e supervisor** veem a fila em **Aparelhos** (o menu mostra o número de pendências) e uma faixa de aviso no topo das telas. O supervisor decide só aparelhos de vendedor e caixa; os do supervisor são decididos pelo gestor.
+- **Gestor em aparelho novo:** aprova o próprio aparelho com um **código de 6 dígitos enviado ao e-mail dele** (vale por 10 minutos), na tela "confirmar por código".
+- Para aprovar um terceiro aparelho é preciso **revogar** um dos dois (botão "Revogar" na lista de aparelhos da pessoa).
+- **Sessão única:** se a pessoa entra em outro aparelho, a sessão do primeiro é encerrada e o gestor recebe um aviso (no máximo um a cada 10 minutos por pessoa).
+- Aprovação, recusa, revogação, sessão derrubada e tentativa de aparelho desconhecido ficam no registro de atividades.

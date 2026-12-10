@@ -1,6 +1,6 @@
 # Controle de acesso humano: expediente, escala, pausa e aparelhos (R22 a R24)
 
-Data: 2026-12-09. Estado: **aguardando aprovação do dono**. Complementa [regras de negócio](2026-12-06-granelado-regras-de-negocio.md) (R1 a R21) e o [design](2026-12-06-granel-saas-design.md).
+Data: 2026-12-09. Estado: **aprovado pelo dono em 2026-12-10**. Complementa [regras de negócio](2026-12-06-granelado-regras-de-negocio.md) (R1 a R21) e o [design](2026-12-06-granel-saas-design.md).
 
 ## 1. Intenção
 O objetivo do Granelado é dar ao lojista um controle seguro do que é vendido fracionado. A maior falha dessas lojas é humana: o funcionário erra ou age em proveito próprio. Hoje qualquer login válido lança pedido a qualquer hora e de qualquer aparelho, e o desvio só aparece em auditoria tardia.
