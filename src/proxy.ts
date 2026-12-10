@@ -44,7 +44,9 @@ export async function proxy(request: NextRequest) {
     }
     // Barrado por horário, escala, pausa ou aparelho (R22 a R24): só a tela de aviso, e a tentativa vai para o log.
     const gate = parseGate(Array.isArray(acesso) ? acesso[0]?.gate : null);
-    if (gate && caminho !== "/acesso-negado") {
+    // O gestor com aparelho novo ainda pode abrir a tela que confirma o aparelho por código de e-mail.
+    const confirmandoAparelho = gate === "aparelho_pendente" && caminho === "/aparelho/confirmar";
+    if (gate && caminho !== "/acesso-negado" && !confirmandoAparelho) {
       await supabase.rpc("note_gate_denied", { p_reason: gate });
       return NextResponse.redirect(new URL(`/acesso-negado?motivo=${gate}`, request.url));
     }

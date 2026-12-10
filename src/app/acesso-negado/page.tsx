@@ -25,6 +25,12 @@ async function Aviso({ searchParams }: { searchParams: Promise<{ motivo?: string
       <p>
         <Link href="/">Tentar de novo</Link>
       </p>
+      {gate === "aparelho_pendente" && (
+        <p>
+          Se você é o gestor da loja, pode liberar este aparelho com um código enviado ao seu e-mail:{" "}
+          <Link href="/aparelho/confirmar">confirmar por código</Link>.
+        </p>
+      )}
       <SairBotao />
     </main>
   );
