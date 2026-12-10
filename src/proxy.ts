@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { parseGate } from "@/lib/gate";
+import { COOKIE_DO_APARELHO, deviceHeaders } from "@/lib/device";
 
 // Páginas que qualquer pessoa pode abrir sem entrar.
 const PUBLICAS = ["/", "/login", "/cadastro", "/primeiro-acesso", "/termos", "/privacidade"];
@@ -13,6 +14,7 @@ export async function proxy(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
+      global: { headers: deviceHeaders(request.cookies.get(COOKIE_DO_APARELHO)?.value) },
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll: (list) => {

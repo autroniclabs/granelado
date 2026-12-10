@@ -1,13 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { createBrowserClient } from "@/lib/supabase/browser";
+import { destinoDoAparelho, registrarAparelho } from "@/lib/device";
 
 type Passo = "email" | "codigo" | "senha" | "pronto";
 
 // Serve para quem foi cadastrado por um gestor (primeiro acesso) e para quem esqueceu a senha:
 // e-mail → código de 6 dígitos → nova senha. Só funciona para e-mails que já existem (não cria conta).
 export default function PrimeiroAcessoForm() {
+  const router = useRouter();
   const supabase = useMemo(() => createBrowserClient(), []);
   const [passo, setPasso] = useState<Passo>("email");
   const [email, setEmail] = useState("");
@@ -47,6 +50,9 @@ export default function PrimeiroAcessoForm() {
     const { error } = await supabase.auth.updateUser({ password: senha });
     setOcupado(false);
     if (error) return setErro("Não foi possível guardar a senha. Use uma senha mais forte.");
+    // Senha guardada: registra este aparelho. Aparelho novo fica pendente até o gestor ou o supervisor aprovar (R24).
+    const aparelho = await registrarAparelho(supabase);
+    if (aparelho !== "ok") return router.push(destinoDoAparelho(aparelho));
     setPasso("pronto");
   }
 

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createBrowserClient } from "@/lib/supabase/browser";
+import { destinoDoAparelho, registrarAparelho } from "@/lib/device";
 
 // Entrada para todos: lojistas, funcionários e o dono da plataforma (mesma tela).
 export default function LoginForm() {
@@ -21,6 +22,13 @@ export default function LoginForm() {
     if (error) {
       setOcupado(false);
       return setErro("E-mail ou senha incorretos.");
+    }
+    // Aparelho novo fica pendente até o gestor ou o supervisor aprovar (R24).
+    const aparelho = await registrarAparelho(supabase);
+    if (aparelho !== "ok") {
+      router.push(destinoDoAparelho(aparelho));
+      router.refresh();
+      return;
     }
     // O dono da plataforma não tem loja: vai para o painel dele. Vendedor vai para o pedido, caixa para o caixa.
     const { data: dono } = await supabase.rpc("is_owner");

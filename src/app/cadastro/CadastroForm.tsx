@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { destinoDoAparelho, registrarAparelho } from "@/lib/device";
 import { validateCnpj, normalizeCnpj } from "@/lib/cnpj";
 import { mensagemDeErro } from "@/lib/mensagens";
 import { createBrowserClient } from "@/lib/supabase/browser";
@@ -9,6 +11,7 @@ type Passo = "email" | "codigo" | "dados" | "pronto";
 
 // Cadastro da loja (R14): 1) e-mail, 2) código de 6 dígitos, 3) dados da loja e senha.
 export default function CadastroForm({ convite }: { convite?: { token: string; email: string } }) {
+  const router = useRouter();
   const supabase = useMemo(() => createBrowserClient(), []);
   const [passo, setPasso] = useState<Passo>("email");
   const [email, setEmail] = useState(convite?.email ?? "");
@@ -70,6 +73,9 @@ export default function CadastroForm({ convite }: { convite?: { token: string; e
       : await supabase.rpc("register_store", dados);
     setOcupado(false);
     if (error) return setErro(mensagemDeErro(error.message));
+    // O primeiro aparelho da loja é aprovado sozinho (R24).
+    const aparelho = await registrarAparelho(supabase);
+    if (aparelho !== "ok") return router.push(destinoDoAparelho(aparelho));
     setPasso("pronto");
   }
 
