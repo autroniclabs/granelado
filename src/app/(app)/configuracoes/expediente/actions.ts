@@ -23,3 +23,12 @@ export async function salvarExpediente(_anterior: Resultado, formData: FormData)
   revalidatePath("/configuracoes/expediente");
   return { ok: true, mensagem: semRestricao ? "Expediente removido: a loja funciona sem restrição de horário." : "Expediente salvo." };
 }
+
+/** Troca o fuso horário da loja. Só o gestor; o banco só aceita nomes de fuso válidos. */
+export async function salvarFuso(_anterior: Resultado, formData: FormData): Promise<Resultado> {
+  const supabase = await createServerClient();
+  const { error } = await supabase.rpc("set_store_timezone", { p_tz: String(formData.get("fuso") ?? "") });
+  if (error) return { ok: false, mensagem: mensagemDeErro(error.message) };
+  revalidatePath("/configuracoes/expediente");
+  return { ok: true, mensagem: "Fuso horário salvo." };
+}

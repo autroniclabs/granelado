@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { createServerClient } from "@/lib/supabase/server";
-import FormExpediente from "./FormExpediente";
+import FormExpediente, { FormFuso } from "./FormExpediente";
 
 export const metadata = { title: "Expediente — Granelado" };
 
@@ -32,6 +32,7 @@ async function Expediente() {
         Fora do expediente ninguém, exceto o gestor, consegue usar o sistema. Os horários seguem o fuso da loja ({loja?.timezone ?? "America/Sao_Paulo"}).
         A escala de cada pessoa é definida na tela de Usuários e precisa ficar dentro deste expediente.
       </p>
+      <FormFuso fuso={loja?.timezone ?? "America/Sao_Paulo"} />
       <FormExpediente
         dias={(loja?.open_days as number[] | null) ?? []}
         abre={loja?.opens_at?.slice(0, 5) ?? ""}

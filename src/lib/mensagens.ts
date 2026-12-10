@@ -50,6 +50,7 @@ const MENSAGENS: Record<string, string> = {
   expediente_invalido: "Expediente inválido: o fim precisa ser depois do início (no mesmo dia) e é preciso marcar pelo menos um dia.",
   escala_invalida: "Escala inválida: marque os dias e coloque o fim depois do início.",
   escala_fora_do_expediente: "A escala precisa ficar dentro do expediente da loja (dias e horário).",
+  fuso_invalido: "Esse fuso horário não é válido.",
   usuario_ja_pausado: "Essa pessoa já está com o acesso pausado.",
   usuario_nao_pausado: "Essa pessoa não está com o acesso pausado.",
   gestor_sem_escala: "O gestor não tem escala nem pausa: ele acessa a qualquer hora.",

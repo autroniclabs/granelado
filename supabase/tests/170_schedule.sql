@@ -1,6 +1,6 @@
 -- Tarefa 20 (R22): expediente da loja, escala por pessoa e liberacao temporaria.
 begin;
-select plan(39);
+select plan(44);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000d1', 'dono@plataforma.test'),
@@ -68,6 +68,15 @@ select lives_ok($$select public.note_gate_denied('fora_do_horario'); select publ
 reset role;
 select is((select count(*)::int from public.audit_log where action = 'acesso_negado' and user_id = '00000000-0000-0000-0000-0000000000a3'), 1, 'no maximo 1 registro por pessoa e motivo a cada 10 minutos');
 set local role authenticated;
+
+-- Fuso da loja
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
+select throws_ok($$select public.set_store_timezone('Marte/Olympus')$$, 'P0001', 'fuso_invalido', 'fuso inexistente e recusado');
+select lives_ok($$select public.set_store_timezone('America/Manaus')$$, 'gestor muda o fuso da loja');
+select is((select timezone from public.stores where id = '10000000-0000-0000-0000-00000000000a'), 'America/Manaus', 'o fuso ficou gravado');
+select lives_ok($$select public.set_store_timezone('America/Sao_Paulo')$$, 'gestor volta o fuso');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a2","role":"authenticated"}', true);
+select throws_ok($$select public.set_store_timezone('America/Manaus')$$, 'P0001', 'sem_permissao', 'supervisor nao muda o fuso');
 
 -- Liberacao temporaria
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a2","role":"authenticated"}', true);

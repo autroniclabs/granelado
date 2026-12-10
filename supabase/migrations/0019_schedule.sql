@@ -203,6 +203,26 @@ begin
 end
 $$;
 
+-- Fuso da loja: só nomes de fuso que o banco conhece (os horários do expediente e das escalas seguem este fuso).
+create function public.set_store_timezone(p_tz text) returns void
+language plpgsql security definer set search_path = public as $$
+declare
+  v_store uuid := public.current_store();
+  v_before text;
+begin
+  if not public.has_permission('store_settings') then
+    raise exception 'sem_permissao';
+  end if;
+  if p_tz is null or not exists (select 1 from pg_timezone_names where name = p_tz) then
+    raise exception 'fuso_invalido';
+  end if;
+  select timezone into v_before from public.stores where id = v_store;
+  update public.stores set timezone = p_tz where id = v_store;
+  perform public.write_log('fuso_alterado', 'stores', v_store::text,
+    jsonb_build_object('timezone', v_before), jsonb_build_object('timezone', p_tz));
+end
+$$;
+
 create function public.set_user_schedule(p_user uuid, p_days smallint[], p_starts time, p_ends time) returns void
 language plpgsql security definer set search_path = public as $$
 declare
@@ -327,11 +347,11 @@ $$;
 revoke all on function
   public.list_schedules(), public.schedule_allows(timestamptz, text, smallint[], time, time), public.access_gate(),
   public.block_if_user_gated(), public.my_access(), public.access_target(uuid),
-  public.set_store_hours(time, time, smallint[]), public.set_user_schedule(uuid, smallint[], time, time),
+  public.set_store_hours(time, time, smallint[]), public.set_store_timezone(text), public.set_user_schedule(uuid, smallint[], time, time),
   public.grant_override(uuid, timestamptz, text), public.revoke_override(uuid), public.note_gate_denied(text)
 from public, anon, authenticated;
 grant execute on function
   public.list_schedules(), public.access_gate(), public.my_access(),
-  public.set_store_hours(time, time, smallint[]), public.set_user_schedule(uuid, smallint[], time, time),
+  public.set_store_hours(time, time, smallint[]), public.set_store_timezone(text), public.set_user_schedule(uuid, smallint[], time, time),
   public.grant_override(uuid, timestamptz, text), public.revoke_override(uuid), public.note_gate_denied(text)
 to authenticated;
