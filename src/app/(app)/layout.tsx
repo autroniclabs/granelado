@@ -15,6 +15,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <a href="/relatorios/movimentacoes">Relatórios</a>
         <Link href="/auditoria">Auditoria</Link>
         <a href="/usuarios">Usuários</a>
+        <a href="/configuracoes/expediente">Expediente</a>
         <SairBotao />
       </nav>
       <Suspense fallback={null}>

@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { parseGate } from "@/lib/gate";
 
 // Páginas que qualquer pessoa pode abrir sem entrar.
 const PUBLICAS = ["/", "/login", "/cadastro", "/primeiro-acesso", "/termos", "/privacidade"];
@@ -38,6 +39,12 @@ export async function proxy(request: NextRequest) {
     const [{ data: acesso }] = await Promise.all([supabase.rpc("my_access"), supabase.rpc("touch_presence")]);
     if (Array.isArray(acesso) && acesso[0]?.state === "blocked") {
       return NextResponse.redirect(new URL("/bloqueado", request.url));
+    }
+    // Barrado por horário, escala, pausa ou aparelho (R22 a R24): só a tela de aviso, e a tentativa vai para o log.
+    const gate = parseGate(Array.isArray(acesso) ? acesso[0]?.gate : null);
+    if (gate && caminho !== "/acesso-negado") {
+      await supabase.rpc("note_gate_denied", { p_reason: gate });
+      return NextResponse.redirect(new URL(`/acesso-negado?motivo=${gate}`, request.url));
     }
   }
   return response;

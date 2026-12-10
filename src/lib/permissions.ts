@@ -13,6 +13,7 @@ export const PERMISSION_KEYS = [
   "manage_products", // cadastrar produtos (liberável ao supervisor)
   "manage_users", // gerenciar usuários da loja (liberável ao supervisor)
   "store_settings", // configurações da loja (liberável ao supervisor)
+  "manage_access", // pausar, liberar e aprovar aparelhos (supervisor tem por padrão)
 ] as const;
 
 export type PermissionKey = (typeof PERMISSION_KEYS)[number];
@@ -26,6 +27,7 @@ const SUPERVISOR_PADRAO: PermissionKey[] = [
   "cancel_refund_order",
   "reports",
   "audit",
+  "manage_access",
 ];
 
 const PADRAO_POR_NIVEL: Record<UserRole, readonly PermissionKey[]> = {

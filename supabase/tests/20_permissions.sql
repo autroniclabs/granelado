@@ -1,6 +1,6 @@
 -- Tarefa 3: permissões por pessoa, com padrões por nível e travas.
 begin;
-select plan(21);
+select plan(23);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'gestor@a.test'),
@@ -35,10 +35,12 @@ select ok(public.has_permission('store_settings'), 'gestor tem configurações d
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a2","role":"authenticated"}', true);
 select ok(public.has_permission('include_stock'), 'supervisor inclui estoque');
 select ok(not public.has_permission('manage_products'), 'supervisor não cadastra produtos por padrão');
+select ok(public.has_permission('manage_access'), 'supervisor gerencia o acesso (pausa, liberação, aparelhos) por padrão');
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a3","role":"authenticated"}', true);
 select ok(public.has_permission('place_order'), 'vendedor lança pedido');
 select ok(not public.has_permission('release_order'), 'vendedor não libera pedido');
+select ok(not public.has_permission('manage_access'), 'vendedor não gerencia o acesso');
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a4","role":"authenticated"}', true);
 select ok(public.has_permission('release_order'), 'caixa libera pedido');

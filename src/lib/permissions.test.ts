@@ -27,6 +27,7 @@ describe("permissões padrão por nível", () => {
     expect(p.cancel_refund_order).toBe(true);
     expect(p.reports).toBe(true);
     expect(p.audit).toBe(true);
+    expect(p.manage_access).toBe(true);
     expect(p.manage_products).toBe(false);
     expect(p.manage_users).toBe(false);
     expect(p.store_settings).toBe(false);

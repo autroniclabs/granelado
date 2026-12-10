@@ -47,6 +47,18 @@ const MENSAGENS: Record<string, string> = {
   auditoria_nao_encontrada: "Auditoria não encontrada.",
   auditoria_encerrada: "Esta auditoria já foi encerrada.",
   grupo_fora_do_escopo: "Este grupo é de outro produto e não faz parte desta auditoria.",
+  expediente_invalido: "Expediente inválido: o fim precisa ser depois do início (no mesmo dia) e é preciso marcar pelo menos um dia.",
+  escala_invalida: "Escala inválida: marque os dias e coloque o fim depois do início.",
+  escala_fora_do_expediente: "A escala precisa ficar dentro do expediente da loja (dias e horário).",
+  gestor_sem_escala: "O gestor não tem escala nem pausa: ele acessa a qualquer hora.",
+  nao_pode_alterar_o_proprio_acesso: "Você não pode alterar o seu próprio acesso.",
+  prazo_invalido: "O prazo da liberação precisa ser no futuro e de no máximo 24 horas.",
+  liberacao_nao_encontrada: "Liberação não encontrada.",
+  fora_do_horario: "Fora do horário de trabalho. Peça ao gestor ou ao supervisor para liberar.",
+  pausado: "O seu acesso está pausado.",
+  aparelho_pendente: "Este aparelho aguarda aprovação.",
+  aparelho_nao_autorizado: "Este aparelho não está autorizado.",
+  sessao_encerrada: "A sua sessão foi encerrada porque a conta foi aberta em outro aparelho.",
 };
 
 /** Mensagem em português para um código de erro do banco; texto genérico se não conhecemos o código. */

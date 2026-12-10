@@ -73,6 +73,38 @@ export async function nomearGestor(_anterior: Resultado, formData: FormData): Pr
   return { ok: true, mensagem: "Gestor nomeado." };
 }
 
+/** Define (ou remove) a escala de uma pessoa. Só o gestor; a regra está no banco. Sem dias marcados remove a escala. */
+export async function definirEscala(_anterior: Resultado, formData: FormData): Promise<Resultado> {
+  const dias = formData.getAll("dias").map((d) => Number(d));
+  const inicio = String(formData.get("inicio") ?? "");
+  const fim = String(formData.get("fim") ?? "");
+  const remover = dias.length === 0 && inicio === "" && fim === "";
+  const supabase = await createServerClient();
+  const { error } = await supabase.rpc("set_user_schedule", {
+    p_user: String(formData.get("usuario")),
+    p_days: remover ? null : dias,
+    p_starts: remover ? null : inicio || null,
+    p_ends: remover ? null : fim || null,
+  });
+  if (error) return { ok: false, mensagem: mensagemDeErro(error.message) };
+  revalidatePath("/usuarios");
+  return { ok: true, mensagem: remover ? "Escala removida: a pessoa segue o expediente da loja." : "Escala salva." };
+}
+
+/** Libera a pessoa fora da escala até uma hora combinada (no máximo 24 h), com motivo. */
+export async function liberarTemporariamente(_anterior: Resultado, formData: FormData): Promise<Resultado> {
+  const horas = Number(formData.get("horas"));
+  const supabase = await createServerClient();
+  const { error } = await supabase.rpc("grant_override", {
+    p_user: String(formData.get("usuario")),
+    p_until: new Date(Date.now() + horas * 3600 * 1000).toISOString(),
+    p_reason: String(formData.get("motivo") ?? ""),
+  });
+  if (error) return { ok: false, mensagem: mensagemDeErro(error.message) };
+  revalidatePath("/usuarios");
+  return { ok: true, mensagem: `Liberado por ${horas} hora(s).` };
+}
+
 /** Um gestor exclui outro gestor: o principal exclui qualquer um; os demais, só quem nomearam. */
 export async function excluirGestor(_anterior: Resultado, formData: FormData): Promise<Resultado> {
   const supabase = await createServerClient();

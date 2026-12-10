@@ -1,0 +1,31 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import SairBotao from "../(app)/SairBotao";
+import { gateMessage, parseGate } from "@/lib/gate";
+
+export const metadata = { title: "Acesso indisponível — Granelado" };
+
+export default function AcessoNegado({ searchParams }: { searchParams: Promise<{ motivo?: string }> }) {
+  return (
+    <Suspense fallback={null}>
+      <Aviso searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+// Tela única para quem foi barrado por horário, escala, pausa ou aparelho (R22 a R24). Não mostra nenhum dado da loja.
+async function Aviso({ searchParams }: { searchParams: Promise<{ motivo?: string }> }) {
+  const { motivo } = await searchParams;
+  const gate = parseGate(motivo) ?? "fora_do_horario";
+  const m = gateMessage(gate);
+  return (
+    <main style={{ margin: "3rem auto", maxWidth: 560, padding: "0 1rem" }}>
+      <h1>{m.titulo}</h1>
+      <p>{m.texto}</p>
+      <p>
+        <Link href="/">Tentar de novo</Link>
+      </p>
+      <SairBotao />
+    </main>
+  );
+}

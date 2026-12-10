@@ -5,6 +5,8 @@ import { createServerClient } from "@/lib/supabase/server";
 import { formatUser } from "@/lib/formatUser";
 import { alternarAtivo } from "./actions";
 import NovoUsuarioForm from "./NovoUsuarioForm";
+import { EscalaDaPessoa, LiberarForaDaEscala } from "./EscalaDoUsuario";
+import { descreverHorario } from "@/lib/diasDaSemana";
 
 export const metadata = { title: "Usuários — Granelado" };
 
@@ -26,6 +28,16 @@ export default function UsuariosPage() {
 async function ListaDeUsuarios() {
   const supabase = await createServerClient();
   const { data: pode } = await supabase.rpc("has_permission", { p_key: "manage_users" });
+  const { data: podeAcesso } = await supabase.rpc("has_permission", { p_key: "manage_access" });
+  const { data: podeEscala } = await supabase.rpc("has_permission", { p_key: "store_settings" });
+  // Escala e liberação vigente de cada pessoa (só quem gerencia acesso ou escala enxerga).
+  const { data: escalas } = podeAcesso || podeEscala ? await supabase.rpc("list_schedules") : { data: null };
+  const escalaDe = new Map<string, { dias: number[] | null; starts_at: string | null; ends_at: string | null; override_until: string | null }>(
+    (escalas ?? []).map((e: { user_id: string; days: number[] | null; starts_at: string | null; ends_at: string | null; override_until: string | null }) => [
+      e.user_id,
+      { dias: e.days, starts_at: e.starts_at, ends_at: e.ends_at, override_until: e.override_until },
+    ]),
+  );
   // A segurança por loja é do banco (RLS): esta lista só traz as pessoas da loja de quem está logado.
   const { data: pessoas } = await supabase
     .from("profiles")
@@ -55,6 +67,7 @@ async function ListaDeUsuarios() {
             <th>Usuário</th>
             <th>Nível</th>
             <th>Situação</th>
+            {(podeAcesso || podeEscala) && <th>Escala</th>}
             {pode && <th></th>}
           </tr>
         </thead>
@@ -64,6 +77,40 @@ async function ListaDeUsuarios() {
               <td>{formatUser(p.user_code, p.name)}</td>
               <td>{p.role === "manager" && p.nominated_by === null ? "Gestor principal" : NIVEIS[p.role] ?? p.role}</td>
               <td>{p.active ? "Ativo" : "Inativo"}</td>
+              {(podeAcesso || podeEscala) && (
+                <td>
+                  {p.role === "manager" ? (
+                    "Sem escala"
+                  ) : !p.active ? (
+                    "—"
+                  ) : (
+                    <>
+                      {descreverHorario(escalaDe.get(p.user_id)?.dias ?? null, escalaDe.get(p.user_id)?.starts_at ?? null, escalaDe.get(p.user_id)?.ends_at ?? null)}
+                      {escalaDe.get(p.user_id)?.override_until && (
+                        <div>Liberado até {new Date(escalaDe.get(p.user_id)!.override_until!).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })}</div>
+                      )}
+                      {podeEscala && (
+                        <EscalaDaPessoa
+                          usuario={p.user_id}
+                          nome={p.name}
+                          atual={
+                            escalaDe.get(p.user_id)?.dias
+                              ? {
+                                  dias: escalaDe.get(p.user_id)!.dias!,
+                                  inicio: escalaDe.get(p.user_id)!.starts_at!.slice(0, 5),
+                                  fim: escalaDe.get(p.user_id)!.ends_at!.slice(0, 5),
+                                }
+                              : null
+                          }
+                        />
+                      )}
+                      {podeAcesso && p.user_id !== eu?.user_id && (eu?.role === "manager" || p.role === "seller" || p.role === "cashier") && (
+                        <LiberarForaDaEscala usuario={p.user_id} nome={p.name} />
+                      )}
+                    </>
+                  )}
+                </td>
+              )}
               {pode && (
                 <td>
                   {p.role !== "manager" && souGestor && p.active && <NomearGestorBotao usuario={p.user_id} nome={p.name} />}
