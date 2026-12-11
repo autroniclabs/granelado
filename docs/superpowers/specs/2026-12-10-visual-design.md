@@ -22,7 +22,7 @@ O dono enviou um protótipo de outra loja (arquivo `base_granel_material_b_sico_
 |---|---|
 | Chumbo (principal escuro) | `#2D3134`; escuro `#1F2225`; claro `#3E4347` |
 | Concreto (fundo claro) | `#F4F5F7` |
-| Laranja (ação principal) | `#F37021`; hover `#D95E14`; suave `#FFF3EB` |
+| Laranja (ação principal) | `#F37021`; hover `#D95E14`; suave `#FFF3EB`; **texto sobre o laranja é chumbo escuro `#1F2225` (5,4:1), nunca branco (2,9:1, não passa)**; texto de link sobre fundo claro `#B3470B` (5,5:1) |
 | Amarelo (destaque, aviso) | `#FFB800`; hover `#E5A600`; suave `#FFF8E1` |
 | Fonte de títulos | Barlow (600 a 900) |
 | Fonte de textos | Inter (400 a 700) |
