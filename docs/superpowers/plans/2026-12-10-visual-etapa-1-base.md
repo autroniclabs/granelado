@@ -41,7 +41,7 @@
 
 ---
 
-### Tarefa 1: Tailwind, tema, fontes e estilos-base
+### Task 1: Tailwind, tema, fontes e estilos-base
 
 **Arquivos:** modificar `package.json`, `next.config.ts`, `src/app/layout.tsx`, `src/app/globals.css`; criar `src/lib/tema.test.ts`.
 
@@ -59,7 +59,7 @@
 
 ---
 
-### Tarefa 2: Logo do Granelado
+### Task 2: Logo do Granelado
 
 **Arquivos:** criar `src/components/ui/Logo.tsx`, `src/components/ui/Logo.test.ts`.
 
@@ -74,7 +74,7 @@
 
 ---
 
-### Tarefa 3: Componentes básicos de interface
+### Task 3: Componentes básicos de interface
 
 **Arquivos:** criar `src/components/ui/classes.ts`, `classes.test.ts`, `Button.tsx`, `Field.tsx`, `Card.tsx`, `Alert.tsx`.
 
@@ -92,7 +92,7 @@
 
 ---
 
-### Tarefa 4: Permissões efetivas e itens do menu
+### Task 4: Permissões efetivas e itens do menu
 
 **Arquivos:** modificar `src/lib/permissions.ts`, `src/lib/permissions.test.ts`; criar `src/lib/menu.ts`, `src/lib/menu.test.ts`.
 
@@ -109,7 +109,7 @@
 
 ---
 
-### Tarefa 5: Cabeçalho e menu do app
+### Task 5: Cabeçalho e menu do app
 
 **Arquivos:** criar `src/components/ui/MenuDoApp.tsx`, `src/components/ui/MenuLinks.tsx`; modificar `src/app/(app)/layout.tsx`, `src/components/GraceBanner.tsx`, `src/components/AvisosDeAcesso.tsx`.
 
@@ -124,7 +124,7 @@
 
 ---
 
-### Tarefa 6: Tela de login
+### Task 6: Tela de login
 
 **Arquivos:** modificar `src/app/login/LoginForm.tsx` (a página `page.tsx` não muda).
 
@@ -137,7 +137,7 @@
 
 ---
 
-### Tarefa 7: Fechamento da etapa 1 e pré-visualização
+### Task 7: Fechamento da etapa 1 e pré-visualização
 
 **Arquivos:** modificar `docs/superpowers/specs/2026-12-10-visual-design.md` (marcar a etapa 1 como entregue).
 
