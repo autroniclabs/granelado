@@ -1,6 +1,6 @@
 # Redesenho visual do Granelado (identidade industrial, em etapas)
 
-Data: 2026-12-10. Estado: **aguardando aprovação do dono**. Não muda nenhuma regra de negócio (R1 a R24), banco de dados ou teste de banco: é só aparência e organização das telas.
+Data: 2026-12-10. Estado: **aprovado pelo dono em 2026-12-10**. Não muda nenhuma regra de negócio (R1 a R24), banco de dados ou teste de banco: é só aparência e organização das telas.
 
 ## 1. Intenção e por quê
 Hoje o sistema não tem visual: é HTML puro (o `globals.css` tem 49 linhas, 42 dos 53 arquivos de tela usam `style={{…}}` solto para largura e margem; só o site público tem um CSS próprio, em verde). O dono quer um frontend **profissional e bonito**, com dois usos distintos:
@@ -26,9 +26,9 @@ O dono enviou um protótipo de outra loja (arquivo `base_granel_material_b_sico_
 | Amarelo (destaque, aviso) | `#FFB800`; hover `#E5A600`; suave `#FFF8E1` |
 | Fonte de títulos | Barlow (600 a 900) |
 | Fonte de textos | Inter (400 a 700) |
-| Logo | caixa chumbo `#2D3134` 44 px, cantos 8 px, com o SVG de 3 quadrados: branco `#FFFFFF` embaixo à esquerda, laranja `#F37021` embaixo à direita, amarelo `#FFB800` em cima ao centro |
+| Logo | nome **Granelado** em Barlow 900, ao lado de caixa chumbo `#2D3134` 44 px, cantos 8 px, com o SVG de 3 quadrados: branco `#FFFFFF` embaixo à esquerda, laranja `#F37021` embaixo à direita, amarelo `#FFB800` em cima ao centro |
 
-Decisões do projetista (o dono pode corrigir): o nome na logo é **Granelado**, em Barlow 900, com a frase **"Estoque fracionado"** em maiúsculas pequenas embaixo (no lugar de "Material Básico & Fracionados"); **só tema claro** (some o modo escuro automático de hoje); o verde atual do site público (`#1f6f43`) sai.
+Decisões do projetista (o dono pode corrigir): o nome na logo é **Granelado**, em Barlow 900, **sem frase embaixo** (decisão do dono); **só tema claro** (some o modo escuro automático de hoje); o verde atual do site público (`#1f6f43`) sai.
 
 ## 3. Metas, não metas e anti-metas
 - **Metas:** um sistema visual único (cores, fontes, botões, campos, tabelas, cartões, avisos, a logo e o menu) aplicado em todas as telas; telas de vendedor e caixa rápidas e legíveis; telas de gestão ricas; o menu mostra a cada pessoa só o que ela pode usar.
@@ -70,7 +70,7 @@ Ramo de trabalho: `feat/visual`, a partir de `feat/controle-de-acesso`.
 - **Mensagens e textos de negócio** (`mensagens.ts`, regras, termos) não são reescritos. O texto de marketing do site público pode ser reorganizado na etapa 4 sem mudar o conteúdo, a menos que o dono peça.
 
 ## 8. Fica a critério do construtor
-Escala de espaçamento e tamanhos, desenho exato de cada componente, ícones simples (SVG próprio, sem biblioteca, se precisar de algum), desenho da tabela e dos cartões de cada tela de gestão, texto da frase da logo (padrão: "Estoque fracionado"), forma de implementar o menu por perfil (desde que seja uma consulta só).
+Escala de espaçamento e tamanhos, desenho exato de cada componente, ícones simples (SVG próprio, sem biblioteca, se precisar de algum), desenho da tabela e dos cartões de cada tela de gestão, forma de implementar o menu por perfil (desde que seja uma consulta só).
 
 ## 9. Pontos em aberto (não bloqueiam)
 - Favicon e imagem de compartilhamento com a logo (pode ser feito na etapa 4).
