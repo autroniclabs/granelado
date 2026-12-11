@@ -61,6 +61,8 @@ Ramo de trabalho: `feat/visual`, a partir de `feat/controle-de-acesso`.
 3. **Gestão.** Estoque, produtos, etiquetas, relatórios, fim de expediente, auditoria, usuários, aparelhos, configurações, expediente e painel do dono.
 4. **Site público.** Início, cadastro, primeiro acesso, convite, termos e privacidade, e as telas de aviso.
 
+**Situação (11/12/2026):** etapas 1 a 4 entregues no ramo `feat/visual` e aprovadas pelo dono na pré-visualização da Vercel, com ajustes finos a combinar depois. Gestor e supervisor entram em `/gestao`; o dono em `/dono`. Pendentes: conferir a impressão de etiquetas (caso à parte, a tratar depois), redesenho mais fundo das telas de gestão e o aviso de desenvolvimento sobre `Date.now()` no layout.
+
 ## 7. Restrições
 - **Next.js 16.5:** ler `node_modules/next/dist/docs/` antes de codar (o `AGENTS.md` do projeto exige). A instalação do Tailwind v4 segue `app/getting-started/css.md` (loader no `next.config`, `@import "tailwindcss"` no CSS global).
 - **Impressão:** a página de etiquetas (`/etiquetas/[groupId]`) e o CSV de movimentações **não podem mudar** no resultado impresso ou baixado; conferir antes e depois (o reset do Tailwind mexe em margens e tamanhos).
