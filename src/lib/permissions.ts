@@ -45,3 +45,22 @@ export function defaultPermissions(role: UserRole): Record<PermissionKey, boolea
     boolean
   >;
 }
+
+/**
+ * Permissões que a pessoa realmente tem: padrão do nível, ajustado pelo gestor.
+ * Mesma regra de has_permission no banco: o gestor tem tudo; para os demais, só
+ * chaves conhecidas com valor booleano sobrescrevem o padrão.
+ */
+export function effectivePermissions(
+  role: UserRole,
+  ajustes: unknown,
+): Record<PermissionKey, boolean> {
+  const base = defaultPermissions(role);
+  if (role === "manager") return base;
+  if (typeof ajustes !== "object" || ajustes === null || Array.isArray(ajustes)) return base;
+  const dados = ajustes as Record<string, unknown>;
+  for (const k of PERMISSION_KEYS) {
+    if (typeof dados[k] === "boolean") base[k] = dados[k];
+  }
+  return base;
+}
