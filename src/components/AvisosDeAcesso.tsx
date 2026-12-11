@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { createServerClient } from "@/lib/supabase/server";
+import { Alert } from "@/components/ui/Alert";
 
 /** Para quem gerencia acesso: aparelhos esperando aprovação e avisos novos, no topo das telas da loja. */
 export default async function AvisosDeAcesso() {
@@ -11,10 +12,12 @@ export default async function AvisosDeAcesso() {
   const novos = Array.isArray(avisos) ? avisos.filter((a: { seen_at: string | null }) => !a.seen_at).length : 0;
   if (pendentes === 0 && novos === 0) return null;
   return (
-    <div role="status" style={{ background: "#e8f1ff", padding: "0.75rem 1rem", borderBottom: "1px solid #9bbcf0" }}>
-      {pendentes > 0 && <>{pendentes} {pendentes === 1 ? "aparelho espera" : "aparelhos esperam"} a sua aprovação. </>}
-      {novos > 0 && <>{novos} {novos === 1 ? "aviso novo" : "avisos novos"} de acesso. </>}
-      <Link href="/aparelhos">Ver aparelhos</Link>
+    <div className="px-3 pt-3 sm:px-5">
+      <Alert tom="info">
+        {pendentes > 0 && <>{pendentes} {pendentes === 1 ? "aparelho espera" : "aparelhos esperam"} a sua aprovação. </>}
+        {novos > 0 && <>{novos} {novos === 1 ? "aviso novo" : "avisos novos"} de acesso. </>}
+        <Link href="/aparelhos" className="font-semibold underline">Ver aparelhos</Link>
+      </Alert>
     </div>
   );
 }
