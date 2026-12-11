@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import QrScanner from "@/components/QrScanner";
+import { Alert } from "@/components/ui/Alert";
+import { buttonClasses } from "@/components/ui/classes";
 import { allocate } from "@/lib/allocation";
 import { addFraction, fromThousandths, subFraction, toThousandths } from "@/lib/quantity";
 import {
@@ -82,31 +84,31 @@ export default function PedidoTela() {
 
   if (numero !== null) {
     return (
-      <main style={{ maxWidth: 480, margin: "1rem auto", padding: "0 1rem", textAlign: "center" }}>
+      <main className="mx-auto max-w-md pb-8 text-center">
         <p>Pedido lançado. Anote o número na papeleta:</p>
-        <p style={{ fontSize: "5rem", fontWeight: "bold", margin: 0 }}>{numero}</p>
-        <button type="button" onClick={reiniciar}>Novo pedido</button>
+        <p className="font-display text-8xl font-black text-chumbo-escuro" style={{ margin: 0 }}>{numero}</p>
+        <button type="button" onClick={reiniciar} className={buttonClasses({ tamanho: "lg", cheio: true })}>Novo pedido</button>
       </main>
     );
   }
 
   if (!dados) {
     return (
-      <main style={{ maxWidth: 480, margin: "1rem auto", padding: "0 1rem" }}>
+      <main className="mx-auto max-w-md pb-8">
         <h1>Novo pedido</h1>
-        {erro && <p role="alert" style={{ color: "#b00020" }}>{erro}</p>}
+        {erro && <div className="mb-3"><Alert tom="erro">{erro}</Alert></div>}
         <QrScanner onCode={aoLerCodigo} />
         <form onSubmit={pesquisar}>
           <label>
             Etiqueta ilegível? Busque o produto por nome ou código da loja
             <input value={busca} onChange={(e) => setBusca(e.target.value)} />
           </label>
-          <button type="submit" disabled={ocupado}>Buscar</button>
+          <button type="submit" disabled={ocupado} className={buttonClasses({ variante: "escuro", cheio: true })}>Buscar</button>
         </form>
-        <ul>
+        <ul className="mt-3 flex list-none flex-col gap-2 pl-0">
           {achados.map((p) => (
             <li key={p.id}>
-              <button type="button" onClick={() => escolherProduto(p.id)}>{p.name} ({p.sku})</button>
+              <button type="button" onClick={() => escolherProduto(p.id)} className={buttonClasses({ variante: "contorno", cheio: true })}>{p.name} ({p.sku})</button>
             </li>
           ))}
         </ul>
@@ -144,9 +146,9 @@ export default function PedidoTela() {
   }
 
   return (
-    <main style={{ maxWidth: 480, margin: "1rem auto", padding: "0 1rem" }}>
+    <main className="mx-auto max-w-md pb-8">
       <h1>{dados.nome}</h1>
-      {erro && <p role="alert" style={{ color: "#b00020" }}>{erro}</p>}
+      {erro && <div className="mb-3"><Alert tom="erro">{erro}</Alert></div>}
       <p>Saldo total: <strong>{dados.saldoTotal} {dados.unidade}</strong></p>
       {aberto && (
         <p>
@@ -166,23 +168,23 @@ export default function PedidoTela() {
       {lido && <p>Etiqueta lida: {lido.code} (saldo {lido.balance} {dados.unidade})</p>}
 
       {avisoR7 && aberto && (
-        <p role="status" style={{ background: "#fff3cd", padding: "0.5rem" }}>
+        <Alert tom="aviso">
           Recomendamos consumir primeiro o grupo aberto (etiqueta {aberto.code}, saldo {aberto.balance} {dados.unidade}).
           Você pode continuar com o grupo que escolheu.
-        </p>
+        </Alert>
       )}
 
       {semSaldo ? (
         <p>Este produto não tem saldo no Granelado. Venda do estoque normal.</p>
       ) : (
         <>
-          <p style={{ fontSize: "4rem", fontWeight: "bold", textAlign: "center", margin: "0.5rem 0" }}>
-            {qty} <small style={{ fontSize: "1.5rem" }}>{dados.unidade}</small>
+          <p className="text-center font-display text-7xl font-black text-chumbo-escuro" style={{ margin: "0.5rem 0" }}>
+            {qty} <small className="text-2xl font-bold">{dados.unidade}</small>
           </p>
           <div style={{ display: "flex", gap: "1rem", justifyContent: "center" }}>
-            <button type="button" style={{ fontSize: "2rem", width: "4rem" }} disabled={qty === "0.000"}
+            <button type="button" className={buttonClasses({ variante: "escuro", tamanho: "lg" }) + " !text-3xl w-24"} disabled={qty === "0.000"}
               onClick={() => setQty(subFraction(qty, dados.fracaoMinima))} aria-label="Diminuir">−</button>
-            <button type="button" style={{ fontSize: "2rem", width: "4rem" }} disabled={noMaximo}
+            <button type="button" className={buttonClasses({ tamanho: "lg" }) + " !text-3xl w-24"} disabled={noMaximo}
               onClick={() => setQty(addFraction(qty, dados.fracaoMinima, dados.saldoTotal))} aria-label="Aumentar">+</button>
           </div>
           {noMaximo && (
@@ -207,7 +209,7 @@ export default function PedidoTela() {
                   : "De qual grupo você tirou?"}
               </p>
               {escolhiveis.map((g) => (
-                <button key={g.id} type="button" onClick={() => setExtras([...extras, g.id])}>
+                <button key={g.id} type="button" onClick={() => setExtras([...extras, g.id])} className={buttonClasses({ variante: "contorno", cheio: true }) + " mb-2"}>
                   Etiqueta {g.code} — saldo {g.balance}
                 </button>
               ))}
@@ -218,11 +220,11 @@ export default function PedidoTela() {
             Observação (pode ser o nome do cliente)
             <input value={obs} onChange={(e) => setObs(e.target.value)} />
           </label>
-          <button type="button" onClick={confirmar}
+          <button type="button" onClick={confirmar} className={buttonClasses({ tamanho: "lg", cheio: true })}
             disabled={ocupado || toThousandths(qty) === 0n || falta}>Confirmar pedido</button>
         </>
       )}
-      <button type="button" onClick={reiniciar}>Descartar</button>
+      <button type="button" onClick={reiniciar} className={buttonClasses({ variante: "contorno", cheio: true }) + " mt-3"}>Descartar</button>
     </main>
   );
 }

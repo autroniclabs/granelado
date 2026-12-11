@@ -7,7 +7,7 @@ export const metadata = { title: "Expediente — Granelado" };
 
 export default function ExpedientePage() {
   return (
-    <Suspense fallback={<main style={{ maxWidth: 720, margin: "2rem auto", padding: "0 1rem" }}><p>Carregando…</p></main>}>
+    <Suspense fallback={<main className="mx-auto max-w-6xl"><p>Carregando…</p></main>}>
       <Expediente />
     </Suspense>
   );
@@ -18,7 +18,7 @@ async function Expediente() {
   const { data: pode } = await supabase.rpc("has_permission", { p_key: "store_settings" });
   if (!pode) {
     return (
-      <main style={{ maxWidth: 720, margin: "2rem auto", padding: "0 1rem" }}>
+      <main className="mx-auto max-w-6xl">
         <h1>Expediente</h1>
         <p>Só o gestor define o expediente da loja.</p>
       </main>
@@ -27,7 +27,7 @@ async function Expediente() {
   // A loja de quem está logado é a única que a segurança do banco deixa ler.
   const { data: loja } = await supabase.from("stores").select("opens_at, closes_at, open_days, timezone").single();
   return (
-    <main style={{ maxWidth: 720, margin: "2rem auto", padding: "0 1rem" }}>
+    <main className="mx-auto max-w-6xl">
       <h1>Expediente da loja</h1>
       <p>
         Fora do expediente ninguém, exceto o gestor, consegue usar o sistema. Os horários seguem o fuso da loja ({loja?.timezone ?? "America/Sao_Paulo"}).

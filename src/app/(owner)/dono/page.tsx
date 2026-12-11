@@ -15,7 +15,7 @@ const ESTADOS: Record<string, string> = { active: "Ativa", grace: "Em tolerânci
 
 export default function DonoPage(props: Props) {
   return (
-    <Suspense fallback={<main style={{ margin: "2rem auto", maxWidth: 1100, padding: "0 1rem" }}><p>Carregando…</p></main>}>
+    <Suspense fallback={<main className="mx-auto max-w-6xl"><p>Carregando…</p></main>}>
       <Painel {...props} />
     </Suspense>
   );
@@ -27,7 +27,7 @@ async function Painel({ searchParams }: Props) {
   const { data: lojas, error } = await supabase.rpc("owner_list_stores");
   if (error) {
     return (
-      <main style={{ margin: "2rem auto", maxWidth: 720, padding: "0 1rem" }}>
+      <main className="mx-auto max-w-6xl">
         <h1>Painel do dono</h1>
         <p>{mensagemDeErro(error.message)}</p>
         <SairBotao />
@@ -43,7 +43,7 @@ async function Painel({ searchParams }: Props) {
   const data = (d: string | null) => (d ? new Date(d).toLocaleDateString("pt-BR") : "sem prazo");
 
   return (
-    <main style={{ margin: "2rem auto", maxWidth: 1100, padding: "0 1rem" }}>
+    <main className="mx-auto max-w-6xl">
       <h1>Painel do dono</h1>
       <SairBotao />
       {i && (

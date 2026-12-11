@@ -6,7 +6,7 @@ export const metadata = { title: "Produtos — Granelado" };
 
 export default function ProdutosPage({ searchParams }: { searchParams: Promise<{ editar?: string }> }) {
   return (
-    <Suspense fallback={<main style={{ maxWidth: 720, margin: "2rem auto", padding: "0 1rem" }}><p>Carregando…</p></main>}>
+    <Suspense fallback={<main className="mx-auto max-w-6xl"><p>Carregando…</p></main>}>
       <ListaDeProdutos searchParams={searchParams} />
     </Suspense>
   );
@@ -25,7 +25,7 @@ async function ListaDeProdutos({ searchParams }: { searchParams: Promise<{ edita
   const emEdicao = produtos?.find((p) => p.id === editar);
 
   return (
-    <main style={{ maxWidth: 720, margin: "2rem auto", padding: "0 1rem" }}>
+    <main className="mx-auto max-w-6xl">
       <h1>Produtos</h1>
       {produtos && produtos.length > 0 ? (
         <table>

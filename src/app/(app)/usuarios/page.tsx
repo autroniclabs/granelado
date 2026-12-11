@@ -20,7 +20,7 @@ const NIVEIS: Record<string, string> = {
 
 export default function UsuariosPage() {
   return (
-    <Suspense fallback={<main style={{ maxWidth: 720, margin: "2rem auto", padding: "0 1rem" }}><p>Carregando…</p></main>}>
+    <Suspense fallback={<main className="mx-auto max-w-6xl"><p>Carregando…</p></main>}>
       <ListaDeUsuarios />
     </Suspense>
   );
@@ -52,7 +52,7 @@ async function ListaDeUsuarios() {
 
   if (!pessoas || pessoas.length === 0) {
     return (
-      <main style={{ maxWidth: 720, margin: "2rem auto", padding: "0 1rem" }}>
+      <main className="mx-auto max-w-6xl">
         <h1>Usuários</h1>
         <p>Esta conta ainda não está ligada a nenhuma loja.</p>
       </main>
@@ -60,7 +60,7 @@ async function ListaDeUsuarios() {
   }
 
   return (
-    <main style={{ maxWidth: 720, margin: "2rem auto", padding: "0 1rem" }}>
+    <main className="mx-auto max-w-6xl">
       <h1>Usuários</h1>
       <table>
         <thead>

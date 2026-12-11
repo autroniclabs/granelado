@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { buttonClasses } from "@/components/ui/classes";
 import { cancelarPedido, estornarPedido, liberarPedido, type ResultadoPedido } from "./actions";
 
 // Botões de um pedido: o caixa confirma o pagamento (o pedido fica "liberado"); quem resolve pendências também cancela ou estorna (com motivo).
@@ -23,7 +24,7 @@ export default function AcoesDoPedido({
       {situacao === "awaiting_payment" && (
         <form action={liberar}>
           <input type="hidden" name="pedido" value={pedido} />
-          <button type="submit" disabled={ocupadoL}>Finalizar</button>
+          <button type="submit" disabled={ocupadoL} className={buttonClasses({ tamanho: "lg" })}>Finalizar</button>
         </form>
       )}
       {podeResolver && situacao === "awaiting_payment" && (

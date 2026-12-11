@@ -2,6 +2,9 @@ import { Suspense } from "react";
 import { createServerClient } from "@/lib/supabase/server";
 import { formatUser } from "@/lib/formatUser";
 import AcoesDoPedido from "./AcoesDoPedido";
+import { Badge, type TomBadge } from "@/components/ui/Badge";
+
+const TOM_SITUACAO: Record<string, TomBadge> = { awaiting_payment: "espera", released: "ok", cancelled: "cancelado" };
 
 export const metadata = { title: "Caixa — Granelado" };
 
@@ -27,7 +30,7 @@ type Linha = {
 
 export default function CaixaPage() {
   return (
-    <Suspense fallback={<main style={{ margin: "2rem auto", maxWidth: 960, padding: "0 1rem" }}><p>Carregando…</p></main>}>
+    <Suspense fallback={<main className="mx-auto max-w-6xl"><p>Carregando…</p></main>}>
       <Pedidos />
     </Suspense>
   );
@@ -50,14 +53,14 @@ function Tabela({ linhas, podeResolver, mostrarData }: { linhas: Linha[]; podeRe
       </thead>
       <tbody>
         {linhas.map((p) => (
-          <tr key={p.id}>
+          <tr key={p.id} className={p.status === "awaiting_payment" ? "bg-laranja-suave/60" : undefined}>
             {mostrarData && <td>{p.order_date}</td>}
-            <td><strong>{p.number}</strong></td>
+            <td><strong className="font-display text-2xl font-black">{p.number}</strong></td>
             <td>{p.product_name}</td>
             <td>{p.qty} {p.sale_unit}</td>
             <td>{p.seller_name ? formatUser(p.seller_code ?? 0, p.seller_name) : "—"}</td>
             <td>{p.note ?? ""}</td>
-            <td>{SITUACAO[p.status] ?? p.status}{p.cancel_reason ? ` (${p.cancel_reason})` : ""}</td>
+            <td><Badge tom={TOM_SITUACAO[p.status] ?? "cancelado"}>{SITUACAO[p.status] ?? p.status}</Badge>{p.cancel_reason ? ` (${p.cancel_reason})` : ""}</td>
             <td><AcoesDoPedido pedido={p.id} situacao={p.status} podeResolver={podeResolver} /></td>
           </tr>
         ))}
@@ -77,7 +80,7 @@ async function Pedidos() {
   const antigos = (pendentes ?? []) as Linha[];
 
   return (
-    <main style={{ margin: "2rem auto", maxWidth: 960, padding: "0 1rem" }}>
+    <main className="mx-auto max-w-6xl">
       <h1>Caixa</h1>
       {antigos.length > 0 && (
         <section>

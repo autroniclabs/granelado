@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { BrowserQRCodeReader, type IScannerControls } from "@zxing/browser";
+import { buttonClasses } from "@/components/ui/classes";
 
 /**
  * Lê o QR da etiqueta com a câmera do celular (precisa de https; localhost também vale).
@@ -60,11 +61,11 @@ export default function QrScanner({ onCode }: { onCode: (code: number) => void }
 
   return (
     <div>
-      <video ref={videoRef} style={{ width: "100%", maxWidth: 360, display: ligada ? "block" : "none" }} muted playsInline />
+      <video ref={videoRef} className="mb-3 rounded-xl" style={{ width: "100%", maxWidth: 360, display: ligada ? "block" : "none" }} muted playsInline />
       {!ligada ? (
-        <button type="button" onClick={ligar}>Ler etiqueta com a câmera</button>
+        <button type="button" onClick={ligar} className={buttonClasses({ tamanho: "lg", cheio: true })}>Ler etiqueta com a câmera</button>
       ) : (
-        <button type="button" onClick={desligar}>Desligar câmera</button>
+        <button type="button" onClick={desligar} className={buttonClasses({ variante: "contorno", cheio: true })}>Desligar câmera</button>
       )}
       {aviso && <p role="alert" style={{ color: "#b00020" }}>{aviso}</p>}
       <form onSubmit={usarDigitado}>
@@ -72,7 +73,7 @@ export default function QrScanner({ onCode }: { onCode: (code: number) => void }
           Ou digite o código da etiqueta
           <input inputMode="numeric" value={digitado} onChange={(e) => setDigitado(e.target.value)} />
         </label>
-        <button type="submit">Usar código</button>
+        <button type="submit" className={buttonClasses({ variante: "escuro", tamanho: "lg" })}>Usar código</button>
       </form>
     </div>
   );

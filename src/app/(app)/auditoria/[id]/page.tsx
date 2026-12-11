@@ -14,7 +14,7 @@ type Linha = {
 
 export default function AuditoriaDetalhe(props: Props) {
   return (
-    <Suspense fallback={<main style={{ margin: "2rem auto", maxWidth: 1000, padding: "0 1rem" }}><p>Carregando…</p></main>}>
+    <Suspense fallback={<main className="mx-auto max-w-6xl"><p>Carregando…</p></main>}>
       <Detalhe {...props} />
     </Suspense>
   );
@@ -28,7 +28,7 @@ async function Detalhe({ params }: Props) {
   const { data: pode } = await supabase.rpc("has_permission", { p_key: "audit" });
   if (!pode) {
     return (
-      <main style={{ margin: "2rem auto", maxWidth: 720, padding: "0 1rem" }}>
+      <main className="mx-auto max-w-6xl">
         <h1>Auditoria</h1>
         <p>{mensagemDeErro("sem_permissao")}</p>
       </main>
@@ -41,7 +41,7 @@ async function Detalhe({ params }: Props) {
   const { data: linhasBrutas, error } = await supabase.rpc("audit_report", { p_audit: id });
   if (!auditoria || error) {
     return (
-      <main style={{ margin: "2rem auto", maxWidth: 720, padding: "0 1rem" }}>
+      <main className="mx-auto max-w-6xl">
         <h1>Auditoria</h1>
         <p>{mensagemDeErro("auditoria_nao_encontrada")}</p>
         <p><Link href="/auditoria">Voltar</Link></p>
@@ -61,7 +61,7 @@ async function Detalhe({ params }: Props) {
   const encerrada = auditoria.closed_at !== null;
 
   return (
-    <main style={{ margin: "2rem auto", maxWidth: 1000, padding: "0 1rem" }}>
+    <main className="mx-auto max-w-6xl">
       <h1>Auditoria — {auditoria.product_name ?? "todos os produtos"}</h1>
       <p>
         Aberta em {formato.format(new Date(auditoria.opened_at))} por {auditoria.opened_by_label ?? "—"}.{" "}

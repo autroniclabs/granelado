@@ -9,13 +9,21 @@ export const metadata = { title: "Gestão — Granelado" };
 
 export default function GestaoPage() {
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="mb-1 font-display text-3xl font-black text-chumbo-escuro">Gestão da loja</h1>
-      <p className="mb-6 text-chumbo">Escolha uma área para trabalhar.</p>
-      <Suspense fallback={<p>Carregando…</p>}>
-        <Atalhos />
-      </Suspense>
-    </main>
+    <>
+      <section className="fundo-grade bg-chumbo-escuro px-4 py-10">
+        <div className="mx-auto max-w-6xl">
+          <p className="!mb-1 font-display text-sm font-bold uppercase tracking-widest text-amarelo">Gestão</p>
+          <h1 className="!m-0 !border-0 !p-0 text-4xl font-black !text-white sm:text-5xl">Gestão da loja</h1>
+          <p className="!mb-0 mt-2 text-white/80">Escolha uma área para trabalhar.</p>
+        </div>
+      </section>
+      <div className="faixa-aviso h-2" />
+      <main className="mx-auto max-w-6xl">
+        <Suspense fallback={<p>Carregando…</p>}>
+          <Atalhos />
+        </Suspense>
+      </main>
+    </>
   );
 }
 

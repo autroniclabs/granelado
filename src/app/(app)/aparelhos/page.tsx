@@ -6,7 +6,6 @@ import { marcarAvisosVistos } from "./actions";
 
 export const metadata = { title: "Aparelhos — Granelado" };
 
-const caixa = { maxWidth: 720, margin: "2rem auto", padding: "0 1rem" } as const;
 const NIVEIS: Record<string, string> = { manager: "Gestor", supervisor: "Supervisor", seller: "Vendedor", cashier: "Caixa" };
 const SITUACAO: Record<string, string> = { approved: "Aprovado", pending: "Aguardando", refused: "Recusado", revoked: "Revogado" };
 const AVISOS: Record<string, string> = {
@@ -16,7 +15,7 @@ const AVISOS: Record<string, string> = {
 
 export default function AparelhosPage() {
   return (
-    <Suspense fallback={<main style={caixa}><p>Carregando…</p></main>}>
+    <Suspense fallback={<main className="mx-auto max-w-6xl"><p>Carregando…</p></main>}>
       <Aparelhos />
     </Suspense>
   );
@@ -27,7 +26,7 @@ async function Aparelhos() {
   const { data: pode } = await supabase.rpc("has_permission", { p_key: "manage_access" });
   if (!pode) {
     return (
-      <main style={caixa}>
+      <main className="mx-auto max-w-6xl">
         <h1>Aparelhos</h1>
         <p>Só o gestor e o supervisor cuidam dos aparelhos da loja.</p>
       </main>
@@ -56,7 +55,7 @@ async function Aparelhos() {
   const novos = (avisos ?? []).filter((a: { seen_at: string | null }) => !a.seen_at).length;
 
   return (
-    <main style={caixa}>
+    <main className="mx-auto max-w-6xl">
       <h1>Aparelhos</h1>
       <p>Cada pessoa usa até 2 aparelhos aprovados, um de cada vez. O primeiro aparelho é aprovado sozinho; os seguintes esperam a sua decisão.</p>
 

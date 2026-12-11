@@ -25,7 +25,7 @@ const hora = (iso: string, fuso: string) => new Date(iso).toLocaleTimeString("pt
 
 export default function FimDeExpedientePage(props: Props) {
   return (
-    <Suspense fallback={<main style={{ margin: "2rem auto", maxWidth: 1000, padding: "0 1rem" }}><p>Carregando…</p></main>}>
+    <Suspense fallback={<main className="mx-auto max-w-6xl"><p>Carregando…</p></main>}>
       <Conteudo {...props} />
     </Suspense>
   );
@@ -41,7 +41,7 @@ async function Conteudo({ searchParams }: Props) {
 
   if (error) {
     return (
-      <main style={{ margin: "2rem auto", maxWidth: 720, padding: "0 1rem" }}>
+      <main className="mx-auto max-w-6xl">
         <h1>Fim de expediente</h1>
         <p role="alert">{mensagemDeErro(error.message)}</p>
       </main>
@@ -50,7 +50,7 @@ async function Conteudo({ searchParams }: Props) {
   const r = rel as Relatorio;
 
   return (
-    <main style={{ margin: "2rem auto", maxWidth: 1000, padding: "0 1rem" }}>
+    <main className="mx-auto max-w-6xl">
       <h1>Fim de expediente</h1>
       <form method="get">
         <label>

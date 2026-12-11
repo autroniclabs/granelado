@@ -10,7 +10,7 @@ const LIMITE_NA_TELA = 500;
 
 export default function MovimentacoesPage(props: Props) {
   return (
-    <Suspense fallback={<main style={{ margin: "2rem auto", maxWidth: 1100, padding: "0 1rem" }}><p>Carregando…</p></main>}>
+    <Suspense fallback={<main className="mx-auto max-w-6xl"><p>Carregando…</p></main>}>
       <Relatorio {...props} />
     </Suspense>
   );
@@ -24,7 +24,7 @@ async function Relatorio({ searchParams }: Props) {
 
   if (!pode) {
     return (
-      <main style={{ margin: "2rem auto", maxWidth: 720, padding: "0 1rem" }}>
+      <main className="mx-auto max-w-6xl">
         <h1>Relatório de movimentações</h1>
         <p>{mensagemDeErro("sem_permissao")}</p>
       </main>
@@ -54,7 +54,7 @@ async function Relatorio({ searchParams }: Props) {
   ).toString();
 
   return (
-    <main style={{ margin: "2rem auto", maxWidth: 1100, padding: "0 1rem" }}>
+    <main className="mx-auto max-w-6xl">
       <h1>Relatório de movimentações</h1>
       <form method="get">
         <label>

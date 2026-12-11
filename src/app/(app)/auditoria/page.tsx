@@ -7,7 +7,7 @@ export const metadata = { title: "Auditoria — Granelado" };
 
 export default function AuditoriaPage() {
   return (
-    <Suspense fallback={<main style={{ margin: "2rem auto", maxWidth: 900, padding: "0 1rem" }}><p>Carregando…</p></main>}>
+    <Suspense fallback={<main className="mx-auto max-w-6xl"><p>Carregando…</p></main>}>
       <Auditorias />
     </Suspense>
   );
@@ -18,7 +18,7 @@ async function Auditorias() {
   const { data: pode } = await supabase.rpc("has_permission", { p_key: "audit" });
   if (!pode) {
     return (
-      <main style={{ margin: "2rem auto", maxWidth: 720, padding: "0 1rem" }}>
+      <main className="mx-auto max-w-6xl">
         <h1>Auditoria</h1>
         <p>{mensagemDeErro("sem_permissao")}</p>
       </main>
@@ -31,7 +31,7 @@ async function Auditorias() {
   const formato = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: fuso });
 
   return (
-    <main style={{ margin: "2rem auto", maxWidth: 900, padding: "0 1rem" }}>
+    <main className="mx-auto max-w-6xl">
       <h1>Auditoria</h1>
       <p>A auditoria só confere e mostra as diferenças. Ela nunca muda o saldo: as correções ficam por sua conta, no Estoque.</p>
 

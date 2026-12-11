@@ -6,7 +6,7 @@ export const metadata = { title: "Estoque fracionado — Granelado" };
 
 export default function EstoquePage() {
   return (
-    <Suspense fallback={<main style={{ margin: "2rem auto", maxWidth: 960, padding: "0 1rem" }}><p>Carregando…</p></main>}>
+    <Suspense fallback={<main className="mx-auto max-w-6xl"><p>Carregando…</p></main>}>
       <Estoque />
     </Suspense>
   );
@@ -30,7 +30,7 @@ async function Estoque() {
     .order("code");
 
   return (
-    <main style={{ margin: "2rem auto", maxWidth: 960, padding: "0 1rem" }}>
+    <main className="mx-auto max-w-6xl">
       <h1>Estoque fracionado</h1>
       {(!produtos || produtos.length === 0) && <p>Cadastre um produto primeiro (menu Produtos).</p>}
       {produtos?.map((p) => {

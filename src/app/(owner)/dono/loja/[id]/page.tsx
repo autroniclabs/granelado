@@ -11,7 +11,7 @@ const NIVEIS: Record<string, string> = { manager: "Gestor", supervisor: "Supervi
 
 export default function LojaPage(props: Props) {
   return (
-    <Suspense fallback={<main style={{ margin: "2rem auto", maxWidth: 900, padding: "0 1rem" }}><p>Carregando…</p></main>}>
+    <Suspense fallback={<main className="mx-auto max-w-6xl"><p>Carregando…</p></main>}>
       <Loja {...props} />
     </Suspense>
   );
@@ -23,7 +23,7 @@ async function Loja({ params }: Props) {
   const { data, error } = await supabase.rpc("owner_store_detail", { p_store: id });
   if (error) {
     return (
-      <main style={{ margin: "2rem auto", maxWidth: 720, padding: "0 1rem" }}>
+      <main className="mx-auto max-w-6xl">
         <p>{mensagemDeErro(error.message)}</p>
         <p><a href="/dono">Voltar</a></p>
       </main>
@@ -32,7 +32,7 @@ async function Loja({ params }: Props) {
   const pessoas = (data.users ?? []) as Pessoa[];
   const registros = (data.recent_log ?? []) as { created_at: string; action: string }[];
   return (
-    <main style={{ margin: "2rem auto", maxWidth: 900, padding: "0 1rem" }}>
+    <main className="mx-auto max-w-6xl">
       <p><a href="/dono">Voltar ao painel</a></p>
       <h1>Loja</h1>
       <p>Verde: usou o sistema nos últimos 5 minutos. Cinza: não está online.</p>
