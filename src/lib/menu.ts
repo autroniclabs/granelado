@@ -1,4 +1,4 @@
-import type { PermissionKey } from "./permissions";
+import type { PermissionKey, UserRole } from "./permissions";
 
 export type ItemDoMenu = { href: string; rotulo: string };
 
@@ -17,4 +17,11 @@ const ITENS: { href: string; rotulo: string; quaisquer: PermissionKey[] }[] = [
 /** Itens do menu que a pessoa pode usar, na ordem fixa da tela. */
 export function menuFor(p: Record<PermissionKey, boolean>): ItemDoMenu[] {
   return ITENS.filter((i) => i.quaisquer.some((k) => p[k])).map(({ href, rotulo }) => ({ href, rotulo }));
+}
+
+/** Para onde a pessoa vai ao entrar: gestão e supervisão na página geral; vendedor e caixa direto na sua tela. */
+export function destinoInicial(role: UserRole): string {
+  if (role === "seller") return "/pedido";
+  if (role === "cashier") return "/caixa";
+  return "/gestao";
 }

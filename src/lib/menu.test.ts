@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { menuFor } from "./menu";
+import { destinoInicial, menuFor } from "./menu";
 import { PERMISSION_KEYS, defaultPermissions, effectivePermissions } from "./permissions";
 
 const rotulos = (p: Parameters<typeof menuFor>[0]) => menuFor(p).map((i) => i.rotulo);
@@ -33,5 +33,16 @@ describe("menu por perfil", () => {
   });
   it("links apontam para as rotas certas", () => {
     expect(menuFor(defaultPermissions("manager")).map((i) => i.href)).toContain("/relatorios/movimentacoes");
+  });
+});
+
+describe("destino inicial por nível", () => {
+  it("gestor e supervisor caem na página geral de gestão", () => {
+    expect(destinoInicial("manager")).toBe("/gestao");
+    expect(destinoInicial("supervisor")).toBe("/gestao");
+  });
+  it("vendedor cai no pedido e caixa no caixa", () => {
+    expect(destinoInicial("seller")).toBe("/pedido");
+    expect(destinoInicial("cashier")).toBe("/caixa");
   });
 });

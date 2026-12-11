@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createBrowserClient } from "@/lib/supabase/browser";
+import { destinoInicial } from "@/lib/menu";
+import type { UserRole } from "@/lib/permissions";
 import { destinoDoAparelho, registrarAparelho } from "@/lib/device";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
@@ -35,12 +37,15 @@ export default function LoginForm() {
       router.refresh();
       return;
     }
-    // O dono da plataforma não tem loja: vai para o painel dele. Vendedor vai para o pedido, caixa para o caixa.
+    // O dono da plataforma vai para o painel geral dele; gestor e supervisor para a gestão geral; vendedor para o pedido e caixa para o caixa.
     const { data: dono } = await supabase.rpc("is_owner");
-    let destino = "/usuarios";
+    let destino = "/gestao";
     if (dono) destino = "/dono";
-    else if ((await supabase.rpc("has_permission", { p_key: "place_order" })).data) destino = "/pedido";
-    else if ((await supabase.rpc("has_permission", { p_key: "release_order" })).data) destino = "/caixa";
+    else {
+      const { data: u } = await supabase.auth.getUser();
+      const { data: perfil } = u.user ? await supabase.from("profiles").select("role").eq("user_id", u.user.id).maybeSingle() : { data: null };
+      if (perfil) destino = destinoInicial(perfil.role as UserRole);
+    }
     router.push(destino);
     router.refresh();
   }
