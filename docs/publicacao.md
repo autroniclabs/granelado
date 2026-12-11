@@ -14,13 +14,13 @@ O que é com você está marcado **(você)**; o que posso fazer sozinho, **(Clau
 
 ### Contas e custos
 - [ ] **(você)** Planos **pagos** da Vercel e do Supabase. Os gratuitos servem só para teste; conferir os termos vigentes (uso comercial, backup, limites).
-- [ ] **(você)** Domínio próprio e apontar para a Vercel.
-- [ ] **(você)** Conta no serviço de e-mail (sugestão: Resend) e, no domínio, os registros **SPF, DKIM e DMARC**, para os códigos de e-mail não caírem no spam.
+- [x] **(feito; DNS na Vercel, www no ar)** Domínio próprio e apontar para a Vercel.
+- [x] **(feito; domínio verificado no Resend)** Conta no serviço de e-mail (sugestão: Resend) e, no domínio, os registros **SPF, DKIM e DMARC**, para os códigos de e-mail não caírem no spam.
 
 ### Banco da nuvem
-- [ ] **(você + Claude)** Ligar o projeto local ao da nuvem (`supabase link`) e enviar as migrações `0001` a `0022` (`supabase db push`). **As migrações `0019` a `0022` (controle de acesso humano) sobem junto com as `0001` a `0018`, no mesmo envio:** a nuvem ainda está vazia, então não há dados a migrar. Só depois do envio decidimos o `db push`; ele não foi feito. A **senha do banco é digitada só por você**; nunca me passe.
+- [x] **(feito em 2026-12-10, sem erro; use `--remote`, pois o CLI 3.5.0 mira o banco local por padrão)** Ligar o projeto local ao da nuvem (`supabase link`) e enviar as migrações `0001` a `0022` (`supabase db push`). **As migrações `0019` a `0022` (controle de acesso humano) sobem junto com as `0001` a `0018`, no mesmo envio:** a nuvem ainda está vazia, então não há dados a migrar. Só depois do envio decidimos o `db push`; ele não foi feito. A **senha do banco é digitada só por você**; nunca me passe.
 - [ ] **(você + Claude)** Rodar os testes de banco contra uma cópia antes do envio (já passam localmente).
-- [ ] **(você)** Em Authentication, configurar o SMTP do serviço de e-mail e colar `supabase/templates/codigo.html` nos modelos "Confirm signup" e "Magic link"; validade do código de 10 minutos (600 s).
+- [x] **(feito)** Em Authentication, configurar o SMTP do serviço de e-mail e colar `supabase/templates/codigo.html` nos modelos "Confirm signup" e "Magic link"; validade do código de 10 minutos (600 s).
 - [ ] **(você)** Ativar backup diário (plano pago) e, uma vez, testar a restauração.
 
 ### Variáveis na Vercel (Project → Settings → Environment Variables)
