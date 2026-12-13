@@ -61,7 +61,7 @@ export default function ProdutoForm({ inicial }: { inicial?: ProdutoInicial }) {
       <div>
         <div className="flex items-center">
           <label htmlFor="fracao-minima" className="!mb-0">Menor fração vendida</label>
-          <Ajuda texto="A menor quantidade que o vendedor pode pedir, na unidade de venda. Exemplos: 0,5 se vende em metros; 100 se vende em gramas; 1 se vende por unidade." />
+          <Ajuda texto="A menor quantidade que o vendedor pode pedir, na unidade de venda. Exemplos: 1 se vende em metros; 100 se vende em gramas; 1 se vende por unidade." />
         </div>
         <input id="fracao-minima" name="fracao_minima" inputMode="decimal" required defaultValue={inicial?.min_fraction} />
       </div>
@@ -69,9 +69,12 @@ export default function ProdutoForm({ inicial }: { inicial?: ProdutoInicial }) {
         Quantidade máxima em estoque
         <input name="quantidade_maxima" inputMode="decimal" required defaultValue={inicial?.max_qty} />
       </label>
-      <label>
-        <input type="checkbox" name="estorno" defaultChecked={inicial?.reversible ?? false} /> Aceita estorno
-      </label>
+      <div className="mb-3 flex items-center">
+        <label className="!mb-0">
+          <input type="checkbox" name="estorno" defaultChecked={inicial?.reversible ?? false} /> Aceita estorno
+        </label>
+        <Ajuda texto={'O item aceita estorno quando o produto pode ser devolvido ao estoque. Ex.: tubo de PVC não aceita estorno, pois, depois de fracionado, não pode ser "colado" de volta. Nesse caso, deve ser gerada uma nova entrada, com nova etiqueta, e a(s) etiqueta(s) antiga(s) devem ser descartadas.'} />
+      </div>
       <button type="submit" disabled={ocupado || sku.trim() === ""}>CONFIRMAR</button>
     </form>
   );
