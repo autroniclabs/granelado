@@ -34,7 +34,10 @@ export default function ProdutoForm({ inicial }: { inicial?: ProdutoInicial }) {
         Código do produto (SKU)
         <input name="sku" value={sku} onChange={(e) => setSku(e.target.value)} />
       </label>
-      <button type="button" onClick={() => setSku(generateSku())}>Gerar código</button>
+      <div className="mb-3 flex items-center">
+        <button type="button" onClick={() => setSku(generateSku())}>Gerar código</button>
+        <Ajuda texto="Cria um código único para este produto, sem você precisar inventar. Se a sua loja já usa um código próprio para ele, digite-o no campo acima e não clique aqui. O botão CONFIRMAR só funciona com o código preenchido." />
+      </div>
       <label>
         Nome
         <input name="nome" required defaultValue={inicial?.name} />
