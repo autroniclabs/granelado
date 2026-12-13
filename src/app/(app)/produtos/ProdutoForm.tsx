@@ -69,9 +69,12 @@ export default function ProdutoForm({ inicial }: { inicial?: ProdutoInicial }) {
         Quantidade máxima em estoque
         <input name="quantidade_maxima" inputMode="decimal" required defaultValue={inicial?.max_qty} />
       </label>
-      <label>
-        <input type="checkbox" name="estorno" defaultChecked={inicial?.reversible ?? false} /> Aceita estorno
-      </label>
+      <div className="mb-3 flex items-center">
+        <label className="!mb-0">
+          <input type="checkbox" name="estorno" defaultChecked={inicial?.reversible ?? false} /> Aceita estorno
+        </label>
+        <Ajuda texto={'O item aceita estorno quando o produto pode ser devolvido ao estoque. Ex.: tubo de PVC não aceita estorno, pois, depois de fracionado, não pode ser "colado" de volta. Nesse caso, deve ser gerada uma nova entrada, com nova etiqueta, e a(s) etiqueta(s) antiga(s) devem ser descartadas.'} />
+      </div>
       <button type="submit" disabled={ocupado || sku.trim() === ""}>CONFIRMAR</button>
     </form>
   );
