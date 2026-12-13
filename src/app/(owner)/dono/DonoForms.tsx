@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import {
-  bloquearLoja, convidarParceiro, definirAcesso, registrarPagamento, excluirGestor, trocarCnpj, type ResultadoDono,
+  adicionarDono, bloquearLoja, convidarParceiro, removerDono, definirAcesso, registrarPagamento, excluirGestor, trocarCnpj, type ResultadoDono,
 } from "./actions";
 
 type Acao = (a: ResultadoDono, f: FormData) => Promise<ResultadoDono>;
@@ -90,6 +90,28 @@ export function ExcluirGestor({ loja, gestores, candidatos }: { loja: string; ge
         </select>
       </label>
       <button type="submit" disabled={ocupado}>Excluir gestor</button>
+      <Retorno r={r} />
+    </form>
+  );
+}
+
+export function NovoDono() {
+  const [r, acao, ocupado] = useActionState<ResultadoDono, FormData>(adicionarDono as Acao, null);
+  return (
+    <form action={acao}>
+      <label>E-mail do novo dono<input type="email" name="email" required /></label>
+      <button type="submit" disabled={ocupado}>Adicionar dono</button>
+      <Retorno r={r} />
+    </form>
+  );
+}
+
+export function RemoverDono({ pessoa }: { pessoa: string }) {
+  const [r, acao, ocupado] = useActionState<ResultadoDono, FormData>(removerDono as Acao, null);
+  return (
+    <form action={acao}>
+      <input type="hidden" name="pessoa" value={pessoa} />
+      <button type="submit" disabled={ocupado}>Remover</button>
       <Retorno r={r} />
     </form>
   );

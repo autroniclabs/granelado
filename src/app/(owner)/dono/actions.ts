@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createServerClient } from "@/lib/supabase/server";
 import { mensagemDeErro } from "@/lib/mensagens";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export type ResultadoDono = { ok: boolean; mensagem: string; link?: string } | null;
 
@@ -61,4 +62,33 @@ export async function excluirGestor(_a: ResultadoDono, f: FormData) {
   );
   if (r?.ok) revalidatePath(`/dono/loja/${texto(f.get("loja"))}`);
   return r;
+}
+
+/**
+ * Adiciona outro dono pelo e-mail. Se a pessoa ainda não tem conta, cria a conta (só depois de o banco
+ * confirmar que quem pede é dono) e pede que ela defina a senha em "Primeiro acesso".
+ */
+export async function adicionarDono(_a: ResultadoDono, f: FormData): Promise<ResultadoDono> {
+  const email = texto(f.get("email")).toLowerCase();
+  const supabase = await createServerClient();
+  let criou = false;
+  let { error } = await supabase.rpc("owner_add_owner", { p_email: email });
+  if (error && error.message.includes("usuario_nao_encontrado")) {
+    const { error: erroConta } = await createAdminClient().auth.admin.createUser({ email, email_confirm: true });
+    if (erroConta) return { ok: false, mensagem: "Não foi possível criar a conta deste e-mail. Confira se ele está certo." };
+    criou = true;
+    ({ error } = await supabase.rpc("owner_add_owner", { p_email: email }));
+  }
+  if (error) return { ok: false, mensagem: mensagemDeErro(error.message) };
+  revalidatePath("/dono");
+  return {
+    ok: true,
+    mensagem: criou
+      ? `Dono adicionado. Peça para abrir a página "Primeiro acesso" (/primeiro-acesso) e usar o e-mail ${email} para criar a senha.`
+      : "Dono adicionado.",
+  };
+}
+
+export async function removerDono(_a: ResultadoDono, f: FormData) {
+  return rodar("owner_remove_owner", { p_user: texto(f.get("pessoa")) }, "Dono removido.");
 }
