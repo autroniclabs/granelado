@@ -61,7 +61,7 @@ export default function ProdutoForm({ inicial }: { inicial?: ProdutoInicial }) {
       <div>
         <div className="flex items-center">
           <label htmlFor="fracao-minima" className="!mb-0">Menor fração vendida</label>
-          <Ajuda texto="A menor quantidade que o vendedor pode pedir, na unidade de venda. Exemplos: 1 se vende em metros; 100 se vende em gramas; 1 se vende por unidade." />
+          <Ajuda texto="A menor quantidade que o vendedor pode pedir, na unidade de venda. Use 1 se vende em metros, kg, litros ou unidades, e a quantidade apropriada para gramas e mililitros (por exemplo, 100)." />
         </div>
         <input id="fracao-minima" name="fracao_minima" inputMode="decimal" required defaultValue={inicial?.min_fraction} />
       </div>
