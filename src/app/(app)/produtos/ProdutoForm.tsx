@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { generateSku } from "@/lib/sku";
 import { salvarProduto, type ResultadoProduto } from "./actions";
+import { Ajuda } from "@/components/ui/Ajuda";
 
 export type ProdutoInicial = {
   id: string;
@@ -38,22 +39,29 @@ export default function ProdutoForm({ inicial }: { inicial?: ProdutoInicial }) {
         Nome
         <input name="nome" required defaultValue={inicial?.name} />
       </label>
-      <label>
-        Unidade de venda (ex.: m, kg, un)
-        <input name="unidade_venda" required defaultValue={inicial?.sale_unit} />
-      </label>
-      <label>
-        Unidade de compra (opcional, ex.: rolo)
-        <input name="unidade_compra" defaultValue={inicial?.purchase_unit ?? ""} />
-      </label>
-      <label>
-        Quantas unidades de venda tem uma de compra
-        <input name="conversao" inputMode="decimal" defaultValue={inicial?.conversion ?? "1"} />
-      </label>
-      <label>
-        Menor fração vendida (ex.: 0,5)
-        <input name="fracao_minima" inputMode="decimal" required defaultValue={inicial?.min_fraction} />
-      </label>
+      <div>
+        <div className="flex items-center">
+          <label htmlFor="unidade-venda" className="!mb-0">Unidade de venda</label>
+          <Ajuda texto="Como o produto é vendido: m (metro), kg (quilo), g (grama), un (unidade)… Vende a quilo? Escolha kg. Vende em gramas? Escolha g. Tudo no sistema (entrada de estoque, pedido, saldo) usa esta unidade, sem conversão." />
+        </div>
+        <input id="unidade-venda" name="unidade_venda" required list="unidades-de-venda" autoComplete="off" defaultValue={inicial?.sale_unit} />
+        <datalist id="unidades-de-venda">
+          <option value="m">metro</option>
+          <option value="cm">centímetro</option>
+          <option value="kg">quilo</option>
+          <option value="g">grama</option>
+          <option value="un">unidade</option>
+          <option value="L">litro</option>
+          <option value="ml">mililitro</option>
+        </datalist>
+      </div>
+      <div>
+        <div className="flex items-center">
+          <label htmlFor="fracao-minima" className="!mb-0">Menor fração vendida</label>
+          <Ajuda texto="A menor quantidade que o vendedor pode pedir, na unidade de venda. Exemplos: 0,5 se vende em metros; 100 se vende em gramas; 1 se vende por unidade." />
+        </div>
+        <input id="fracao-minima" name="fracao_minima" inputMode="decimal" required defaultValue={inicial?.min_fraction} />
+      </div>
       <label>
         Quantidade máxima em estoque
         <input name="quantidade_maxima" inputMode="decimal" required defaultValue={inicial?.max_qty} />

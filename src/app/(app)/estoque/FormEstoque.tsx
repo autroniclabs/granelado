@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { Ajuda } from "@/components/ui/Ajuda";
 import {
   darBaixa,
   excluirGrupo,
@@ -33,10 +34,13 @@ export function FormIncluir({ produto, unidade }: { produto: string; unidade: st
       <summary>Incluir no estoque fracionado</summary>
       <form action={enviar}>
         <input type="hidden" name="produto" value={produto} />
-        <label>
-          Quantidade ({unidade})
-          <input name="quantidade" inputMode="decimal" required />
-        </label>
+        <div>
+          <div className="flex items-center">
+            <label htmlFor="quantidade-incluir" className="!mb-0">Total de unidades a incluir ({unidade})</label>
+            <Ajuda texto={`Digite o total na unidade de venda do produto (${unidade}). O sistema não faz conta por você. Exemplo: chegaram 3 barras de 6 m cada, então digite 18.`} />
+          </div>
+          <input id="quantidade-incluir" name="quantidade" inputMode="decimal" required />
+        </div>
         <label>
           Cópias da etiqueta
           <input name="copias" type="number" min={1} defaultValue={1} required />

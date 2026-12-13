@@ -19,8 +19,9 @@ export async function salvarProduto(_anterior: ResultadoProduto, formData: FormD
     p_sku: sku,
     p_name: String(formData.get("nome") ?? ""),
     p_sale_unit: String(formData.get("unidade_venda") ?? ""),
-    p_purchase_unit: String(formData.get("unidade_compra") ?? "") || null,
-    p_conversion: numero(formData.get("conversao")) || 1,
+    // O sistema não converte unidades: tudo é na unidade de venda (unidade de compra e conversão não são mais pedidas).
+    p_purchase_unit: null,
+    p_conversion: 1,
     p_min_fraction: numero(formData.get("fracao_minima")),
     p_max_qty: numero(formData.get("quantidade_maxima")),
     p_reversible: formData.get("estorno") === "on",
