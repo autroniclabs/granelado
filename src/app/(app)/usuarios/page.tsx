@@ -1,5 +1,5 @@
 import NomearGestorBotao from "./NomearGestorBotao";
-import { ExcluirGestorBotao, PedirMinhaExclusao } from "./AcoesDeGestor";
+import { ExcluirGestorBotao } from "./AcoesDeGestor";
 import { Suspense } from "react";
 import { createServerClient } from "@/lib/supabase/server";
 import { formatUser } from "@/lib/formatUser";
@@ -137,12 +137,6 @@ async function ListaDeUsuarios() {
         </tbody>
       </table>
       {pode && <NovoUsuarioForm />}
-      {souGestor && (
-        <PedirMinhaExclusao
-          principal={souPrincipal}
-          candidatos={pessoas.filter((p) => p.active && p.user_id !== eu?.user_id).map((p) => ({ user_id: p.user_id, label: formatUser(p.user_code, p.name) }))}
-        />
-      )}
     </main>
   );
 }
