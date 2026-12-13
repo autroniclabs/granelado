@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { cadastroAberto } from "@/lib/cadastro";
 import { buttonClasses } from "@/components/ui/classes";
 
 export const metadata = {
@@ -21,6 +23,23 @@ const VANTAGENS = [
   "Funciona no celular e no computador. Não precisa instalar nada.",
 ];
 
+// Botão de cadastro: some enquanto o cadastro público está fechado (testes só por convite).
+async function Chamada({ cheio, texto, nota }: { cheio?: boolean; texto: string; nota?: string }) {
+  if (await cadastroAberto()) {
+    return (
+      <>
+        <Link href="/cadastro" className={`${buttonClasses({ tamanho: "lg", cheio })} ${cheio ? "" : "mt-6 "}hover:no-underline`}>{texto}</Link>
+        {nota ? <p className="mt-2 text-sm">{nota}</p> : null}
+      </>
+    );
+  }
+  return (
+    <p className={`rounded-lg border border-amarelo-escuro bg-amarelo-suave px-4 py-3 font-semibold text-chumbo-escuro ${cheio ? "" : "mt-6 "}`}>
+      Em fase de testes: no momento só recebemos lojas por convite.
+    </p>
+  );
+}
+
 export default function Inicio() {
   return (
     <main>
@@ -32,8 +51,9 @@ export default function Inicio() {
           Tubos de PVC, fios, cabos, correntes, parafusos a granel, tinta e outros itens que saem por metro, quilo ou unidade avulsa.
           O Granelado mostra quanto ainda tem de cada tubo, caixa ou saco.
         </p>
-        <Link href="/cadastro" className={`${buttonClasses({ tamanho: "lg" })} mt-6 hover:no-underline`}>Testar 21 dias grátis</Link>
-        <p className="mt-2 text-sm">Sem cartão de crédito.</p>
+        <Suspense fallback={null}>
+          <Chamada texto="Testar 21 dias grátis" nota="Sem cartão de crédito." />
+        </Suspense>
       </section>
 
       <section className="border-t border-chumbo/15 py-8">
@@ -74,7 +94,9 @@ export default function Inicio() {
           <div className="p-5">
             <p>Para a sua loja, com todas as funções. Os primeiros 21 dias são grátis, sem cartão.</p>
             <p>Sem fidelidade: você pode cancelar a qualquer momento.</p>
-            <Link href="/cadastro" className={`${buttonClasses({ tamanho: "lg", cheio: true })} hover:no-underline`}>Cadastrar minha loja</Link>
+            <Suspense fallback={null}>
+              <Chamada cheio texto="Cadastrar minha loja" />
+            </Suspense>
           </div>
         </div>
       </section>

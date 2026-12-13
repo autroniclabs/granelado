@@ -7,6 +7,7 @@ const MENSAGENS: Record<string, string> = {
   aceite_dos_termos_obrigatorio: "Para continuar, aceite os termos de uso.",
   campos_obrigatorios: "Preencha todos os campos.",
   cnpj_invalido: "CNPJ inválido. Confira os números e letras digitados.",
+  cadastro_fechado: "O cadastro está fechado no momento. Peça um convite.",
   cnpj_ja_cadastrado: "Este CNPJ já está cadastrado.",
   sem_permissao: "Você não tem permissão para fazer isso.",
   ninguem_vira_gestor: "Só um gestor pode nomear outro gestor.",
