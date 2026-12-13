@@ -38,6 +38,7 @@ export default async function MenuDoApp() {
       </Link>
       {itens.length > 0 ? <MenuLinks itens={itens} /> : <div className="flex-1" />}
       {nome ? <span className="hidden max-w-40 truncate text-sm font-semibold text-chumbo sm:block">{nome}</span> : null}
+      <Link href="/conta" className="shrink-0 text-sm font-semibold text-laranja-texto underline">Conta</Link>
       <SairBotao />
     </header>
   );
