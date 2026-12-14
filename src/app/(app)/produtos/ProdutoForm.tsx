@@ -18,8 +18,13 @@ export type ProdutoInicial = {
 };
 
 export default function ProdutoForm({ inicial }: { inicial?: ProdutoInicial }) {
-  const [resultado, enviar, ocupado] = useActionState<ResultadoProduto, FormData>(salvarProduto, null);
   const [sku, setSku] = useState(inicial?.sku ?? "");
+  const [resultado, enviar, ocupado] = useActionState<ResultadoProduto, FormData>(async (anterior, dados) => {
+    const r = await salvarProduto(anterior, dados);
+    // Cadastro novo salvo: limpa o código (os demais campos o React já limpa sozinho).
+    if (r?.ok && !inicial) setSku("");
+    return r;
+  }, null);
 
   return (
     <form action={enviar}>
