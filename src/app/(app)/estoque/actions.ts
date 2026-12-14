@@ -12,7 +12,8 @@ const texto = (v: FormDataEntryValue | null) => String(v ?? "");
 
 /** Inclui uma quantidade de um produto: sempre cria um grupo novo (R4/R6). */
 export async function incluirGrupo(_a: ResultadoEstoque, f: FormData): Promise<ResultadoEstoque> {
-  const copias = Math.max(parseInt(texto(f.get("copias")), 10) || 1, 1);
+  // Uma etiqueta para cada unidade incluída (2,5 viram 3), de 1 a 60.
+  const copias = Math.min(Math.max(Math.ceil(Number(num(f.get("quantidade")))) || 1, 1), 60);
   const supabase = await createServerClient();
   const { data, error } = await supabase.rpc("include_group", {
     p_product: texto(f.get("produto")),

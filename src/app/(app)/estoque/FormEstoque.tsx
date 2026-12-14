@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { Ajuda } from "@/components/ui/Ajuda";
 import {
   darBaixa,
@@ -11,18 +10,21 @@ import {
   type ResultadoEstoque,
 } from "./actions";
 
-// Quando a operação gera etiqueta nova, abre a página de impressão dela.
+const urlDaEtiqueta = (r: NonNullable<ResultadoEstoque>) => `/etiquetas/${r.etiquetaDe}?copies=${r.copias ?? 1}`;
+
+// Quando a operação gera etiqueta nova, abre a página de impressão dela em uma nova aba.
 function useAbrirEtiqueta(r: ResultadoEstoque) {
-  const router = useRouter();
   useEffect(() => {
-    if (r?.ok && r.etiquetaDe) router.push(`/etiquetas/${r.etiquetaDe}?copies=${r.copias ?? 1}`);
-  }, [r, router]);
+    if (r?.ok && r.etiquetaDe) window.open(urlDaEtiqueta(r), "_blank");
+  }, [r]);
 }
 
 function Mensagem({ r }: { r: ResultadoEstoque }) {
   if (!r) return null;
   return (
-    <p role={r.ok ? "status" : "alert"} style={{ color: r.ok ? "#1b5e20" : "#b00020" }}>{r.mensagem}</p>
+    <p role={r.ok ? "status" : "alert"} style={{ color: r.ok ? "#1b5e20" : "#b00020" }}>{r.mensagem}{" "}
+      {r.ok && r.etiquetaDe && <a href={urlDaEtiqueta(r)} target="_blank" rel="noopener">Abrir etiquetas</a>}
+    </p>
   );
 }
 
@@ -41,10 +43,6 @@ export function FormIncluir({ produto, unidade }: { produto: string; unidade: st
           </div>
           <input id="quantidade-incluir" name="quantidade" inputMode="decimal" required />
         </div>
-        <label>
-          Cópias da etiqueta
-          <input name="copias" type="number" min={1} defaultValue={1} required />
-        </label>
         <label>
           Motivo
           <input name="motivo" required placeholder="ex.: disponibilização para fracionamento" />
@@ -66,7 +64,7 @@ export function AcoesDoGrupo({ grupo, unidade, podeAjustar, podeReimprimir }: {
 
   return (
     <div>
-      {podeReimprimir && <a href={`/etiquetas/${grupo}?reimpressao=1`}>Reimprimir etiqueta</a>}
+      {podeReimprimir && <a href={`/etiquetas/${grupo}?reimpressao=1`} target="_blank" rel="noopener">Reimprimir etiqueta</a>}
       {podeAjustar && (
         <>
           <details>

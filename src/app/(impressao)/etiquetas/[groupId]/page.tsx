@@ -38,7 +38,7 @@ async function Etiquetas({ params, searchParams }: Props) {
   if (!grupo || grupo.status !== "active") {
     return (
       <main style={{ margin: "2rem auto", maxWidth: 720, padding: "0 1rem" }}>
-        <h1>Etiquetas</h1>
+        <h1>Impressão de Etiquetas</h1>
         <p>Etiqueta não encontrada.</p>
       </main>
     );
@@ -52,7 +52,8 @@ async function Etiquetas({ params, searchParams }: Props) {
   return (
     <main style={{ margin: "1rem auto", maxWidth: 720, padding: "0 1rem" }}>
       <div className="nao-imprimir">
-        <h1>Etiquetas do grupo {grupo.code}</h1>
+        <h1>Impressão de Etiquetas</h1>
+        <p>Produto: {nomeDoProduto} — grupo {grupo.code}</p>
         <form method="get">
           {reimpressao && <input type="hidden" name="reimpressao" value="1" />}
           <label>
