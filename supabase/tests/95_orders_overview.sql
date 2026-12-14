@@ -16,14 +16,14 @@ insert into public.profiles (user_id, store_id, name, phone, role, user_code) va
   ('00000000-0000-0000-0000-0000000000a4', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'Caixa', '3', 'cashier', 8),
   ('00000000-0000-0000-0000-0000000000b1', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'Gestor B', '1', 'manager', 1);
 insert into public.products (id, store_id, sku, name, sale_unit, min_fraction, max_qty) values
-  ('11111111-1111-1111-1111-111111111111', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'corda', 'Corda de sisal', 'm', 0.5, 500);
+  ('11111111-1111-1111-1111-111111111111', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'corda', 'Corda de sisal', 'm', 1, 500);
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
 select * from public.include_group('11111111-1111-1111-1111-111111111111', 10, 1, 'inclusao');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a3","role":"authenticated"}', true);
 select * from public.place_order('11111111-1111-1111-1111-111111111111', 'cliente joao', ('[{"group_id": "' || (select id from public.groups where code = 1) || '", "qty": "2"}]')::jsonb);
-select * from public.place_order('11111111-1111-1111-1111-111111111111', 'dia anterior', ('[{"group_id": "' || (select id from public.groups where code = 1) || '", "qty": "1.5"}, {"group_id": "' || (select id from public.groups where code = 1) || '", "qty": "0.5"}]')::jsonb);
+select * from public.place_order('11111111-1111-1111-1111-111111111111', 'dia anterior', ('[{"group_id": "' || (select id from public.groups where code = 1) || '", "qty": "1"}, {"group_id": "' || (select id from public.groups where code = 1) || '", "qty": "1"}]')::jsonb);
 
 reset role;
 update public.orders set order_date = order_date - 1 where note = 'dia anterior';

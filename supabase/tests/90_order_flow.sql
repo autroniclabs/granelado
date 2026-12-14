@@ -18,8 +18,8 @@ insert into public.profiles (user_id, store_id, name, phone, role, user_code) va
   ('00000000-0000-0000-0000-0000000000a4', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'Caixa', '4', 'cashier', 4),
   ('00000000-0000-0000-0000-0000000000b1', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'Gestor B', '1', 'manager', 1);
 insert into public.products (id, store_id, sku, name, sale_unit, min_fraction, max_qty, reversible) values
-  ('11111111-1111-1111-1111-111111111111', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'corda', 'Corda (reversivel)', 'm', 0.5, 10, true),
-  ('22222222-2222-2222-2222-222222222222', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'cabo', 'Cabo (irreversivel)', 'm', 0.5, 500, false);
+  ('11111111-1111-1111-1111-111111111111', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'corda', 'Corda (reversivel)', 'm', 1, 10, true),
+  ('22222222-2222-2222-2222-222222222222', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'cabo', 'Cabo (irreversivel)', 'm', 1, 500, false);
 
 -- auxiliar do teste: acha o id do pedido pela observacao (o navegador nao le orders direto)
 create function pg_temp.oid(n text) returns uuid language sql security definer as $$ select id from public.orders where note = n $$;
@@ -73,11 +73,11 @@ select is((select status::text from public.orders where note = 'o4'), 'cancelled
 set local role authenticated;
 select throws_ok($$select public.refund_order(pg_temp.oid('o4'), 'de novo')$$, 'P0001', 'pedido_nao_pendente', 'nao se estorna duas vezes');
 
--- Grupo excluido: gestor inclui o grupo 4; vendedor leva 0,5; supervisor exclui o grupo; estorno falha
+-- Grupo excluido: gestor inclui o grupo 4; vendedor leva 1; supervisor exclui o grupo; estorno falha
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
-select * from public.include_group('11111111-1111-1111-1111-111111111111', 1, 1, 'inclusao');
+select * from public.include_group('11111111-1111-1111-1111-111111111111', 2, 1, 'inclusao');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a3","role":"authenticated"}', true);
-select * from public.place_order('11111111-1111-1111-1111-111111111111', 'o5', ('[{"group_id": "' || (select id from public.groups where code = 4) || '", "qty": "0.5"}]')::jsonb);
+select * from public.place_order('11111111-1111-1111-1111-111111111111', 'o5', ('[{"group_id": "' || (select id from public.groups where code = 4) || '", "qty": "1"}]')::jsonb);
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a2","role":"authenticated"}', true);
 select public.exclude_group((select id from public.groups where code = 4), 'extravio');
 select throws_ok($$select public.refund_order(pg_temp.oid('o5'), 'erro')$$, 'P0001', 'grupo_excluido', 'estorno com grupo excluido e recusado');

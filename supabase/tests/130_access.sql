@@ -14,7 +14,7 @@ insert into public.profiles (user_id, store_id, name, phone, role, user_code) va
   ('00000000-0000-0000-0000-0000000000a3', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'Vendedor', '3', 'seller', 3),
   ('00000000-0000-0000-0000-0000000000b1', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'Gestor B', '1', 'manager', 1);
 insert into public.products (id, store_id, sku, name, sale_unit, min_fraction, max_qty) values
-  ('11111111-1111-1111-1111-111111111111', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'corda', 'Corda', 'm', 0.5, 500);
+  ('11111111-1111-1111-1111-111111111111', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'corda', 'Corda', 'm', 1, 500);
 
 -- Regra pura
 select is(public.access_state_of(null, now()), 'active', 'sem prazo: ativo');
@@ -42,7 +42,7 @@ update public.stores set access_until = now() - interval '4 days' where id = 'aa
 set local role authenticated;
 select is((select state from public.my_access()), 'blocked', 'my_access mostra bloqueado');
 select throws_ok($$select * from public.include_group('11111111-1111-1111-1111-111111111111', 1, 1, 'x')$$, 'P0001', 'loja_bloqueada', 'inclusao e recusada');
-select throws_ok($$select public.save_product(null, 'novo', 'Novo', 'm', 'm', 1, 0.5, 10, false)$$, 'P0001', 'loja_bloqueada', 'cadastro de produto e recusado');
+select throws_ok($$select public.save_product(null, 'novo', 'Novo', 'm', 'm', 1, 1, 10, false)$$, 'P0001', 'loja_bloqueada', 'cadastro de produto e recusado');
 select throws_ok($$select public.open_audit(null)$$, 'P0001', 'loja_bloqueada', 'auditoria nao abre');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a3","role":"authenticated"}', true);
 select throws_ok(format($$select * from public.place_order('11111111-1111-1111-1111-111111111111', null, '[{"group_id": "%s", "qty": "1"}]'::jsonb)$$, (select id from public.groups where code = 1 and store_id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa' limit 1)), 'P0001', 'loja_bloqueada', 'pedido e recusado');

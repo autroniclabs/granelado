@@ -15,8 +15,8 @@ insert into public.profiles (user_id, store_id, name, phone, role, user_code) va
   ('00000000-0000-0000-0000-0000000000b1', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'Gestor B', '2', 'manager', 1),
   ('00000000-0000-0000-0000-0000000000b3', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'Vendedor B', '3', 'seller', 2);
 insert into public.products (id, store_id, sku, name, sale_unit, min_fraction, max_qty) values
-  ('11111111-1111-1111-1111-111111111111', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'corda', 'Corda', 'm', 0.5, 500),
-  ('33333333-3333-3333-3333-333333333333', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'cabo', 'Cabo', 'm', 0.5, 500);
+  ('11111111-1111-1111-1111-111111111111', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'corda', 'Corda', 'm', 1, 500),
+  ('33333333-3333-3333-3333-333333333333', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'cabo', 'Cabo', 'm', 1, 500);
 
 create function pg_temp.eu(n text) returns void language sql as $$
   select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000' || n || '","role":"authenticated"}', true) $$;
@@ -114,7 +114,7 @@ select is(pg_temp.falhas(array[
   'select public.set_role(''00000000-0000-0000-0000-0000000000b3'', ''supervisor'')',
   'select public.set_permission(''00000000-0000-0000-0000-0000000000b3'', ''reports'', true)',
   'select public.remove_manager(''00000000-0000-0000-0000-0000000000b1'')',
-  'select public.save_product(''33333333-3333-3333-3333-333333333333'', ''cabo'', ''Invadido'', ''m'', ''m'', 1, 0.5, 10, false)']), 18,
+  'select public.save_product(''33333333-3333-3333-3333-333333333333'', ''cabo'', ''Invadido'', ''m'', ''m'', 1, 1, 10, false)']), 18,
   'nenhuma das 18 funcoes de escrita alcanca a loja B');
 
 -- 4. Funcoes de consulta: nada de B aparece

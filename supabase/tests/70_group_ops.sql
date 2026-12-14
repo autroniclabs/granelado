@@ -16,8 +16,8 @@ insert into public.profiles (user_id, store_id, name, phone, role, user_code) va
   ('00000000-0000-0000-0000-0000000000a3', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'Vendedor', '3', 'seller', 3),
   ('00000000-0000-0000-0000-0000000000b1', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'Gestor B', '1', 'manager', 1);
 insert into public.products (id, store_id, sku, name, sale_unit, min_fraction, max_qty) values
-  ('11111111-1111-1111-1111-111111111111', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'corda', 'Corda', 'm', 0.5, 500),
-  ('33333333-3333-3333-3333-333333333333', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'cabo', 'Cabo', 'm', 0.5, 500);
+  ('11111111-1111-1111-1111-111111111111', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'corda', 'Corda', 'm', 1, 500),
+  ('33333333-3333-3333-3333-333333333333', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'cabo', 'Cabo', 'm', 1, 500);
 -- um grupo da loja B com codigo 50 (para provar que codigo de outra loja nao aparece)
 insert into public.groups (store_id, product_id, code, initial_qty, balance) values
   ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', '33333333-3333-3333-3333-333333333333', 50, 8, 8);
@@ -73,7 +73,7 @@ select throws_ok($$select public.write_off((select id from public.groups where c
 select throws_ok($$select public.exclude_group((select id from public.groups where code = 4), 'x')$$, 'P0001', 'sem_permissao', 'vendedor nao exclui grupo');
 select throws_ok($$select public.replace_label((select id from public.groups where code = 4), 'x')$$, 'P0001', 'sem_permissao', 'vendedor nao substitui etiqueta');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a2","role":"authenticated"}', true);
-select lives_ok($$select public.write_off((select id from public.groups where code = 4), 0.5, 'ajuste')$$, 'supervisor da baixa');
+select lives_ok($$select public.write_off((select id from public.groups where code = 4), 1, 'ajuste')$$, 'supervisor da baixa');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}', true);
 select throws_ok($$select public.write_off((select id from public.groups where code = 5 and store_id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'), 1, 'x')$$, 'P0001', 'etiqueta_invalida', 'gestor de outra loja nao mexe no grupo');
 

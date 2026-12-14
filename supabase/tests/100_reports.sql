@@ -16,8 +16,8 @@ insert into public.profiles (user_id, store_id, name, phone, role, user_code) va
   ('00000000-0000-0000-0000-0000000000a3', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'Maria Souza', '3', 'seller', 7),
   ('00000000-0000-0000-0000-0000000000b1', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'Gestor B', '1', 'manager', 1);
 insert into public.products (id, store_id, sku, name, sale_unit, min_fraction, max_qty) values
-  ('11111111-1111-1111-1111-111111111111', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'corda', 'Corda', 'm', 0.5, 500),
-  ('22222222-2222-2222-2222-222222222222', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'cabo', 'Cabo', 'm', 0.5, 500);
+  ('11111111-1111-1111-1111-111111111111', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'corda', 'Corda', 'm', 1, 500),
+  ('22222222-2222-2222-2222-222222222222', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'cabo', 'Cabo', 'm', 1, 500);
 
 -- a data de hoje no fuso da loja (as datas do relatorio sao do fuso da loja, nao UTC)
 create function pg_temp.hoje() returns date language sql as $$ select (now() at time zone 'America/Sao_Paulo')::date $$;
@@ -35,7 +35,7 @@ select * from public.place_order('11111111-1111-1111-1111-111111111111', 'B', ('
 -- supervisor: pedido C (1 m do cabo) e baixa de 0,5 no grupo 2
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a2","role":"authenticated"}', true);
 select * from public.place_order('22222222-2222-2222-2222-222222222222', 'C', ('[{"group_id": "' || (select id from public.groups where code = 2) || '", "qty": "1"}]')::jsonb);
-select public.write_off((select id from public.groups where code = 2), 0.5, 'quebra');
+select public.write_off((select id from public.groups where code = 2), 1, 'quebra');
 
 -- Relatorio (supervisor)
 select is((select count(*)::int from public.movement_report(pg_temp.hoje(), pg_temp.hoje())), 8, 'o relatorio traz as 8 movimentacoes do dia');

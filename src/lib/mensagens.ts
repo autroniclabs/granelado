@@ -1,3 +1,4 @@
+import { MENSAGEM_INTEIRO } from "./inteiro";
 // Tradução dos códigos de erro do banco para mensagens que o lojista entende.
 
 const MENSAGENS: Record<string, string> = {
@@ -78,5 +79,7 @@ const MENSAGENS: Record<string, string> = {
 
 /** Mensagem em português para um código de erro do banco; texto genérico se não conhecemos o código. */
 export function mensagemDeErro(codigo: string | undefined | null): string {
+  // Rede de segurança do banco: as restrições "..._inteira" recusam quantidade com fração.
+  if (codigo?.includes("_inteira")) return MENSAGEM_INTEIRO;
   return (codigo && MENSAGENS[codigo]) || "Algo deu errado. Tente de novo em instantes.";
 }

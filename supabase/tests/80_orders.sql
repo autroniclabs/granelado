@@ -16,10 +16,10 @@ insert into public.profiles (user_id, store_id, name, phone, role, user_code) va
   ('00000000-0000-0000-0000-0000000000a4', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'Caixa', '3', 'cashier', 3),
   ('00000000-0000-0000-0000-0000000000b1', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'Gestor B', '1', 'manager', 1);
 insert into public.products (id, store_id, sku, name, sale_unit, min_fraction, max_qty, active) values
-  ('11111111-1111-1111-1111-111111111111', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'corda', 'Corda', 'm', 0.5, 500, true),
-  ('22222222-2222-2222-2222-222222222222', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'cabo', 'Cabo', 'm', 0.5, 500, true),
-  ('33333333-3333-3333-3333-333333333333', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'velho', 'Velho', 'm', 0.5, 500, false),
-  ('44444444-4444-4444-4444-444444444444', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'fio', 'Fio', 'm', 0.5, 500, true);
+  ('11111111-1111-1111-1111-111111111111', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'corda', 'Corda', 'm', 1, 500, true),
+  ('22222222-2222-2222-2222-222222222222', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'cabo', 'Cabo', 'm', 1, 500, true),
+  ('33333333-3333-3333-3333-333333333333', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'velho', 'Velho', 'm', 1, 500, false),
+  ('44444444-4444-4444-4444-444444444444', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'fio', 'Fio', 'm', 1, 500, true);
 -- grupos de outros produtos/lojas, criados direto para o teste (com o movimento de entrada correspondente)
 insert into public.groups (id, store_id, product_id, code, initial_qty, balance) values
   ('90000000-0000-0000-0000-000000000090', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '22222222-2222-2222-2222-222222222222', 90, 5, 5),
@@ -41,7 +41,7 @@ select is((select balance from public.groups where code = 1 and store_id = 'aaaa
 select is((select number from public.place_order('11111111-1111-1111-1111-111111111111', null, jsonb_build_array(jsonb_build_object('group_id', (select id from public.groups where code = 1 and store_id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'), 'qty', '1')))), 2, 'segundo pedido do dia e o numero 2');
 
 -- Recusas
-select throws_ok($$select * from public.place_order('11111111-1111-1111-1111-111111111111', null, jsonb_build_array(jsonb_build_object('group_id', (select id from public.groups where code = 1 and store_id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'), 'qty', '3.5')))$$, 'P0001', 'saldo_insuficiente', 'pedido maior que o saldo do grupo e recusado');
+select throws_ok($$select * from public.place_order('11111111-1111-1111-1111-111111111111', null, jsonb_build_array(jsonb_build_object('group_id', (select id from public.groups where code = 1 and store_id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'), 'qty', '4')))$$, 'P0001', 'saldo_insuficiente', 'pedido maior que o saldo do grupo e recusado');
 select throws_ok($$select * from public.place_order('11111111-1111-1111-1111-111111111111', null, jsonb_build_array(jsonb_build_object('group_id', (select id from public.groups where code = 1 and store_id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'), 'qty', '0')))$$, 'P0001', 'quantidade_invalida', 'quantidade zero e recusada');
 select throws_ok($$select * from public.place_order('11111111-1111-1111-1111-111111111111', null, jsonb_build_array(jsonb_build_object('group_id', (select id from public.groups where code = 1 and store_id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'), 'qty', '-1')))$$, 'P0001', 'quantidade_invalida', 'quantidade negativa e recusada');
 select throws_ok($$select * from public.place_order('11111111-1111-1111-1111-111111111111', null, jsonb_build_array(jsonb_build_object('group_id', (select id from public.groups where code = 1 and store_id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'), 'qty', '0.3')))$$, 'P0001', 'fracao_invalida', 'quantidade fora da fracao minima e recusada');
@@ -81,11 +81,11 @@ select throws_ok($$select * from public.orders$$, '42501', null, 'orders nao e l
 reset role;
 update public.stores set timezone = 'Pacific/Kiritimati' where id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 set local role authenticated;
-select * from public.place_order('22222222-2222-2222-2222-222222222222', 'tz-k', '[{"group_id": "90000000-0000-0000-0000-000000000090", "qty": "0.5"}]'::jsonb);
+select * from public.place_order('22222222-2222-2222-2222-222222222222', 'tz-k', '[{"group_id": "90000000-0000-0000-0000-000000000090", "qty": "1"}]'::jsonb);
 reset role;
 update public.stores set timezone = 'Pacific/Pago_Pago' where id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 set local role authenticated;
-select * from public.place_order('22222222-2222-2222-2222-222222222222', 'tz-p', '[{"group_id": "90000000-0000-0000-0000-000000000090", "qty": "0.5"}]'::jsonb);
+select * from public.place_order('22222222-2222-2222-2222-222222222222', 'tz-p', '[{"group_id": "90000000-0000-0000-0000-000000000090", "qty": "1"}]'::jsonb);
 select throws_ok($$select * from public.place_order('33333333-3333-3333-3333-333333333333', null, '[{"group_id": "90000000-0000-0000-0000-000000000091", "qty": "1"}]'::jsonb)$$, 'P0001', 'produto_inativo', 'produto inativo nao vende');
 
 reset role;
