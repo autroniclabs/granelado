@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createServerClient } from "@/lib/supabase/server";
 import { mensagemDeErro } from "@/lib/mensagens";
+import { ehInteiroPositivo, MENSAGEM_INTEIRO } from "@/lib/inteiro";
 
 // Resultado das operações de estoque. `etiquetaDe` (quando há) é o grupo cuja etiqueta deve ser impressa.
 export type ResultadoEstoque = { ok: boolean; mensagem: string; etiquetaDe?: string; copias?: number } | null;
@@ -14,9 +15,7 @@ const texto = (v: FormDataEntryValue | null) => String(v ?? "");
 export async function incluirGrupo(_a: ResultadoEstoque, f: FormData): Promise<ResultadoEstoque> {
   // A entrada é sempre em número inteiro, na unidade de venda (menos de 1 kg se registra em g, e assim por diante).
   const quantidade = num(f.get("quantidade"));
-  if (!/^\d+$/.test(quantidade) || Number(quantidade) < 1) {
-    return { ok: false, mensagem: "Informe um número inteiro, sem vírgula. Para menos de 1 kg ou 1 litro, cadastre o produto em g ou ml." };
-  }
+  if (!ehInteiroPositivo(quantidade) || quantidade.includes(".")) return { ok: false, mensagem: MENSAGEM_INTEIRO };
   // Uma etiqueta para cada unidade incluída, de 1 a 60.
   const copias = Math.min(Number(quantidade), 60);
   const supabase = await createServerClient();
@@ -33,10 +32,12 @@ export async function incluirGrupo(_a: ResultadoEstoque, f: FormData): Promise<R
 
 /** Baixa por perda ou ajuste (R12). */
 export async function darBaixa(_a: ResultadoEstoque, f: FormData): Promise<ResultadoEstoque> {
+  const quantidade = num(f.get("quantidade"));
+  if (!ehInteiroPositivo(quantidade) || quantidade.includes(".")) return { ok: false, mensagem: MENSAGEM_INTEIRO };
   const supabase = await createServerClient();
   const { error } = await supabase.rpc("write_off", {
     p_group: texto(f.get("grupo")),
-    p_qty: num(f.get("quantidade")),
+    p_qty: quantidade,
     p_reason: texto(f.get("motivo")),
   });
   if (error) return { ok: false, mensagem: mensagemDeErro(error.message) };

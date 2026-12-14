@@ -71,7 +71,7 @@ export function AcoesDoGrupo({ grupo, unidade, podeAjustar, podeReimprimir }: {
             <summary>Dar baixa</summary>
             <form action={baixa}>
               <input type="hidden" name="grupo" value={grupo} />
-              <input name="quantidade" inputMode="decimal" placeholder={`Quantidade (${unidade})`} required />
+              <input name="quantidade" inputMode="numeric" pattern="[0-9]+" placeholder={`Quantidade (${unidade})`} required />
               <input name="motivo" placeholder="Motivo (obrigatório)" required />
               <button type="submit" disabled={ocB}>Confirmar baixa</button>
               <Mensagem r={rBaixa} />

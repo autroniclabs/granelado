@@ -68,11 +68,11 @@ export default function ProdutoForm({ inicial }: { inicial?: ProdutoInicial }) {
           <label htmlFor="fracao-minima" className="!mb-0">Menor fração vendida</label>
           <Ajuda texto="A menor quantidade que o vendedor pode pedir, na unidade de venda. Use 1 se vende em metros, kg, litros ou unidades, e a quantidade apropriada para gramas e mililitros (por exemplo, 100)." />
         </div>
-        <input id="fracao-minima" name="fracao_minima" inputMode="decimal" required defaultValue={inicial?.min_fraction} />
+        <input id="fracao-minima" name="fracao_minima" inputMode="numeric" pattern="[0-9]+" required defaultValue={inicial?.min_fraction} />
       </div>
       <label>
         Quantidade máxima em estoque
-        <input name="quantidade_maxima" inputMode="decimal" required defaultValue={inicial?.max_qty} />
+        <input name="quantidade_maxima" inputMode="numeric" pattern="[0-9]+" required defaultValue={inicial?.max_qty} />
       </label>
       <div className="mb-3 flex items-center">
         <label className="!mb-0">

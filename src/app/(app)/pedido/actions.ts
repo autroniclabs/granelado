@@ -1,5 +1,6 @@
 "use server";
 
+import { ehInteiroPositivo, MENSAGEM_INTEIRO } from "@/lib/inteiro";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServerClient } from "@/lib/supabase/server";
 import { mensagemDeErro } from "@/lib/mensagens";
@@ -101,6 +102,7 @@ export type EntradaPedido = {
 export async function confirmarPedido(
   entrada: EntradaPedido,
 ): Promise<{ ok: true; numero: number } | { ok: false; mensagem: string }> {
+  if (entrada.lines.some((l) => !ehInteiroPositivo(l.qty))) return { ok: false, mensagem: MENSAGEM_INTEIRO };
   const supabase = await createServerClient();
   const { data, error } = await supabase.rpc("place_order", {
     p_product: entrada.productId,

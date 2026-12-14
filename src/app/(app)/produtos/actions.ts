@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createServerClient } from "@/lib/supabase/server";
 import { mensagemDeErro } from "@/lib/mensagens";
+import { ehInteiroPositivo, MENSAGEM_INTEIRO } from "@/lib/inteiro";
 
 export type ResultadoProduto = { ok: boolean; mensagem: string } | null;
 
@@ -13,6 +14,10 @@ export async function salvarProduto(_anterior: ResultadoProduto, formData: FormD
   const supabase = await createServerClient();
   const id = String(formData.get("id") ?? "") || null;
   const sku = String(formData.get("sku") ?? "");
+  // Menor fração e máximo também são números inteiros: o pedido do vendedor anda de fração em fração.
+  if (!ehInteiroPositivo(numero(formData.get("fracao_minima"))) || !ehInteiroPositivo(numero(formData.get("quantidade_maxima")))) {
+    return { ok: false, mensagem: MENSAGEM_INTEIRO };
+  }
 
   const { error } = await supabase.rpc("save_product", {
     p_id: id,
