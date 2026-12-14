@@ -109,6 +109,12 @@ async function Aparelhos() {
               {lista.map((d) => (
                 <li key={d.device_id}>
                   {d.label || "Aparelho sem nome"} — {SITUACAO[d.status] ?? d.status} ({data.format(new Date(d.created_at))})
+                  {d.status === "pending" && pessoa.user_id === auth.user?.id && (
+                    <> — <a href="/aparelho/confirmar">Confirmar com o código do e-mail</a> (abra este link no próprio aparelho que está aguardando)</>
+                  )}
+                  {d.status === "pending" && pessoa.role === "manager" && pessoa.user_id !== auth.user?.id && (
+                    <> — o gestor confirma no próprio aparelho, com o código do e-mail</>
+                  )}
                   {d.status === "approved" && pessoa.user_id !== auth.user?.id && pessoa.role !== "manager" && <RevogarAparelho aparelho={d.device_id} />}
                 </li>
               ))}
