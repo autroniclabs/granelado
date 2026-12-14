@@ -34,7 +34,7 @@ export default function Contagem({ auditoria }: { auditoria: string }) {
           <p>Etiqueta <strong>{codigo}</strong></p>
           <label>
             Quantidade realmente encontrada
-            <input inputMode="decimal" value={qtd} onChange={(e) => setQtd(e.target.value)} required autoFocus />
+            <input inputMode="numeric" pattern="[0-9]+" value={qtd} onChange={(e) => setQtd(e.target.value)} required autoFocus />
           </label>
           <button type="submit" disabled={ocupado}>Registrar contagem</button>
           <button type="button" onClick={() => setCodigo(null)}>Ler outra etiqueta</button>

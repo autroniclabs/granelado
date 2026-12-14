@@ -1,5 +1,6 @@
 "use server";
 
+import { MENSAGEM_INTEIRO } from "@/lib/inteiro";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createServerClient } from "@/lib/supabase/server";
@@ -48,6 +49,8 @@ export type ResultadoContagem =
 export async function registrarContagem(auditoria: string, code: number, counted: string): Promise<ResultadoContagem> {
   const valor = counted.trim().replace(",", ".");
   if (!Number.isInteger(code) || code <= 0) return { ok: false, mensagem: mensagemDeErro("etiqueta_invalida") };
+  // Contagem é número inteiro (pode ser 0, se não restou nada).
+  if (!/^\d+$/.test(valor)) return { ok: false, mensagem: MENSAGEM_INTEIRO.replace("inteiro, sem vírgula", "inteiro, sem vírgula (pode ser 0)") };
   const supabase = await createServerClient();
   const { data, error } = await supabase.rpc("record_count", { p_audit: auditoria, p_group_code: code, p_counted: valor });
   if (error) return { ok: false, mensagem: mensagemDeErro(error.message) };

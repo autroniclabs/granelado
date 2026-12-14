@@ -24,8 +24,8 @@ Use este arquivo para continuar depois de uma queda de energia. O texto bruto da
 - Sem limite de aparelhos para dono, gestor e supervisor (migrações 0024, 0026, 0027); vendedor e caixa seguem com 2 aprovados e 5 pendentes.
 - **Ajuda "?" nos campos** (componente `src/components/ui/Ajuda.tsx`, aparece ao passar o mouse, tocar ou focar): Unidade de venda, Menor fração vendida, Aceita estorno, botão Gerar código e "Total de unidades a incluir" na entrada de estoque.
 - **Simplificação de unidades:** o sistema **não converte** unidades. Saíram do cadastro de produto os campos "Unidade de compra" e "conversão" (o app grava `null` e `1`; as colunas ainda existem no banco). Tudo é na unidade de venda (m, cm, kg, g, un, L, ml ou outra digitada). Quem vende em gramas usa `g` e digita as quantidades em gramas.
-- Migrações 0001 a 0027 aplicadas na nuvem. Todos os ramos antigos foram apagados; só existe o `main`.
-- Suítes: 93 Vitest, 587 pgTAP.
+- Migrações 0001 a 0027 aplicadas na nuvem; a 0028 (quantidades inteiras) está no `main` e ainda NÃO foi aplicada na nuvem (o dono roda o `db push`). Todos os ramos antigos foram apagados; só existe o `main`.
+- Suítes: 97 Vitest, 595 pgTAP.
 
 ## Passo a passo de publicação (o que o dono faz)
 Quando há migração nova: `git checkout <ramo>`, `npx supabase db push --remote --dry-run` (deve listar só as migrações novas), depois `npx supabase db push --remote`, depois `git checkout main` e avisar o Claude, que junta no `main` (a Vercel publica o `main` sozinha). Sem migração, basta o Claude juntar no `main`.
