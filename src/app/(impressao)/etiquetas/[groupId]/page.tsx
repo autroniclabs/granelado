@@ -31,7 +31,7 @@ async function Etiquetas({ params, searchParams }: Props) {
   // O banco (RLS) só entrega grupos da loja de quem está logado.
   const { data: grupo } = await supabase
     .from("groups")
-    .select("code, status, products(name)")
+    .select("code, status, products(name, sku)")
     .eq("id", groupId)
     .maybeSingle();
 
@@ -44,9 +44,9 @@ async function Etiquetas({ params, searchParams }: Props) {
     );
   }
 
-  const produto = grupo.products as unknown as { name: string } | null;
+  const produto = grupo.products as unknown as { name: string; sku: string } | null;
   const nomeDoProduto = produto?.name ?? "";
-  const svg = await renderLabelSvg(grupo.code);
+  const svg = await renderLabelSvg(grupo.code, produto?.sku);
   const classes = ["etiquetas", termica ? "termica" : "", corte ? "com-corte" : ""].join(" ").trim();
 
   return (
