@@ -27,6 +27,23 @@ async function ListaDeProdutos({ searchParams }: { searchParams: Promise<{ edita
   return (
     <main className="mx-auto max-w-6xl">
       <h1>Produtos</h1>
+      {pode && (
+        <ProdutoForm
+          key={emEdicao?.id ?? "novo"}
+          inicial={emEdicao && {
+            id: emEdicao.id,
+            sku: emEdicao.sku,
+            name: emEdicao.name,
+            sale_unit: emEdicao.sale_unit,
+            purchase_unit: emEdicao.purchase_unit,
+            conversion: String(emEdicao.conversion),
+            min_fraction: String(emEdicao.min_fraction),
+            max_qty: String(emEdicao.max_qty),
+            reversible: emEdicao.reversible,
+          }}
+        />
+      )}
+      {pode && <hr className="my-6 border-t border-[#D5D8DC]" />}
       {produtos && produtos.length > 0 ? (
         <table>
           <thead>
@@ -54,22 +71,6 @@ async function ListaDeProdutos({ searchParams }: { searchParams: Promise<{ edita
         </table>
       ) : (
         <p>Nenhum produto cadastrado ainda.</p>
-      )}
-      {pode && (
-        <ProdutoForm
-          key={emEdicao?.id ?? "novo"}
-          inicial={emEdicao && {
-            id: emEdicao.id,
-            sku: emEdicao.sku,
-            name: emEdicao.name,
-            sale_unit: emEdicao.sale_unit,
-            purchase_unit: emEdicao.purchase_unit,
-            conversion: String(emEdicao.conversion),
-            min_fraction: String(emEdicao.min_fraction),
-            max_qty: String(emEdicao.max_qty),
-            reversible: emEdicao.reversible,
-          }}
-        />
       )}
     </main>
   );
