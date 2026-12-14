@@ -41,7 +41,7 @@ export function FormIncluir({ produto, unidade }: { produto: string; unidade: st
             <label htmlFor="quantidade-incluir" className="!mb-0">Total de unidades a incluir ({unidade})</label>
             <Ajuda texto={`Digite o total na unidade de venda do produto (${unidade}). O sistema não faz conta por você. Exemplo: chegaram 3 barras de 6 m cada, então digite 18.`} />
           </div>
-          <input id="quantidade-incluir" name="quantidade" inputMode="decimal" required />
+          <input id="quantidade-incluir" name="quantidade" inputMode="numeric" pattern="[0-9]+" title="Somente número inteiro" required />
         </div>
         <label>
           Motivo

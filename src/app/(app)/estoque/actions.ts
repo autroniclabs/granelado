@@ -12,12 +12,17 @@ const texto = (v: FormDataEntryValue | null) => String(v ?? "");
 
 /** Inclui uma quantidade de um produto: sempre cria um grupo novo (R4/R6). */
 export async function incluirGrupo(_a: ResultadoEstoque, f: FormData): Promise<ResultadoEstoque> {
-  // Uma etiqueta para cada unidade incluída (2,5 viram 3), de 1 a 60.
-  const copias = Math.min(Math.max(Math.ceil(Number(num(f.get("quantidade")))) || 1, 1), 60);
+  // A entrada é sempre em número inteiro, na unidade de venda (menos de 1 kg se registra em g, e assim por diante).
+  const quantidade = num(f.get("quantidade"));
+  if (!/^\d+$/.test(quantidade) || Number(quantidade) < 1) {
+    return { ok: false, mensagem: "Informe um número inteiro, sem vírgula. Para menos de 1 kg ou 1 litro, cadastre o produto em g ou ml." };
+  }
+  // Uma etiqueta para cada unidade incluída, de 1 a 60.
+  const copias = Math.min(Number(quantidade), 60);
   const supabase = await createServerClient();
   const { data, error } = await supabase.rpc("include_group", {
     p_product: texto(f.get("produto")),
-    p_qty: num(f.get("quantidade")),
+    p_qty: quantidade,
     p_copies: copias,
     p_reason: texto(f.get("motivo")),
   });
