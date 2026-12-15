@@ -6,7 +6,8 @@ Anotações para serem escritas no manual quando ele for feito. Cada nota diz de
 
 - **O campo "Código da loja" é obrigatório.** O produto não pode ser cadastrado sem ele.
 - Digite o código que a sua loja já usa no sistema de estoque dela (equivale ao SKU). Ele serve para comparar com o seu outro sistema e para encontrar o produto mais rápido na busca do Granelado.
-- **Se você não tem um código**, use o botão **"Gerar código"**, que fica no último passo do cadastro. Ele cria um código único (UUID), uma sequência longa de letras e números. Depois disso o botão **CONFIRMAR** é liberado e você pode concluir o cadastro.
+- **Se você não tem um código**, use o botão **"Gerar código"**, que fica ao lado do campo. Ele cria um código único de **9 caracteres** (letras maiúsculas e números, sem 0, O, 1 e I, para não confundir na leitura), por exemplo `K7MQ3XB9T`. Depois disso o botão **CONFIRMAR** é liberado e você pode concluir o cadastro.
+- **O código aparece na etiqueta**, ao lado do número do grupo, separado por hífen (por exemplo `K7MQ3XB9T-12`). **Para código digitado muito longo, a etiqueta mostra só os 12 primeiros caracteres** (e a letra fica menor para caber). Por isso, prefira códigos curtos, de até 9 caracteres.
 - O botão **CONFIRMAR** só fica ativo quando o campo tem um código, seja digitado ou gerado.
 - **Você pode alterar o código a qualquer momento.** Trocar o código não afeta as etiquetas já impressas.
 - **Não é possível repetir um código na mesma loja.** Se você tentar usar um código que já existe, o sistema mostra o produto que já tem aquele código, para você ver se é uma cópia ou se há algo diferente no cadastro existente, e não deixa salvar.
