@@ -65,3 +65,11 @@ O responsável pelo cadastro passa a ser o **gestor** da loja. Cada CNPJ complet
 - Para aprovar um terceiro aparelho é preciso **revogar** um dos dois (botão "Revogar" na lista de aparelhos da pessoa).
 - **Sessão única:** se a pessoa entra em outro aparelho, a sessão do primeiro é encerrada e o gestor recebe um aviso (no máximo um a cada 10 minutos por pessoa).
 - Aprovação, recusa, revogação, sessão derrubada e tentativa de aparelho desconhecido ficam no registro de atividades.
+
+## Estoque: como pesquisar o produto
+
+- A página **Estoque** abre vazia, só com o campo de pesquisa. Digite no campo qualquer parte do nome (ou do código) do produto; não precisa de acento nem de maiúscula ("flexivel" acha "Cabo flexível").
+- Escolha o produto na lista que aparece (pelo mouse, pelo toque ou pelas setas do teclado e Enter). A lista mostra até 8 produtos; se houver mais, digite mais letras para refinar.
+- Escolhido o produto, a página mostra só ele: o saldo, o formulário de entrada de estoque e os grupos. Para outro produto, use o botão **Trocar produto**.
+- Se a loja tem **um único produto**, ele já vem escolhido.
+- O endereço da página guarda o produto escolhido, então dá para recarregar ou salvar o link sem perder a escolha.

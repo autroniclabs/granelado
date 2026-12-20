@@ -1,4 +1,4 @@
-# Retomada do trabalho (atualizado em 18/12/2026)
+# Retomada do trabalho (atualizado em 20/12/2026)
 
 Use este arquivo para continuar depois de uma queda de energia. O texto bruto da conversa fica em
 `C:\Users\jr\.claude\projects\d---PROJETO-GRANEL\79c1ca7c-d382-49d4-a786-47e1eefcdf11.jsonl` (no computador do dono).
@@ -6,7 +6,7 @@ Use este arquivo para continuar depois de uma queda de energia. O texto bruto da
 ## Onde estamos
 - Granelado: SaaS de controle de estoque de produtos vendidos em pedaços (Next.js 16.5, React 19, Supabase, Vitest). Dono é leigo e fala português: responder em português simples, com passo a passo.
 - **Produção:** www.granelado.com.br publica o ramo **main** (Vercel). O `main` contém a Fase 6 (controle de acesso, tarefas 20–24) e o redesenho visual (etapas 1 a 4), aprovado pelo dono em 11/12/2026.
-- Banco da nuvem com migrações 0001–0027 (a 0028 está no `main`, mas **ainda não foi aplicada**: ver "Pendências"). Resend e SMTP configurados. DNS na Vercel.
+- Banco da nuvem com migrações 0001–0028 (a 0028 foi aplicada pelo dono em 20/12/2026). Resend e SMTP configurados. DNS na Vercel.
 - A conta do dono é também gestor (mesma conta em `platform_owners`).
 
 ## Visual (feito)
@@ -25,7 +25,7 @@ Use este arquivo para continuar depois de uma queda de energia. O texto bruto da
 - **Ajuda "?" nos campos** (componente `src/components/ui/Ajuda.tsx`, aparece ao passar o mouse, tocar ou focar): Unidade de venda, Menor fração vendida, Aceita estorno, botão Gerar código e "Total de unidades a incluir" na entrada de estoque.
 - **Simplificação de unidades:** o sistema **não converte** unidades. Saíram do cadastro de produto os campos "Unidade de compra" e "conversão" (o app grava `null` e `1`; as colunas ainda existem no banco). Tudo é na unidade de venda (m, cm, kg, g, un, L, ml ou outra digitada). Quem vende em gramas usa `g` e digita as quantidades em gramas.
 - Migrações 0001 a 0027 aplicadas na nuvem. Todos os ramos antigos foram apagados; só existe o `main`.
-- Suítes: 100 Vitest, 595 pgTAP (tsc, eslint e build limpos).
+- Suítes: 111 Vitest, 596 pgTAP (tsc, eslint e build limpos).
 
 ## Feito em 13 a 18/12/2026 (tudo no `main`, enviado ao GitHub)
 - **Cadastro de produto:** ao salvar um produto novo, o campo Código é limpo; o formulário fica no topo e a lista de produtos abaixo, separada por linha.
@@ -36,15 +36,24 @@ Use este arquivo para continuar depois de uma queda de energia. O texto bruto da
 - **Aparelhos:** na linha do aparelho do próprio gestor "Aguardando" há o link "Confirmar com o código do e-mail" (a regra do banco, que impede o gestor de aprovar o próprio aparelho, foi mantida de propósito).
 - Manual do usuário (`docs/manual-do-usuario/notas-para-o-manual.md`) atualizado com o código de 9 caracteres e o limite de 12 na etiqueta.
 
+## Feito em 20/12/2026 (ramo `feat/estoque-busca-produto`, ainda não no `main`)
+- **Estoque com busca de produto:** `/estoque` agora abre vazia, só com um campo de pesquisa (combobox). Escolhido o produto, a URL ganha `?produto=<id>` e a página mostra só ele (saldo, formulário de entrada e grupos). Loja com um único produto: ele vem escolhido sozinho. `?produto=` com lixo ou de outra loja mostra "Produto não encontrado".
+- **Migração 0029** (índice `products_store_active_name_idx`) criada neste ramo e **ainda não aplicada na nuvem** (ver Pendências). Aplicar antes ou depois de publicar o app é inofensivo.
+- **Supabase CLI atualizado para 3.7.0** (commit já no `main` local, **não enviado ao GitHub**: o dono preferiu esperar).
+- **Teste 2 (entrada de estoque e etiquetas), parte feita pelo dono:** entrada de 3 unidades e impressão física funcionaram.
+- Suítes: 111 Vitest, 596 pgTAP.
+
 ## Passo a passo de publicação (o que o dono faz)
 Quando há migração nova: `git checkout <ramo>`, `npx supabase db push --remote --dry-run` (deve listar só as migrações novas), depois `npx supabase db push --remote`, depois `git checkout main` e avisar o Claude, que junta no `main` (a Vercel publica o `main` sozinha). Sem migração, basta o Claude juntar no `main`.
 
 ## Pendências (ordem sugerida)
-1. **Aplicar a migração 0028 na nuvem (o dono faz):** PowerShell na pasta do projeto, no `main`: `npx supabase db push --remote --dry-run` (deve listar só a `0028`), depois `npx supabase db push --remote`, e avisar o Claude. Até lá a regra de inteiros vale só no app.
-2. **Testes guiados com o dono** (em andamento): o Teste 1 (cadastro de produto) está feito. **Teste 2: entrada de estoque** com **impressão de etiquetas** (o dono pediu para testar a impressão junto): conferir 30 mm (40 mm na térmica), QR inteiro, texto "código-grupo", uma etiqueta por unidade, sem menu na página, reimpressão registrada na auditoria, e as recusas (0, negativo, fração, acima do máximo). Depois: criação de usuários, pedido pelo vendedor e finalização no caixa, relatórios, fim de expediente, auditoria, aparelhos, configurações. A câmera já abre; a **leitura de etiquetas** ainda não foi testada.
+1. **Aplicar a migração 0029 na nuvem (o dono faz):** PowerShell na pasta do projeto, no ramo `feat/estoque-busca-produto`: `npx supabase db push --remote --dry-run` (deve listar só a `0029`), depois `npx supabase db push --remote`, e avisar o Claude, que junta no `main`.
+1b. **Conferência manual da busca no navegador:** teclado, celular, `?produto=lixo` e loja com um só produto.
+2. **Testes guiados com o dono** (em andamento): o Teste 1 (cadastro de produto) está feito. **Teste 2: entrada de estoque** com **impressão de etiquetas**: entrada de 3 unidades e impressão física já funcionaram (20/12/2026); falta conferir as recusas (0, negativo, fração, acima do máximo) e a reimpressão na auditoria. Depois: criação de usuários, pedido pelo vendedor e finalização no caixa, relatórios, fim de expediente, auditoria, aparelhos, configurações. A câmera já abre; a **leitura de etiquetas** ainda não foi testada.
 3. **CSP** (política de conteúdo) em modo de teste primeiro.
 4. Limite de tentativas de login e backups do Supabase (verificar).
 5. **Termos e Privacidade** definitivos (hoje provisórios).
+5b. Detalhes menores adiados da busca: Esc ou clique fora não restaura o nome do produto escolhido; falta aviso de status para leitor de tela.
 6. Refinar telas de gestão; aviso de desenvolvimento `Date.now()` nas telas da loja (o build passa).
 7. Conversa com contador; Vercel Hobby é uso não comercial (migrar para Pro antes de cobrar).
 8. A conta do dono ainda é também gestor da loja de teste; vale ter uma conta de dono sem loja. (O login manda quem é dono para `/dono`; a loja se abre digitando `/gestao` na barra de endereço.)
