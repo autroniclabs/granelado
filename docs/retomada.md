@@ -40,7 +40,7 @@ Use este arquivo para continuar depois de uma queda de energia. O texto bruto da
 - **Estoque com busca de produto:** `/estoque` agora abre vazia, só com um campo de pesquisa (combobox). Escolhido o produto, a URL ganha `?produto=<id>` e a página mostra só ele (saldo, formulário de entrada e grupos). Loja com um único produto: ele vem escolhido sozinho. `?produto=` com lixo ou de outra loja mostra "Produto não encontrado".
 - **Migração 0029** (índice `products_store_active_name_idx`) criada neste ramo e **ainda não aplicada na nuvem** (ver Pendências). Aplicar antes ou depois de publicar o app é inofensivo.
 - **Supabase CLI atualizado para 3.7.0** (commit já no `main` local, **não enviado ao GitHub**: o dono preferiu esperar).
-- **Teste 2 (entrada de estoque e etiquetas), parte feita pelo dono:** entrada de 3 unidades e impressão física funcionaram.
+- **Teste 2 (entrada de estoque e etiquetas), parte feita pelo dono:** entrada de 3 unidades e impressão física funcionaram; as recusas (0, negativo, fração, acima do máximo) também funcionaram. Spinner de carregamento na busca de produto: anel grosso laranja, meio segundo por volta (`src/components/ui/Spinner.tsx`).
 - Suítes: 111 Vitest, 596 pgTAP.
 
 ## Passo a passo de publicação (o que o dono faz)
@@ -49,7 +49,7 @@ Quando há migração nova: `git checkout <ramo>`, `npx supabase db push --remot
 ## Pendências (ordem sugerida)
 1. **Aplicar a migração 0029 na nuvem (o dono faz):** PowerShell na pasta do projeto, no ramo `feat/estoque-busca-produto`: `npx supabase db push --remote --dry-run` (deve listar só a `0029`), depois `npx supabase db push --remote`, e avisar o Claude, que junta no `main`.
 1b. **Conferência manual da busca no navegador:** teclado, celular, `?produto=lixo` e loja com um só produto.
-2. **Testes guiados com o dono** (em andamento): o Teste 1 (cadastro de produto) está feito. **Teste 2: entrada de estoque** com **impressão de etiquetas**: entrada de 3 unidades e impressão física já funcionaram (20/12/2026); falta conferir as recusas (0, negativo, fração, acima do máximo) e a reimpressão na auditoria. Depois: criação de usuários, pedido pelo vendedor e finalização no caixa, relatórios, fim de expediente, auditoria, aparelhos, configurações. A câmera já abre; a **leitura de etiquetas** ainda não foi testada.
+2. **Testes guiados com o dono** (em andamento): o Teste 1 (cadastro de produto) está feito. **Teste 2: entrada de estoque** com **impressão de etiquetas**: entrada de 3 unidades e impressão física e as recusas (0, negativo, fração, acima do máximo) já funcionaram (20/12/2026); falta conferir só a reimpressão registrada na auditoria. Depois: criação de usuários, pedido pelo vendedor e finalização no caixa, relatórios, fim de expediente, auditoria, aparelhos, configurações. A câmera já abre; a **leitura de etiquetas** ainda não foi testada.
 3. **CSP** (política de conteúdo) em modo de teste primeiro.
 4. Limite de tentativas de login e backups do Supabase (verificar).
 5. **Termos e Privacidade** definitivos (hoje provisórios).
