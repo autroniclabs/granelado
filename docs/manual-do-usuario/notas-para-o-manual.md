@@ -68,7 +68,7 @@ O responsável pelo cadastro passa a ser o **gestor** da loja. Cada CNPJ complet
 
 ## Estoque: como pesquisar o produto
 
-- A página **Estoque** abre vazia, só com o campo de pesquisa. Digite no campo qualquer parte do nome (ou do código) do produto; não precisa de acento nem de maiúscula ("flexivel" acha "Cabo flexível").
+- A página **Estoque** abre vazia, só com o campo de pesquisa. Digite no campo qualquer parte do nome do produto; não precisa de acento nem de maiúscula ("flexivel" acha "Cabo flexível").
 - Escolha o produto na lista que aparece (pelo mouse, pelo toque ou pelas setas do teclado e Enter). A lista mostra até 8 produtos; se houver mais, digite mais letras para refinar.
 - Escolhido o produto, a página mostra só ele: o saldo, o formulário de entrada de estoque e os grupos. Para outro produto, use o botão **Trocar produto**.
 - Se a loja tem **um único produto**, ele já vem escolhido.
