@@ -24,7 +24,7 @@ Use este arquivo para continuar depois de uma queda de energia. O texto bruto da
 - Sem limite de aparelhos para dono, gestor e supervisor (migrações 0024, 0026, 0027); vendedor e caixa seguem com 2 aprovados e 5 pendentes.
 - **Ajuda "?" nos campos** (componente `src/components/ui/Ajuda.tsx`, aparece ao passar o mouse, tocar ou focar): Unidade de venda, Menor fração vendida, Aceita estorno, botão Gerar código e "Total de unidades a incluir" na entrada de estoque.
 - **Simplificação de unidades:** o sistema **não converte** unidades. Saíram do cadastro de produto os campos "Unidade de compra" e "conversão" (o app grava `null` e `1`; as colunas ainda existem no banco). Tudo é na unidade de venda (m, cm, kg, g, un, L, ml ou outra digitada). Quem vende em gramas usa `g` e digita as quantidades em gramas.
-- Migrações 0001 a 0027 aplicadas na nuvem. Todos os ramos antigos foram apagados; só existe o `main`.
+- (Em 12/12:) migrações 0001 a 0027 aplicadas na nuvem; todos os ramos antigos foram apagados e só existia o `main`.
 - Suítes: 111 Vitest, 596 pgTAP (tsc, eslint e build limpos).
 
 ## Feito em 13 a 18/12/2026 (tudo no `main`, enviado ao GitHub)
