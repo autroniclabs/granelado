@@ -36,6 +36,15 @@ describe("BuscaProduto com produto escolhido", () => {
   });
 });
 
+describe("BuscaProduto com um produto só", () => {
+  const html = renderToStaticMarkup(createElement(BuscaProduto, { produtos: [produtos[0]], escolhido: "a1" }));
+  it("esconde o botão e a orientação de troca", () => {
+    expect(html).toContain('value="Cabo flexível 2,5 mm"');
+    expect(html).not.toContain("Trocar produto");
+    expect(html).not.toContain("Para trocar de produto");
+  });
+});
+
 describe("moverAtivo (teclado)", () => {
   it("seta para baixo avança e dá a volta", () => {
     expect(moverAtivo("ArrowDown", -1, 3)).toBe(0);

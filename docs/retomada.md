@@ -53,7 +53,7 @@ Quando há migração nova: `git checkout <ramo>`, `npx supabase db push --remot
 3. **CSP** (política de conteúdo) em modo de teste primeiro.
 4. Limite de tentativas de login e backups do Supabase (verificar).
 5. **Termos e Privacidade** definitivos (hoje provisórios).
-5b. Detalhes menores adiados da busca: Esc ou clique fora não restaura o nome do produto escolhido; falta aviso de status para leitor de tela.
+5b. Decidido não fazer (dono, 20/12): restaurar o nome do produto com Esc ou clique fora, e aviso de status para leitor de tela.
 6. Refinar telas de gestão; aviso de desenvolvimento `Date.now()` nas telas da loja (o build passa).
 7. Conversa com contador; Vercel Hobby é uso não comercial (migrar para Pro antes de cobrar).
 8. A conta do dono ainda é também gestor da loja de teste; vale ter uma conta de dono sem loja. (O login manda quem é dono para `/dono`; a loja se abre digitando `/gestao` na barra de endereço.)

@@ -25,6 +25,8 @@ export function BuscaProduto({
   const idOrientacao = `${base}-orientacao`;
   const idOpcao = (i: number) => `${base}-op-${i}`;
 
+  // Com um produto só não há para onde trocar: a página voltaria ao mesmo produto.
+  const podeTrocar = !!escolhido && produtos.length > 1;
   const nomeEscolhido = escolhido ? (produtos.find((p) => p.id === escolhido)?.name ?? "") : "";
   const [texto, setTexto] = useState(nomeEscolhido);
   const [aberto, setAberto] = useState(false);
@@ -97,7 +99,7 @@ export function BuscaProduto({
           onKeyDown={aoTeclar}
           className="min-h-11 w-full rounded-lg border border-chumbo/30 bg-white px-3 text-base text-chumbo-escuro focus-visible:outline-2 focus-visible:outline-laranja"
         />
-        {escolhido && (
+        {podeTrocar && (
           <button
             type="button"
             onClick={() => router.replace("/estoque")}
@@ -108,8 +110,10 @@ export function BuscaProduto({
         )}
       </div>
       <p id={idOrientacao} className="mt-1 text-xs text-chumbo/70">
-        {escolhido
+        {podeTrocar
           ? "Para trocar de produto, use o botão Trocar produto."
+          : escolhido
+          ? "Esta loja tem um único produto cadastrado."
           : "Digite no campo o nome do produto que você quer pesquisar e escolha-o na lista."}
       </p>
 
