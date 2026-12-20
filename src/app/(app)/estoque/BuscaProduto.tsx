@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { buttonClasses } from "@/components/ui/classes";
+import { Spinner } from "@/components/ui/Spinner";
 import { filtrarProdutos, type ProdutoBusca } from "@/lib/busca-produto";
 
 /** Calcula o próximo item ativo ao apertar seta para baixo ou para cima (dá a volta nas pontas). */
@@ -20,6 +21,8 @@ export function BuscaProduto({
   escolhido: string | null;
 }) {
   const router = useRouter();
+  // Enquanto a página nova não chega, `carregando` fica verdadeiro e mostramos o spinner.
+  const [carregando, iniciarTroca] = useTransition();
   const base = useId();
   const idLista = `${base}-lista`;
   const idOrientacao = `${base}-orientacao`;
@@ -52,7 +55,7 @@ export function BuscaProduto({
     setTexto(p.name);
     setAberto(false);
     setAtivo(-1);
-    router.replace(`/estoque?produto=${p.id}`);
+    iniciarTroca(() => router.replace(`/estoque?produto=${p.id}`));
   }
 
   function aoDigitar(valor: string) {
@@ -83,7 +86,7 @@ export function BuscaProduto({
       <label htmlFor={`${base}-campo`} className="text-sm font-semibold text-chumbo">
         Produto
       </label>
-      <div className="mt-1 flex gap-2">
+      <div className="mt-1 flex items-center gap-2" aria-busy={carregando}>
         <input
           id={`${base}-campo`}
           type="text"
@@ -99,10 +102,12 @@ export function BuscaProduto({
           onKeyDown={aoTeclar}
           className="min-h-11 w-full rounded-lg border border-chumbo/30 bg-white px-3 text-base text-chumbo-escuro focus-visible:outline-2 focus-visible:outline-laranja"
         />
+        {carregando && <Spinner texto="Carregando produto…" className="shrink-0" />}
         {podeTrocar && (
           <button
             type="button"
-            onClick={() => router.replace("/estoque")}
+            onClick={() => iniciarTroca(() => router.replace("/estoque"))}
+            disabled={carregando}
             className={`${buttonClasses({ variante: "contorno" })} shrink-0`}
           >
             Trocar produto
