@@ -79,6 +79,36 @@ export async function buscarRegistro(supabase: SupabaseClient, f: FiltrosRegistr
 
 type Pessoa = { user_id: string; user_code: number; name: string };
 
+/**
+ * Fuso e pessoas da loja de quem está logado. O filtro por loja é necessário: o dono da plataforma
+ * enxerga todas as lojas pelo RLS.
+ */
+export async function lerLojaAtual(supabase: SupabaseClient) {
+  const { data: id } = await supabase.rpc("current_store");
+  const [{ data: loja }, { data: pessoas }] = await Promise.all([
+    supabase.from("stores").select("timezone").eq("id", id).maybeSingle(),
+    supabase.from("profiles").select("user_id, user_code, name, role").eq("store_id", id).order("user_code"),
+  ]);
+  return {
+    fuso: (loja?.timezone as string | undefined) ?? "America/Sao_Paulo",
+    pessoas: (pessoas ?? []) as (Pessoa & { role: string })[],
+  };
+}
+
+// Só o gestor enxerga estas (quem barra é o banco; aqui é só a lista do filtro).
+const SO_DO_GESTOR = ["pessoas", "configuracao", "outras"];
+
+export function categoriasDoNivel(nivel: string | undefined) {
+  return Object.entries(ROTULO_CATEGORIA).filter(([chave]) => nivel === "manager" || !SO_DO_GESTOR.includes(chave));
+}
+
+/** Sem a rotina, a lista vazia não quer dizer que nada mudou. */
+export function mensagemSemLinhas(rotina: boolean): string {
+  return rotina
+    ? "Nenhuma alteração neste período."
+    : "Nada de atenção neste período. Marque “Incluir rotina” para ver o dia a dia.";
+}
+
 /** O que a tela e a planilha precisam para escrever o Detalhe do mesmo jeito. */
 export function contextoDoRegistro(fuso: string, pessoas: Pessoa[]) {
   return { fuso, pessoas: Object.fromEntries(pessoas.map((p) => [p.user_id, formatUser(p.user_code, p.name)])) };

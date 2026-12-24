@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { toCsv } from "@/lib/csv";
 import type { LinhaRegistro } from "@/lib/registro";
-import { COLUNAS_DO_CSV, contextoDoRegistro, linhasDoCsv } from "./consulta";
+import {
+  categoriasDoNivel,
+  COLUNAS_DO_CSV,
+  contextoDoRegistro,
+  lerLojaAtual,
+  linhasDoCsv,
+  mensagemSemLinhas,
+} from "./consulta";
 
 const linha = (campos: Partial<LinhaRegistro>): LinhaRegistro => ({
   id: 1,
@@ -51,5 +58,62 @@ describe("linhasDoCsv", () => {
   it.each(["=1+1", "+cmd", "-cmd", "@SOMA(A1)"])("motivo %s não vira fórmula na planilha", (motivo) => {
     const csv = toCsv(linhasDoCsv([linha({ reason: motivo })], contexto), COLUNAS_DO_CSV);
     expect(csv).toContain(`;'${motivo}\r\n`);
+  });
+});
+
+describe("lerLojaAtual", () => {
+  // Dono da plataforma que também é gestor: o RLS deixa ver todas as lojas, então o filtro é obrigatório.
+  const banco = (loja: string | null) => {
+    const filtros: string[] = [];
+    const lojas = [{ id: "a", timezone: "America/Manaus" }, { id: "b", timezone: "America/Belem" }];
+    const perfis = [
+      { user_id: "u1", user_code: 1, name: "Ana", role: "manager", store_id: "b" },
+      { user_id: "u9", user_code: 1, name: "Outra loja", role: "manager", store_id: "a" },
+    ];
+    const tabela = (nome: "stores" | "profiles") => {
+      let linhas: Record<string, unknown>[] = nome === "stores" ? lojas : perfis;
+      const q = {
+        select: () => q,
+        eq: (coluna: string, valor: unknown) => {
+          filtros.push(`${nome}.${coluna}=${String(valor)}`);
+          linhas = linhas.filter((l) => l[coluna] === valor);
+          return q;
+        },
+        order: () => q,
+        maybeSingle: async () => ({ data: linhas.length === 1 ? linhas[0] : null }),
+        then: (ok: (r: { data: unknown }) => unknown) => Promise.resolve({ data: linhas }).then(ok),
+      };
+      return q;
+    };
+    const supabase = { rpc: async () => ({ data: loja }), from: tabela } as unknown as Parameters<typeof lerLojaAtual>[0];
+    return { supabase, filtros };
+  };
+
+  it("traz o fuso e as pessoas só da loja atual", async () => {
+    const { supabase, filtros } = banco("b");
+    const r = await lerLojaAtual(supabase);
+    expect(r.fuso).toBe("America/Belem");
+    expect(r.pessoas.map((p) => p.user_id)).toEqual(["u1"]);
+    expect(filtros.sort()).toEqual(["profiles.store_id=b", "stores.id=b"]);
+  });
+});
+
+describe("categoriasDoNivel", () => {
+  const nomes = (nivel: string | undefined) => categoriasDoNivel(nivel).map(([chave]) => chave);
+
+  it("o gestor vê todas", () => {
+    expect(nomes("manager")).toEqual(["estoque", "pedidos", "acessos", "pessoas", "configuracao", "auditoria", "outras"]);
+  });
+  it.each(["supervisor", "seller", "cashier", undefined])("%s não recebe as que nunca vê", (nivel) => {
+    expect(nomes(nivel)).toEqual(["estoque", "pedidos", "acessos", "auditoria"]);
+  });
+});
+
+describe("mensagemSemLinhas", () => {
+  it("sem a rotina, não afirma que nada mudou", () => {
+    expect(mensagemSemLinhas(false)).toBe("Nada de atenção neste período. Marque “Incluir rotina” para ver o dia a dia.");
+  });
+  it("com a rotina incluída, diz que não houve alteração", () => {
+    expect(mensagemSemLinhas(true)).toBe("Nenhuma alteração neste período.");
   });
 });

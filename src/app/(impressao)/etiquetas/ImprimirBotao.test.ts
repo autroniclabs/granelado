@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 const rpc = vi.fn();
 vi.mock("@/lib/supabase/server", () => ({ createServerClient: async () => ({ rpc }) }));
 
-import ImprimirBotao, { imprimirEtiquetas } from "./ImprimirBotao";
+import ImprimirBotao, { imprimirEtiquetas, imprimirUmaVez } from "./ImprimirBotao";
 import { registrarReimpressao } from "./actions";
 
 const html = (reimpressao: boolean) =>
@@ -70,6 +70,45 @@ describe("imprimirEtiquetas", () => {
     const p = passos();
     expect(await imprimirEtiquetas({ reimpressao: false, motivo: "", ...p })).toBe("");
     expect(p.ordem).toEqual(["imprimir"]);
+  });
+});
+
+describe("imprimirUmaVez", () => {
+  const cenario = (registrar: () => Promise<{ ok: boolean; mensagem: string }>) => {
+    const imprimir = vi.fn();
+    const estados: boolean[] = [];
+    return {
+      imprimir,
+      estados,
+      trava: { current: false },
+      passos: { reimpressao: true, motivo: "rasgou", registrar: vi.fn(registrar), imprimir },
+      enviando: (v: boolean) => void estados.push(v),
+    };
+  };
+
+  it("dois cliques seguidos registram e imprimem uma vez só", async () => {
+    const c = cenario(async () => ({ ok: true, mensagem: "" }));
+    const [a, b] = await Promise.all([
+      imprimirUmaVez(c.trava, c.enviando, c.passos),
+      imprimirUmaVez(c.trava, c.enviando, c.passos),
+    ]);
+    expect([a, b]).toEqual(["", null]);
+    expect(c.passos.registrar).toHaveBeenCalledTimes(1);
+    expect(c.imprimir).toHaveBeenCalledTimes(1);
+    expect(c.estados).toEqual([true, false]);
+    expect(c.trava.current).toBe(false);
+  });
+  it("se o envio é rejeitado, avisa, não imprime e libera o botão", async () => {
+    const c = cenario(async () => Promise.reject(new Error("rede")));
+    expect(await imprimirUmaVez(c.trava, c.enviando, c.passos)).toBe("Não foi possível registrar. Tente de novo.");
+    expect(c.imprimir).not.toHaveBeenCalled();
+    expect(c.estados).toEqual([true, false]);
+    expect(c.trava.current).toBe(false);
+  });
+  it("a primeira impressão abre já no clique", () => {
+    const c = cenario(async () => ({ ok: true, mensagem: "" }));
+    void imprimirUmaVez(c.trava, c.enviando, { ...c.passos, reimpressao: false });
+    expect(c.imprimir).toHaveBeenCalledTimes(1);
   });
 });
 

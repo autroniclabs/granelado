@@ -3,16 +3,19 @@ import { Alert } from "@/components/ui/Alert";
 import { Card } from "@/components/ui/Card";
 import { formatUser } from "@/lib/formatUser";
 import { mensagemDeErro } from "@/lib/mensagens";
-import { ROTULO_CATEGORIA, rotuloDaAcao, type LinhaRegistro } from "@/lib/registro";
+import { rotuloDaAcao, type LinhaRegistro } from "@/lib/registro";
 import { createServerClient } from "@/lib/supabase/server";
 import { AbasDaAuditoria } from "../Abas";
 import {
   buscarRegistro,
+  categoriasDoNivel,
   colunasDaLinha,
   consultaDoRegistro,
   contextoDoRegistro,
   hojeNoFuso,
   lerFiltrosRegistro,
+  lerLojaAtual,
+  mensagemSemLinhas,
   POR_PAGINA,
 } from "./consulta";
 
@@ -41,13 +44,12 @@ async function Registro({ searchParams }: Props) {
     );
   }
 
-  const { data: loja } = await supabase.from("stores").select("timezone").maybeSingle();
-  const fuso = loja?.timezone ?? "America/Sao_Paulo";
+  const [{ fuso, pessoas }, { data: auth }] = await Promise.all([lerLojaAtual(supabase), supabase.auth.getUser()]);
+  const nivel = pessoas.find((p) => p.user_id === auth.user?.id)?.role;
   const filtros = lerFiltrosRegistro(params, hojeNoFuso(fuso));
   const inicio = (filtros.pagina - 1) * POR_PAGINA;
 
-  const [{ data: pessoas }, resumo, fatia] = await Promise.all([
-    supabase.from("profiles").select("user_id, user_code, name").order("user_code"),
+  const [resumo, fatia] = await Promise.all([
     supabase.rpc("change_log_summary", { p_date: null }),
     buscarRegistro(supabase, filtros, inicio, inicio + POR_PAGINA), // uma a mais, para saber se há próxima
   ]);
@@ -56,7 +58,7 @@ async function Registro({ searchParams }: Props) {
   const todas = (fatia.data ?? []) as LinhaRegistro[];
   const linhas = todas.slice(0, POR_PAGINA);
   const temProxima = todas.length > POR_PAGINA;
-  const contexto = contextoDoRegistro(fuso, pessoas ?? []);
+  const contexto = contextoDoRegistro(fuso, pessoas);
   const endereco = (pagina: number) => `/auditoria/registro?${consultaDoRegistro(filtros, pagina)}`;
 
   return (
@@ -98,7 +100,7 @@ async function Registro({ searchParams }: Props) {
             Usuário
             <select name="usuario" defaultValue={filtros.usuario?.toString() ?? ""} className="block">
               <option value="">Todos</option>
-              {pessoas?.map((p) => (
+              {pessoas.map((p) => (
                 <option key={p.user_code} value={p.user_code}>{formatUser(p.user_code, p.name)}</option>
               ))}
             </select>
@@ -107,7 +109,7 @@ async function Registro({ searchParams }: Props) {
             Categoria
             <select name="categoria" defaultValue={filtros.categoria ?? ""} className="block">
               <option value="">Todas</option>
-              {Object.entries(ROTULO_CATEGORIA).map(([valor, nome]) => (
+              {categoriasDoNivel(nivel).map(([valor, nome]) => (
                 <option key={valor} value={valor}>{nome}</option>
               ))}
             </select>
@@ -123,7 +125,7 @@ async function Registro({ searchParams }: Props) {
           <Alert tom="erro">{mensagemDeErro(fatia.error.message)}</Alert>
         ) : linhas.length === 0 ? (
           <p>
-            Nenhuma alteração neste período.{" "}
+            {mensagemSemLinhas(filtros.rotina)}{" "}
             {filtros.pagina > 1 && <a href={endereco(1)}>Voltar para a primeira página</a>}
           </p>
         ) : (
