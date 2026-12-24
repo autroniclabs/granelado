@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { createServerClient } from "@/lib/supabase/server";
 import { mensagemDeErro } from "@/lib/mensagens";
+import { AbasDaAuditoria } from "./Abas";
 import { AbrirAuditoria, VerificarConsistencia } from "./FormsAuditoria";
 
 export const metadata = { title: "Auditoria — Granelado" };
@@ -33,6 +34,7 @@ async function Auditorias() {
   return (
     <main className="mx-auto max-w-6xl">
       <h1>Auditoria</h1>
+      <AbasDaAuditoria atual="/auditoria" />
       <p>A auditoria só confere e mostra as diferenças. Ela nunca muda o saldo: as correções ficam por sua conta, no Estoque.</p>
 
       <section>
