@@ -115,3 +115,30 @@ from public, anon, authenticated;
 grant execute on function
   public.change_log(date, date, int, text, boolean), public.change_log_summary(date)
 to authenticated;
+
+-- Reimpressão de etiqueta passa a exigir motivo. A versão sem motivo deixa de existir.
+drop function public.log_reprint(uuid);
+
+create function public.log_reprint(p_group uuid, p_reason text) returns void
+language plpgsql security definer set search_path = public as $$
+declare
+  v_group public.groups;
+begin
+  if not public.has_permission('include_stock') then
+    raise exception 'sem_permissao';
+  end if;
+  if btrim(coalesce(p_reason, '')) = '' then
+    raise exception 'motivo_obrigatorio';
+  end if;
+  select * into v_group from public.groups
+   where id = p_group and store_id = public.current_store() and status = 'active';
+  if not found then
+    raise exception 'etiqueta_invalida';
+  end if;
+  perform public.write_log('reimpressao', 'groups', p_group::text, null,
+                           jsonb_build_object('code', v_group.code, 'reason', btrim(p_reason)));
+end
+$$;
+
+revoke all on function public.log_reprint(uuid, text) from public, anon, authenticated;
+grant execute on function public.log_reprint(uuid, text) to authenticated;

@@ -100,7 +100,7 @@ select is(pg_temp.falhas(array[
   format('select public.write_off(%L, 1, ''x'')', pg_temp.gid(1)),
   format('select public.exclude_group(%L, ''x'')', pg_temp.gid(1)),
   format('select public.replace_label(%L, ''x'')', pg_temp.gid(1)),
-  format('select public.log_reprint(%L)', pg_temp.gid(1)),
+  format('select public.log_reprint(%L, ''x'')', pg_temp.gid(1)),
   format('select public.release_order(%L)', pg_temp.oid('B1')),
   format('select public.cancel_order(%L, ''x'')', pg_temp.oid('B1')),
   format('select public.refund_order(%L, ''x'')', pg_temp.oid('B2')),
