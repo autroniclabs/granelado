@@ -29,7 +29,7 @@ O gestor da loja precisa saber, como dono, o que mexeu em estoque, pedidos, pess
 | Pedidos | pedido_lancado, pedido_liberado | rotina | vê |
 | Acessos e aparelhos | aparelho_novo, aparelho_aprovado, aparelho_recusado, aparelho_revogado, sessao_derrubada, acesso_negado, acesso_pausado, acesso_liberado, liberacao_temporaria, liberacao_cancelada | atenção | só quando a pessoa afetada é vendedor ou caixa |
 | Acessos e aparelhos | aparelho_registrado | rotina | idem |
-| Pessoas e permissões | usuario_criado, permissao_alterada, nivel_alterado, convite_aceito | atenção | não vê |
+| Pessoas e permissões | usuario_criado, permissao_alterada, nivel_alterado, convite_aceito, usuario_ativado, usuario_inativado, gestor_nomeado, gestor_excluido, gestor_saiu | atenção | não vê |
 | Produtos e configuração | produto_criado, produto_alterado, sku_alterado, expediente_alterado, escala_alterada, fuso_alterado | atenção | não vê |
 | Auditoria | auditoria_aberta, auditoria_encerrada, consistencia_verificada | rotina | vê |
 Ação desconhecida (nova no futuro): categoria "Outras", peso atenção, só o gestor vê. Ações sem loja (`store_id` nulo, da plataforma) nunca aparecem.

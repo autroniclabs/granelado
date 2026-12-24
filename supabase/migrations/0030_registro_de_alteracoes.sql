@@ -13,7 +13,8 @@ language sql immutable set search_path = public as $$
       when p_action in ('aparelho_novo', 'aparelho_aprovado', 'aparelho_recusado', 'aparelho_revogado',
                         'sessao_derrubada', 'acesso_negado', 'acesso_pausado', 'acesso_liberado',
                         'liberacao_temporaria', 'liberacao_cancelada', 'aparelho_registrado') then 'acessos'
-      when p_action in ('usuario_criado', 'permissao_alterada', 'nivel_alterado', 'convite_aceito') then 'pessoas'
+      when p_action in ('usuario_criado', 'permissao_alterada', 'nivel_alterado', 'convite_aceito',
+                        'usuario_ativado', 'usuario_inativado', 'gestor_nomeado', 'gestor_excluido', 'gestor_saiu') then 'pessoas'
       when p_action in ('produto_criado', 'produto_alterado', 'sku_alterado', 'expediente_alterado',
                         'escala_alterada', 'fuso_alterado') then 'configuracao'
       when p_action in ('auditoria_aberta', 'auditoria_encerrada', 'consistencia_verificada') then 'auditoria'

@@ -1,6 +1,6 @@
 -- Registro de alterações: change_log e change_log_summary (permissão, nível, categorias e filtros).
 begin;
-select plan(31);
+select plan(33);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'gestor@a.test'),
@@ -30,7 +30,7 @@ union all select a, 'pedidos', 'attention' from unnest(array['pedido_cancelado',
 union all select a, 'pedidos', 'routine' from unnest(array['pedido_lancado','pedido_liberado']) a
 union all select a, 'acessos', 'attention' from unnest(array['aparelho_novo','aparelho_aprovado','aparelho_recusado','aparelho_revogado','sessao_derrubada','acesso_negado','acesso_pausado','acesso_liberado','liberacao_temporaria','liberacao_cancelada']) a
 union all select 'aparelho_registrado', 'acessos', 'routine'
-union all select a, 'pessoas', 'attention' from unnest(array['usuario_criado','permissao_alterada','nivel_alterado','convite_aceito']) a
+union all select a, 'pessoas', 'attention' from unnest(array['usuario_criado','permissao_alterada','nivel_alterado','convite_aceito','usuario_ativado','usuario_inativado','gestor_nomeado','gestor_excluido','gestor_saiu']) a
 union all select a, 'configuracao', 'attention' from unnest(array['produto_criado','produto_alterado','sku_alterado','expediente_alterado','escala_alterada','fuso_alterado']) a
 union all select a, 'auditoria', 'routine' from unnest(array['auditoria_aberta','auditoria_encerrada','consistencia_verificada']) a
 union all select 'acao_nova', 'outras', 'attention';
@@ -126,6 +126,18 @@ select is((select total::int from public.change_log_summary() where action = 'ap
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a3","role":"authenticated"}', true);
 select throws_ok($$select * from public.change_log(pg_temp.hoje(), pg_temp.hoje())$$, 'P0001', 'sem_permissao', 'vendedor nao le o registro');
 select throws_ok($$select * from public.change_log_summary()$$, 'P0001', 'sem_permissao', 'vendedor nao le o resumo');
+
+-- Vendedor que recebeu a permissão audit: mesma visão restrita do supervisor
+reset role;
+update public.profiles set permissions = '{"audit": true}' where user_id = '00000000-0000-0000-0000-0000000000a3';
+set local role authenticated;
+select set_eq(
+  $$select action from public.change_log(pg_temp.hoje(), pg_temp.hoje(), null, null, true)$$,
+  $$select action from esperado where category in ('estoque', 'pedidos', 'acessos', 'auditoria')$$,
+  'vendedor com audit ve so o que o supervisor ve');
+select is((select count(*)::int from public.change_log(pg_temp.hoje(), pg_temp.hoje(), null, null, true)
+            where after ->> 't' in ('aparelho_gestor', 'pausa_supervisor', 'sem_pessoa')), 0,
+  'vendedor com audit nao ve acesso de gestor, de supervisor nem sem pessoa');
 
 -- O registro não se altera nem se apaga
 select throws_ok($$update public.audit_log set action = 'x'$$, '42501', null, 'UPDATE negado');
