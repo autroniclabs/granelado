@@ -43,17 +43,31 @@ Use este arquivo para continuar depois de uma queda de energia. O texto bruto da
 - **Teste 2 (entrada de estoque e etiquetas), parte feita pelo dono:** entrada de 3 unidades e impressão física funcionaram; as recusas (0, negativo, fração, acima do máximo) também funcionaram. Spinner de carregamento na busca de produto: anel grosso laranja, meio segundo por volta (`src/components/ui/Spinner.tsx`).
 - Suítes: 111 Vitest, 596 pgTAP.
 
-## Em andamento (23/12/2026): Registro de alterações
-- Ramo `feat/registro-alteracoes` (não está no `main`). Já commitados nele: o desenho `docs/superpowers/specs/2026-12-23-registro-de-alteracoes-design.md` e o plano de 5 tarefas `docs/superpowers/plans/2026-12-23-registro-de-alteracoes.md`. **Nenhum código foi escrito ainda.**
-- Decisões do dono: aba "Registro de alterações" na tela Auditoria (resumo de hoje, filtros, tabela e planilha); atenção x rotina (rotina escondida por padrão); supervisor não vê "Pessoas e permissões" nem "Produtos e configuração"; **reimpressão exige motivo**.
-- Próximo passo: o dono autorizar a execução com subagentes (um por tarefa, revisão a cada tarefa e revisão final). Depois o dono aplica a migração **0030** na nuvem (a 0029 já está lá) (`npx supabase db push --remote --dry-run`, depois `--remote`).
-- Spinner do carregamento: pronto e conferido pelo dono (23/12).
+## Pronto no ramo, falta publicar (24/12/2026): Registro de alterações
+- Ramo `feat/registro-alteracoes` (**não está no `main`, ou seja, ainda não está no site**). Desenho em `docs/superpowers/specs/2026-12-23-registro-de-alteracoes-design.md`, plano em `docs/superpowers/plans/2026-12-23-registro-de-alteracoes.md`. As 5 tarefas estão feitas.
+- **Aba nova:** Auditoria → **Registro de alterações** (`/auditoria/registro`): resumo de hoje, filtros (período, usuário, categoria, incluir rotina), tabela de 50 em 50 e botão **Baixar planilha**.
+- **Quem vê o quê** (conferido no banco): é preciso ter a permissão **Auditoria**. O gestor vê tudo da loja. O supervisor (e qualquer outro que não seja gestor) **não vê** "Pessoas e permissões", "Produtos e configuração" nem "Outras", e não vê ações de acesso e aparelhos de gestores e supervisores.
+- **Reimpressão de etiqueta agora exige motivo** (até 200 letras). O registro é gravado antes de abrir a janela de impressão.
+- Suítes: 153 Vitest, 638 pgTAP (tsc, eslint e build limpos). Testes automáticos apenas: **ninguém testou as telas novas à mão ainda**.
+- Banco da nuvem: a 0029 **já está aplicada**; **falta só a 0030**.
+
+### O que o dono faz para publicar
+**Atenção:** faça os passos 3 e 4 um logo depois do outro, num horário sem movimento. Entre eles, a **reimpressão de etiqueta não funciona** no site (a 0030 muda o banco e o site ainda é o antigo).
+1. No terminal, na pasta do projeto: `git checkout feat/registro-alteracoes`.
+2. `npx supabase db push --remote --dry-run` (só mostra o que faria). Deve listar **apenas** a `0030_registro_de_alteracoes.sql`. Se listar outra coisa, pare e avise o Claude.
+3. `npx supabase db push --remote` (aplica de verdade). Se o terminal pedir senha, digite só no terminal; não mande para ninguém.
+4. Na mesma hora: `git checkout main` e avisar o Claude para juntar o ramo no `main` e enviar (a Vercel publica sozinha em alguns minutos). Junto vai a atualização do Supabase CLI que estava guardada no `main` do computador.
+5. Conferir no site: em **Estoque**, clicar em **Reimprimir etiqueta** num grupo, tentar imprimir sem motivo (deve recusar), preencher o motivo e imprimir; depois abrir **Auditoria → Registro de alterações** e ver se a linha aparece com o motivo. **Esta conferência ainda está pendente.**
+
+### Perguntas em aberto para o dono
+- O banco ainda deixa qualquer pessoa logada da loja ler o registro bruto por fora das telas (pela API), sem a divisão por nível. Era assim antes e o desenho mandou manter. Quer fechar isso?
+- A divisão do supervisor usa o nível **atual** da pessoa: quem deixou de ser supervisor passa a aparecer no histórico de acessos que o supervisor vê. Está bom assim?
 
 ## Passo a passo de publicação (o que o dono faz)
 Quando há migração nova: `git checkout <ramo>`, `npx supabase db push --remote --dry-run` (deve listar só as migrações novas), depois `npx supabase db push --remote`, depois `git checkout main` e avisar o Claude, que junta no `main` (a Vercel publica o `main` sozinha). Sem migração, basta o Claude juntar no `main`.
 
 ## Pendências (ordem sugerida)
-2. **Testes guiados com o dono** (em andamento): o Teste 1 (cadastro de produto) está feito. **Teste 2: entrada de estoque** com **impressão de etiquetas**: entrada de 3 unidades e impressão física e as recusas (0, negativo, fração, acima do máximo) já funcionaram (20/12/2026); falta conferir só a reimpressão registrada na auditoria. Depois: criação de usuários, pedido pelo vendedor e finalização no caixa, relatórios, fim de expediente, auditoria, aparelhos, configurações. A câmera já abre; a **leitura de etiquetas** ainda não foi testada.
+2. **Testes guiados com o dono** (em andamento): o Teste 1 (cadastro de produto) está feito. **Teste 2: entrada de estoque** com **impressão de etiquetas**: entrada de 3 unidades e impressão física e as recusas (0, negativo, fração, acima do máximo) já funcionaram (20/12/2026); falta conferir só a reimpressão registrada na auditoria (depois de publicar o Registro de alterações; passo 5 acima). Depois: criação de usuários, pedido pelo vendedor e finalização no caixa, relatórios, fim de expediente, auditoria, aparelhos, configurações. A câmera já abre; a **leitura de etiquetas** ainda não foi testada.
 3. **CSP** (política de conteúdo) em modo de teste primeiro.
 4. Limite de tentativas de login e backups do Supabase (verificar).
 5. **Termos e Privacidade** definitivos (hoje provisórios).

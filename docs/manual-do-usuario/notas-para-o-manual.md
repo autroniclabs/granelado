@@ -73,3 +73,21 @@ O responsável pelo cadastro passa a ser o **gestor** da loja. Cada CNPJ complet
 - Escolhido o produto, a página mostra só ele: o saldo, o formulário de entrada de estoque e os grupos. Para outro produto, use o botão **Trocar produto**. Se a loja tem um único produto, ele já vem escolhido e o botão não aparece.
 - Se a loja tem **um único produto**, ele já vem escolhido.
 - O endereço da página guarda o produto escolhido, então dá para recarregar ou salvar o link sem perder a escolha.
+
+## Registro de alterações (quem fez o quê)
+
+- Fica em **Auditoria → Registro de alterações**. Mostra o que mexeu em estoque, pedidos, pessoas, acessos e configuração: **quando, quem, o que foi feito, o detalhe e o motivo**. Ninguém edita nem apaga o registro.
+- **Quem vê:** quem tem a permissão **Auditoria**. O **gestor** vê tudo da loja. O **supervisor** não vê "Pessoas e permissões", "Produtos e configuração" nem "Outras"; dos acessos e aparelhos, vê só os de vendedores e caixas.
+- **Hoje:** os cartões no alto contam o que pede atenção no dia (no horário da loja), por exemplo baixas de saldo ou pedidos cancelados.
+- **Histórico:** escolha o período (começa com os últimos 7 dias, contando hoje) e, se quiser, o usuário e a categoria; depois aperte **Filtrar**. O mais recente aparece primeiro, 50 linhas por página.
+- **Incluir rotina:** o dia a dia (entrada no estoque, pedido lançado e liberado, contagens) fica escondido; marque a caixa para ver.
+- **Motivo:** quando a ação não tem motivo, aparece "—". Reimpressões feitas antes desta novidade também aparecem assim.
+- **Baixar planilha:** baixa as linhas do período e dos filtros escolhidos (todas as páginas), para abrir no Excel. O botão aparece quando há linhas na tela.
+
+## Reimpressão de etiqueta: o motivo é obrigatório
+
+- Em **Estoque**, no grupo desejado, clique em **Reimprimir etiqueta**. Abre a tela de impressão.
+- Preencha o **Motivo da reimpressão** (por exemplo "etiqueta rasgou") e aperte **Imprimir**. Sem motivo, o sistema não imprime.
+- O registro é gravado quando você aperta **Imprimir**, mesmo que depois você feche a janela de impressão sem imprimir. Cada novo clique grava uma nova linha.
+- Use sempre o botão **Imprimir** da tela, e não o atalho de impressão do navegador, para a reimpressão ficar registrada.
+- A primeira impressão, logo após a entrada no estoque, não pede motivo.
