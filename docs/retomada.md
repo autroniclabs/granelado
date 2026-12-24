@@ -39,7 +39,7 @@ Use este arquivo para continuar depois de uma queda de energia. O texto bruto da
 ## Feito em 20/12/2026 (já no `main` e no GitHub)
 - **Estoque com busca de produto:** `/estoque` agora abre vazia, só com um campo de pesquisa (combobox). Escolhido o produto, a URL ganha `?produto=<id>` e a página mostra só ele (saldo, formulário de entrada e grupos). Loja com um único produto: ele vem escolhido sozinho. `?produto=` com lixo ou de outra loja mostra "Produto não encontrado".
 - **Migração 0029** (índice `products_store_active_name_idx`) **já aplicada na nuvem** (conferido pelo dono em 24/12/2026 com `npx supabase migration list --remote`: 0029 aparece nas colunas Local e Remote).
-- **Supabase CLI atualizado para 3.7.0** (commit já no `main` local, **não enviado ao GitHub**: o dono preferiu esperar).
+- **Supabase CLI atualizado para 3.7.0** (commit já no `main` e enviado ao GitHub).
 - **Teste 2 (entrada de estoque e etiquetas), parte feita pelo dono:** entrada de 3 unidades e impressão física funcionaram; as recusas (0, negativo, fração, acima do máximo) também funcionaram. Spinner de carregamento na busca de produto: anel grosso laranja, meio segundo por volta (`src/components/ui/Spinner.tsx`).
 - Suítes: 111 Vitest, 596 pgTAP.
 
@@ -52,11 +52,11 @@ Use este arquivo para continuar depois de uma queda de energia. O texto bruto da
 - Banco da nuvem: a 0029 **já está aplicada**; **falta só a 0030**.
 
 ### O que o dono faz para publicar
-**Atenção:** faça os passos 3 e 4 um logo depois do outro, num horário sem movimento. Entre eles, a **reimpressão de etiqueta não funciona** no site (a 0030 muda o banco e o site ainda é o antigo).
+**Atenção:** faça os passos 3 e 4 um logo depois do outro, num horário sem movimento, e deixe o Claude aberto e avisado **antes** do passo 3. Do passo 3 até a Vercel terminar de publicar (alguns minutos depois do passo 4), a **reimpressão de etiqueta não funciona** no site (a 0030 muda o banco e o site ainda é o antigo).
 1. No terminal, na pasta do projeto: `git checkout feat/registro-alteracoes`.
 2. `npx supabase db push --remote --dry-run` (só mostra o que faria). Deve listar **apenas** a `0030_registro_de_alteracoes.sql`. Se listar outra coisa, pare e avise o Claude.
 3. `npx supabase db push --remote` (aplica de verdade). Se o terminal pedir senha, digite só no terminal; não mande para ninguém.
-4. Na mesma hora: `git checkout main` e avisar o Claude para juntar o ramo no `main` e enviar (a Vercel publica sozinha em alguns minutos). Junto vai a atualização do Supabase CLI que estava guardada no `main` do computador.
+4. Na mesma hora: `git checkout main` e avisar o Claude para juntar o ramo no `main` e enviar (a Vercel publica sozinha em alguns minutos).
 5. Conferir no site: em **Estoque**, clicar em **Reimprimir etiqueta** num grupo, tentar imprimir sem motivo (deve recusar), preencher o motivo e imprimir; depois abrir **Auditoria → Registro de alterações** e ver se a linha aparece com o motivo. **Esta conferência ainda está pendente.**
 
 ### Perguntas em aberto para o dono

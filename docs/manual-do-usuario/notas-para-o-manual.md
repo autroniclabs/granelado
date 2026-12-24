@@ -80,7 +80,7 @@ O responsável pelo cadastro passa a ser o **gestor** da loja. Cada CNPJ complet
 - **Quem vê:** quem tem a permissão **Auditoria**. O **gestor** vê tudo da loja. O **supervisor** não vê "Pessoas e permissões", "Produtos e configuração" nem "Outras"; dos acessos e aparelhos, vê só os de vendedores e caixas.
 - **Hoje:** os cartões no alto contam o que pede atenção no dia (no horário da loja), por exemplo baixas de saldo ou pedidos cancelados.
 - **Histórico:** escolha o período (começa com os últimos 7 dias, contando hoje) e, se quiser, o usuário e a categoria; depois aperte **Filtrar**. O mais recente aparece primeiro, 50 linhas por página.
-- **Incluir rotina:** o dia a dia (entrada no estoque, pedido lançado e liberado, contagens) fica escondido; marque a caixa para ver.
+- **Incluir rotina:** o dia a dia (entrada no estoque, pedido lançado e liberado, aparelho registrado, contagens) fica escondido; marque a caixa para ver.
 - **Motivo:** quando a ação não tem motivo, aparece "—". Reimpressões feitas antes desta novidade também aparecem assim.
 - **Baixar planilha:** baixa as linhas do período e dos filtros escolhidos (todas as páginas), para abrir no Excel. O botão aparece quando há linhas na tela.
 
