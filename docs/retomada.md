@@ -1,4 +1,4 @@
-# Retomada do trabalho (atualizado em 20/12/2026)
+# Retomada do trabalho (atualizado em 24/12/2026)
 
 Use este arquivo para continuar depois de uma queda de energia. O texto bruto da conversa fica em
 `C:\Users\jr\.claude\projects\d---PROJETO-GRANEL\79c1ca7c-d382-49d4-a786-47e1eefcdf11.jsonl` (no computador do dono).
@@ -36,12 +36,18 @@ Use este arquivo para continuar depois de uma queda de energia. O texto bruto da
 - **Aparelhos:** na linha do aparelho do próprio gestor "Aguardando" há o link "Confirmar com o código do e-mail" (a regra do banco, que impede o gestor de aprovar o próprio aparelho, foi mantida de propósito).
 - Manual do usuário (`docs/manual-do-usuario/notas-para-o-manual.md`) atualizado com o código de 9 caracteres e o limite de 12 na etiqueta.
 
-## Feito em 20/12/2026 (ramo `feat/estoque-busca-produto`, ainda não no `main`)
+## Feito em 20/12/2026 (já no `main` e no GitHub)
 - **Estoque com busca de produto:** `/estoque` agora abre vazia, só com um campo de pesquisa (combobox). Escolhido o produto, a URL ganha `?produto=<id>` e a página mostra só ele (saldo, formulário de entrada e grupos). Loja com um único produto: ele vem escolhido sozinho. `?produto=` com lixo ou de outra loja mostra "Produto não encontrado".
 - **Migração 0029** (índice `products_store_active_name_idx`) criada neste ramo e **ainda não aplicada na nuvem** (ver Pendências). Aplicar antes ou depois de publicar o app é inofensivo.
 - **Supabase CLI atualizado para 3.7.0** (commit já no `main` local, **não enviado ao GitHub**: o dono preferiu esperar).
 - **Teste 2 (entrada de estoque e etiquetas), parte feita pelo dono:** entrada de 3 unidades e impressão física funcionaram; as recusas (0, negativo, fração, acima do máximo) também funcionaram. Spinner de carregamento na busca de produto: anel grosso laranja, meio segundo por volta (`src/components/ui/Spinner.tsx`).
 - Suítes: 111 Vitest, 596 pgTAP.
+
+## Em andamento (23/12/2026): Registro de alterações
+- Ramo `feat/registro-alteracoes` (não está no `main`). Já commitados nele: o desenho `docs/superpowers/specs/2026-12-23-registro-de-alteracoes-design.md` e o plano de 5 tarefas `docs/superpowers/plans/2026-12-23-registro-de-alteracoes.md`. **Nenhum código foi escrito ainda.**
+- Decisões do dono: aba "Registro de alterações" na tela Auditoria (resumo de hoje, filtros, tabela e planilha); atenção x rotina (rotina escondida por padrão); supervisor não vê "Pessoas e permissões" nem "Produtos e configuração"; **reimpressão exige motivo**.
+- Próximo passo: o dono autorizar a execução com subagentes (um por tarefa, revisão a cada tarefa e revisão final). Depois o dono aplica as migrações **0029 e 0030** na nuvem (`npx supabase db push --remote --dry-run`, depois `--remote`).
+- Spinner do carregamento: pronto e conferido pelo dono (23/12).
 
 ## Passo a passo de publicação (o que o dono faz)
 Quando há migração nova: `git checkout <ramo>`, `npx supabase db push --remote --dry-run` (deve listar só as migrações novas), depois `npx supabase db push --remote`, depois `git checkout main` e avisar o Claude, que junta no `main` (a Vercel publica o `main` sozinha). Sem migração, basta o Claude juntar no `main`.
