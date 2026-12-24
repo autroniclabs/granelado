@@ -48,7 +48,8 @@ Use este arquivo para continuar depois de uma queda de energia. O texto bruto da
 - **Aba nova:** Auditoria → **Registro de alterações** (`/auditoria/registro`): resumo de hoje, filtros (período, usuário, categoria, incluir rotina), tabela de 50 em 50 e botão **Baixar planilha**.
 - **Quem vê o quê** (conferido no banco): é preciso ter a permissão **Auditoria**. O gestor vê tudo da loja. O supervisor (e qualquer outro que não seja gestor) **não vê** "Pessoas e permissões", "Produtos e configuração" nem "Outras", e não vê ações de acesso e aparelhos de gestores e supervisores.
 - **Reimpressão de etiqueta agora exige motivo** (até 200 letras). O registro é gravado antes de abrir a janela de impressão.
-- Suítes: 153 Vitest, 638 pgTAP (tsc, eslint e build limpos). Testes automáticos apenas: **ninguém testou as telas novas à mão ainda**.
+- Melhorias que ficaram para depois: a baixa não diz de qual grupo foi ("Saldo 10 → 8"); planilha muito grande (milhares de linhas) demora e, se alguém mexer na loja durante o download, pode repetir uma linha.
+- Suítes: 164 Vitest, 638 pgTAP (tsc, eslint e build limpos). Testes automáticos apenas: **ninguém testou as telas novas à mão ainda**.
 - Banco da nuvem: a 0029 **já está aplicada**; **falta só a 0030**.
 
 ### O que o dono faz para publicar
