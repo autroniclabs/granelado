@@ -1,5 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { ROTULO_CATEGORIA } from "@/lib/registro";
+import { formatUser } from "@/lib/formatUser";
+import { detalheDaAcao, motivoDaAcao, ROTULO_CATEGORIA, rotuloDaAcao, type ContextoDoDetalhe, type LinhaRegistro } from "@/lib/registro";
+import { formatarDataHora } from "../../relatorios/movimentacoes/consulta";
 
 // Filtros do Registro de alterações, usados pela tela e pela planilha. O período é sempre obrigatório.
 export type FiltrosRegistro = {
@@ -73,4 +75,28 @@ export async function buscarRegistro(supabase: SupabaseClient, f: FiltrosRegistr
       p_routine: f.rotina,
     })
     .range(de, ate);
+}
+
+type Pessoa = { user_id: string; user_code: number; name: string };
+
+/** O que a tela e a planilha precisam para escrever o Detalhe do mesmo jeito. */
+export function contextoDoRegistro(fuso: string, pessoas: Pessoa[]) {
+  return { fuso, pessoas: Object.fromEntries(pessoas.map((p) => [p.user_id, formatUser(p.user_code, p.name)])) };
+}
+
+/** As colunas de uma linha do registro, com o mesmo texto na tela e na planilha. */
+export function colunasDaLinha(l: LinhaRegistro, contexto: Required<ContextoDoDetalhe>) {
+  return {
+    "Data e hora": formatarDataHora(l.created_at, contexto.fuso),
+    Usuário: l.user_label ?? "—",
+    "O que foi feito": rotuloDaAcao(l.action),
+    Detalhe: detalheDaAcao(l, contexto),
+    Motivo: motivoDaAcao(l),
+  };
+}
+
+export const COLUNAS_DO_CSV = ["Data e hora", "Usuário", "O que foi feito", "Detalhe", "Motivo"];
+
+export function linhasDoCsv(linhas: LinhaRegistro[], contexto: Required<ContextoDoDetalhe>) {
+  return linhas.map((l) => colunasDaLinha(l, contexto));
 }

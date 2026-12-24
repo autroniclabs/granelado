@@ -3,11 +3,18 @@ import { Alert } from "@/components/ui/Alert";
 import { Card } from "@/components/ui/Card";
 import { formatUser } from "@/lib/formatUser";
 import { mensagemDeErro } from "@/lib/mensagens";
-import { detalheDaAcao, motivoDaAcao, ROTULO_CATEGORIA, rotuloDaAcao, type LinhaRegistro } from "@/lib/registro";
+import { ROTULO_CATEGORIA, rotuloDaAcao, type LinhaRegistro } from "@/lib/registro";
 import { createServerClient } from "@/lib/supabase/server";
-import { formatarDataHora } from "../../relatorios/movimentacoes/consulta";
 import { AbasDaAuditoria } from "../Abas";
-import { buscarRegistro, consultaDoRegistro, hojeNoFuso, lerFiltrosRegistro, POR_PAGINA } from "./consulta";
+import {
+  buscarRegistro,
+  colunasDaLinha,
+  consultaDoRegistro,
+  contextoDoRegistro,
+  hojeNoFuso,
+  lerFiltrosRegistro,
+  POR_PAGINA,
+} from "./consulta";
 
 export const metadata = { title: "Registro de alterações — Granelado" };
 
@@ -49,10 +56,7 @@ async function Registro({ searchParams }: Props) {
   const todas = (fatia.data ?? []) as LinhaRegistro[];
   const linhas = todas.slice(0, POR_PAGINA);
   const temProxima = todas.length > POR_PAGINA;
-  const contexto = {
-    fuso,
-    pessoas: Object.fromEntries((pessoas ?? []).map((p) => [p.user_id, formatUser(p.user_code, p.name)])),
-  };
+  const contexto = contextoDoRegistro(fuso, pessoas ?? []);
   const endereco = (pagina: number) => `/auditoria/registro?${consultaDoRegistro(filtros, pagina)}`;
 
   return (
@@ -133,15 +137,18 @@ async function Registro({ searchParams }: Props) {
                   </tr>
                 </thead>
                 <tbody>
-                  {linhas.map((l) => (
-                    <tr key={l.id}>
-                      <td>{formatarDataHora(l.created_at, fuso)}</td>
-                      <td>{l.user_label ?? "—"}</td>
-                      <td>{rotuloDaAcao(l.action)}</td>
-                      <td>{detalheDaAcao(l, contexto)}</td>
-                      <td>{motivoDaAcao(l)}</td>
-                    </tr>
-                  ))}
+                  {linhas.map((l) => {
+                    const colunas = colunasDaLinha(l, contexto);
+                    return (
+                      <tr key={l.id}>
+                        <td>{colunas["Data e hora"]}</td>
+                        <td>{colunas["Usuário"]}</td>
+                        <td>{colunas["O que foi feito"]}</td>
+                        <td>{colunas["Detalhe"]}</td>
+                        <td>{colunas["Motivo"]}</td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
