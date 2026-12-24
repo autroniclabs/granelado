@@ -6,7 +6,7 @@ Use este arquivo para continuar depois de uma queda de energia. O texto bruto da
 ## Onde estamos
 - Granelado: SaaS de controle de estoque de produtos vendidos em pedaços (Next.js 16.5, React 19, Supabase, Vitest). Dono é leigo e fala português: responder em português simples, com passo a passo.
 - **Produção:** www.granelado.com.br publica o ramo **main** (Vercel). O `main` contém a Fase 6 (controle de acesso, tarefas 20–24) e o redesenho visual (etapas 1 a 4), aprovado pelo dono em 11/12/2026.
-- Banco da nuvem com migrações 0001–0028 (a 0028 foi aplicada pelo dono em 20/12/2026). Resend e SMTP configurados. DNS na Vercel.
+- Banco da nuvem com migrações 0001–0029 (a 0028 foi aplicada em 20/12/2026 e a 0029 confirmada em 24/12/2026). Resend e SMTP configurados. DNS na Vercel.
 - A conta do dono é também gestor (mesma conta em `platform_owners`).
 
 ## Visual (feito)
@@ -38,7 +38,7 @@ Use este arquivo para continuar depois de uma queda de energia. O texto bruto da
 
 ## Feito em 20/12/2026 (já no `main` e no GitHub)
 - **Estoque com busca de produto:** `/estoque` agora abre vazia, só com um campo de pesquisa (combobox). Escolhido o produto, a URL ganha `?produto=<id>` e a página mostra só ele (saldo, formulário de entrada e grupos). Loja com um único produto: ele vem escolhido sozinho. `?produto=` com lixo ou de outra loja mostra "Produto não encontrado".
-- **Migração 0029** (índice `products_store_active_name_idx`) criada neste ramo e **ainda não aplicada na nuvem** (ver Pendências). Aplicar antes ou depois de publicar o app é inofensivo.
+- **Migração 0029** (índice `products_store_active_name_idx`) **já aplicada na nuvem** (conferido pelo dono em 24/12/2026 com `npx supabase migration list --remote`: 0029 aparece nas colunas Local e Remote).
 - **Supabase CLI atualizado para 3.7.0** (commit já no `main` local, **não enviado ao GitHub**: o dono preferiu esperar).
 - **Teste 2 (entrada de estoque e etiquetas), parte feita pelo dono:** entrada de 3 unidades e impressão física funcionaram; as recusas (0, negativo, fração, acima do máximo) também funcionaram. Spinner de carregamento na busca de produto: anel grosso laranja, meio segundo por volta (`src/components/ui/Spinner.tsx`).
 - Suítes: 111 Vitest, 596 pgTAP.
@@ -46,15 +46,13 @@ Use este arquivo para continuar depois de uma queda de energia. O texto bruto da
 ## Em andamento (23/12/2026): Registro de alterações
 - Ramo `feat/registro-alteracoes` (não está no `main`). Já commitados nele: o desenho `docs/superpowers/specs/2026-12-23-registro-de-alteracoes-design.md` e o plano de 5 tarefas `docs/superpowers/plans/2026-12-23-registro-de-alteracoes.md`. **Nenhum código foi escrito ainda.**
 - Decisões do dono: aba "Registro de alterações" na tela Auditoria (resumo de hoje, filtros, tabela e planilha); atenção x rotina (rotina escondida por padrão); supervisor não vê "Pessoas e permissões" nem "Produtos e configuração"; **reimpressão exige motivo**.
-- Próximo passo: o dono autorizar a execução com subagentes (um por tarefa, revisão a cada tarefa e revisão final). Depois o dono aplica as migrações **0029 e 0030** na nuvem (`npx supabase db push --remote --dry-run`, depois `--remote`).
+- Próximo passo: o dono autorizar a execução com subagentes (um por tarefa, revisão a cada tarefa e revisão final). Depois o dono aplica a migração **0030** na nuvem (a 0029 já está lá) (`npx supabase db push --remote --dry-run`, depois `--remote`).
 - Spinner do carregamento: pronto e conferido pelo dono (23/12).
 
 ## Passo a passo de publicação (o que o dono faz)
 Quando há migração nova: `git checkout <ramo>`, `npx supabase db push --remote --dry-run` (deve listar só as migrações novas), depois `npx supabase db push --remote`, depois `git checkout main` e avisar o Claude, que junta no `main` (a Vercel publica o `main` sozinha). Sem migração, basta o Claude juntar no `main`.
 
 ## Pendências (ordem sugerida)
-1. **Aplicar a migração 0029 na nuvem (o dono faz):** PowerShell na pasta do projeto, no ramo `feat/estoque-busca-produto`: `npx supabase db push --remote --dry-run` (deve listar só a `0029`), depois `npx supabase db push --remote`, e avisar o Claude, que junta no `main`.
-1b. **Conferência manual da busca no navegador:** teclado, celular, `?produto=lixo` e loja com um só produto.
 2. **Testes guiados com o dono** (em andamento): o Teste 1 (cadastro de produto) está feito. **Teste 2: entrada de estoque** com **impressão de etiquetas**: entrada de 3 unidades e impressão física e as recusas (0, negativo, fração, acima do máximo) já funcionaram (20/12/2026); falta conferir só a reimpressão registrada na auditoria. Depois: criação de usuários, pedido pelo vendedor e finalização no caixa, relatórios, fim de expediente, auditoria, aparelhos, configurações. A câmera já abre; a **leitura de etiquetas** ainda não foi testada.
 3. **CSP** (política de conteúdo) em modo de teste primeiro.
 4. Limite de tentativas de login e backups do Supabase (verificar).
