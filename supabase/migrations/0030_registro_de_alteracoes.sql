@@ -142,3 +142,17 @@ $$;
 
 revoke all on function public.log_reprint(uuid, text) from public, anon, authenticated;
 grant execute on function public.log_reprint(uuid, text) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Leitura direta da tabela (API, por fora das telas): só o gestor da própria
+-- loja e o dono da plataforma. Os demais leem pelas funções acima, que
+-- aplicam o nível de quem pergunta.
+-- ---------------------------------------------------------------------------
+drop policy audit_log_select on public.audit_log;
+create policy audit_log_select on public.audit_log for select to authenticated
+  using (
+    public.is_owner()
+    or (store_id = public.current_store()
+        and exists (select 1 from public.profiles p
+                     where p.user_id = auth.uid() and p.role = 'manager'))
+  );

@@ -47,9 +47,10 @@ Use este arquivo para continuar depois de uma queda de energia. O texto bruto da
 - Ramo `feat/registro-alteracoes` (**não está no `main`, ou seja, ainda não está no site**). Desenho em `docs/superpowers/specs/2026-12-23-registro-de-alteracoes-design.md`, plano em `docs/superpowers/plans/2026-12-23-registro-de-alteracoes.md`. As 5 tarefas estão feitas.
 - **Aba nova:** Auditoria → **Registro de alterações** (`/auditoria/registro`): resumo de hoje, filtros (período, usuário, categoria, incluir rotina), tabela de 50 em 50 e botão **Baixar planilha**.
 - **Quem vê o quê** (conferido no banco): é preciso ter a permissão **Auditoria**. O gestor vê tudo da loja. O supervisor (e qualquer outro que não seja gestor) **não vê** "Pessoas e permissões", "Produtos e configuração" nem "Outras", e não vê ações de acesso e aparelhos de gestores e supervisores.
+- **Leitura direta fechada** (dentro da 0030, decisão do dono em 25/12): pela API, só o gestor da loja e o dono da plataforma leem o registro bruto; os demais só pelas telas.
 - **Reimpressão de etiqueta agora exige motivo** (até 200 letras). O registro é gravado antes de abrir a janela de impressão.
 - Melhorias que ficaram para depois: a baixa não diz de qual grupo foi ("Saldo 10 → 8"); planilha muito grande (milhares de linhas) demora e, se alguém mexer na loja durante o download, pode repetir uma linha.
-- Suítes: 164 Vitest, 638 pgTAP (tsc, eslint e build limpos). Testes automáticos apenas: **ninguém testou as telas novas à mão ainda**.
+- Suítes: 164 Vitest, 643 pgTAP (tsc, eslint e build limpos). Testes automáticos apenas: **ninguém testou as telas novas à mão ainda**.
 - Banco da nuvem: a 0029 **já está aplicada**; **falta só a 0030**.
 
 ### O que o dono faz para publicar
@@ -61,7 +62,6 @@ Use este arquivo para continuar depois de uma queda de energia. O texto bruto da
 5. Conferir no site: em **Estoque**, clicar em **Reimprimir etiqueta** num grupo, tentar imprimir sem motivo (deve recusar), preencher o motivo e imprimir; depois abrir **Auditoria → Registro de alterações** e ver se a linha aparece com o motivo. **Esta conferência ainda está pendente.**
 
 ### Perguntas em aberto para o dono
-- O banco ainda deixa qualquer pessoa logada da loja ler o registro bruto por fora das telas (pela API), sem a divisão por nível. Era assim antes e o desenho mandou manter. Quer fechar isso?
 - A divisão do supervisor usa o nível **atual** da pessoa: quem deixou de ser supervisor passa a aparecer no histórico de acessos que o supervisor vê. Está bom assim?
 
 ## Passo a passo de publicação (o que o dono faz)

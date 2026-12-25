@@ -69,7 +69,10 @@ select is(pg_temp.saldo(1), 8.000::numeric, 'a auditoria nao muda o saldo');
 select is(pg_temp.n_mov(), (select n from t_mov), 'a auditoria nao cria movimentacao');
 
 select is((select count(*)::int from public.record_count((select id from t_aud), 777, 1)), 0, 'etiqueta inexistente devolve vazio');
+-- o supervisor não lê a tabela direto (0030): confere como superusuário
+reset role;
 select is((select count(*)::int from public.audit_log where action = 'etiqueta_invalida' and after->>'code' = '777'), 1, 'e registra a tentativa');
+set local role authenticated;
 select is((select count(*)::int from public.record_count((select id from t_aud), 4, 1)), 0, 'grupo excluido nao pode ser lido');
 select is((select count(*)::int from public.record_count((select id from t_aud), 5, 1)), 0, 'grupo esgotado (substituido) nao pode ser lido');
 select is((select count(*)::int from public.record_count((select id from t_aud), 50, 1)), 0, 'grupo de outra loja nao pode ser lido');

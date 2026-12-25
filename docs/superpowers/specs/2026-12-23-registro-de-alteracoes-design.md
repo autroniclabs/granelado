@@ -48,6 +48,7 @@ Duas funções no banco (leitura, `security definer`, exigem a permissão `audit
 
 ## Segurança
 - `audit_log` continua só com SELECT para `authenticated`; teste garante que UPDATE e DELETE são negados.
+- Leitura direta da tabela (decisão do dono, 25/12/2026): a política da 0030 libera linhas só para o gestor da própria loja e para o dono da plataforma.
 - Sem a permissão `audit`, as duas funções levantam `sem_permissao`. Nunca devolvem linhas de outra loja.
 - Supervisor: o banco filtra por categoria e, nas ações de acesso, pela função (papel) da pessoa afetada.
 

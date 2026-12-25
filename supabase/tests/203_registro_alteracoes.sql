@@ -1,6 +1,6 @@
 -- Registro de alterações: change_log e change_log_summary (permissão, nível, categorias e filtros).
 begin;
-select plan(33);
+select plan(38);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'gestor@a.test'),
@@ -138,6 +138,25 @@ select set_eq(
 select is((select count(*)::int from public.change_log(pg_temp.hoje(), pg_temp.hoje(), null, null, true)
             where after ->> 't' in ('aparelho_gestor', 'pausa_supervisor', 'sem_pessoa')), 0,
   'vendedor com audit nao ve acesso de gestor, de supervisor nem sem pessoa');
+
+-- Leitura direta da tabela (por fora das telas): só o gestor da loja e o dono da plataforma
+select is((select count(*)::int from public.audit_log), 0, 'vendedor com audit nao le a tabela direto');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a2","role":"authenticated"}', true);
+select is((select count(*)::int from public.audit_log), 0, 'supervisor nao le a tabela direto');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
+select set_eq($$select distinct store_id from public.audit_log$$,
+  $$values ('10000000-0000-0000-0000-00000000000a'::uuid)$$, 'gestor le direto so a propria loja');
+reset role;
+update public.profiles set active = false where user_id = '00000000-0000-0000-0000-0000000000a1';
+set local role authenticated;
+select is((select count(*)::int from public.audit_log), 0, 'gestor inativo nao le direto');
+reset role;
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000c1', 'dono@plataforma.test');
+insert into public.platform_owners (user_id) values ('00000000-0000-0000-0000-0000000000c1');
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated"}', true);
+select is((select count(*)::int from public.audit_log where entity_id in ('loja-b', 'plataforma')), 2,
+  'dono da plataforma le todas as lojas');
 
 -- O registro não se altera nem se apaga
 select throws_ok($$update public.audit_log set action = 'x'$$, '42501', null, 'UPDATE negado');
