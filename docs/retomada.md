@@ -1,7 +1,11 @@
-# Retomada do trabalho (atualizado em 24/12/2026)
+# Retomada do trabalho (atualizado em 25/12/2026)
 
 Use este arquivo para continuar depois de uma queda de energia. O texto bruto da conversa fica em
-`C:\Users\jr\.claude\projects\d---PROJETO-GRANEL\79c1ca7c-d382-49d4-a786-47e1eefcdf11.jsonl` (no computador do dono).
+`C:\Users\jr\.claude\projects\d---PROJETO-GRANEL\20d5b93a-dc12-4578-9804-a4fc42132798.jsonl` (no computador do dono).
+
+## Parei aqui (25/12/2026, computador desligado)
+- O **Registro de alterações** está pronto, revisado e commitado no ramo `feat/registro-alteracoes`. O ramo existe **só neste computador** (não foi enviado ao GitHub).
+- O dono recebeu o passo a passo de publicação e **ainda não avisou que aplicou a 0030**. Ao retomar, conferir com ele (`npx supabase migration list --remote` mostra se a 0030 aparece na coluna Remote). Se não aplicou, seguir "O que o dono faz para publicar", abaixo. Se já aplicou, juntar o ramo no `main` e enviar **logo** (com o OK dele): até lá a reimpressão não funciona no site.
 
 ## Onde estamos
 - Granelado: SaaS de controle de estoque de produtos vendidos em pedaços (Next.js 16.5, React 19, Supabase, Vitest). Dono é leigo e fala português: responder em português simples, com passo a passo.
@@ -60,6 +64,9 @@ Use este arquivo para continuar depois de uma queda de energia. O texto bruto da
 3. `npx supabase db push --remote` (aplica de verdade). Se o terminal pedir senha, digite só no terminal; não mande para ninguém.
 4. Na mesma hora: `git checkout main` e avisar o Claude para juntar o ramo no `main` e enviar (a Vercel publica sozinha em alguns minutos).
 5. Conferir no site: em **Estoque**, clicar em **Reimprimir etiqueta** num grupo, tentar imprimir sem motivo (deve recusar), preencher o motivo e imprimir; depois abrir **Auditoria → Registro de alterações** e ver se a linha aparece com o motivo. **Esta conferência ainda está pendente.**
+
+### Para corrigir depois
+- **Outras telas e a conta dono + gestor:** Movimentações, Usuários, Aparelhos e outras parecem não filtrar pela loja atual; a conta que é dono da plataforma e gestor pode ver nomes de outras lojas nelas. No Registro de alterações isso já foi corrigido (`lerLojaAtual` em `auditoria/registro/consulta.ts`).
 
 ### Perguntas em aberto para o dono
 - A divisão do supervisor usa o nível **atual** da pessoa: quem deixou de ser supervisor passa a aparecer no histórico de acessos que o supervisor vê. Está bom assim?
