@@ -18,10 +18,19 @@
   height: auto;
 }
 
-/* Traço de corte: só um guia, desligado por padrão. */
+/* Traço de corte: linha cheia na borda esquerda, só um guia, desligado por padrão. Fica sobre a margem
+   branca da etiqueta: não muda o tamanho dela nem é cortado na impressora térmica. */
 .com-corte .etiqueta {
-  outline: 0.3mm dashed #000;
-  outline-offset: 1mm;
+  position: relative;
+}
+
+.com-corte .etiqueta::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-left: 0.6mm solid #000;
 }
 
 /* Impressora térmica: uma etiqueta por página, página do tamanho da etiqueta. */
