@@ -25,7 +25,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   );
   return new Response(csv, {
     headers: {
-      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Type": "text/csv; charset=windows-1252",
       "Content-Disposition": `attachment; filename="auditoria_${id.slice(0, 8)}.csv"`,
       "Cache-Control": "no-store",
     },

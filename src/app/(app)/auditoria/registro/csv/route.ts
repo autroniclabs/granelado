@@ -24,7 +24,7 @@ export async function GET(request: Request) {
   const csv = toCsv(linhasDoCsv(linhas, contextoDoRegistro(fuso, pessoas)), COLUNAS_DO_CSV);
   return new Response(csv, {
     headers: {
-      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Type": "text/csv; charset=windows-1252",
       "Content-Disposition": `attachment; filename="registro-de-alteracoes-${filtros.de}-a-${filtros.ate}.csv"`,
       "Cache-Control": "no-store",
     },

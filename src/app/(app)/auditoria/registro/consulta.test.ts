@@ -56,7 +56,7 @@ describe("linhasDoCsv", () => {
   });
 
   it.each(["=1+1", "+cmd", "-cmd", "@SOMA(A1)"])("motivo %s não vira fórmula na planilha", (motivo) => {
-    const csv = toCsv(linhasDoCsv([linha({ reason: motivo })], contexto), COLUNAS_DO_CSV);
+    const csv = Buffer.from(toCsv(linhasDoCsv([linha({ reason: motivo })], contexto), COLUNAS_DO_CSV)).toString("latin1");
     expect(csv).toContain(`;'${motivo}\r\n`);
   });
 });

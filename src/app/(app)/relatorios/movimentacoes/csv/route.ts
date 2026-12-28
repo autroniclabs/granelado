@@ -39,7 +39,7 @@ export async function GET(request: Request) {
   );
   return new Response(csv, {
     headers: {
-      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Type": "text/csv; charset=windows-1252",
       "Content-Disposition": `attachment; filename="movimentacoes_${filtros.de}_a_${filtros.ate}.csv"`,
       "Cache-Control": "no-store",
     },
