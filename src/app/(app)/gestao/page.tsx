@@ -35,7 +35,7 @@ async function Atalhos() {
   const itens = perfil?.active ? menuFor(effectivePermissions(perfil.role as UserRole, perfil.permissions)) : [];
   if (itens.length === 0) return <p>Nenhuma área liberada para o seu acesso.</p>;
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid !list-none gap-4 !pl-0 sm:grid-cols-2 lg:grid-cols-3">
       {itens.map((i) => (
         <li key={i.href}>
           <Link href={i.href} className="block">
