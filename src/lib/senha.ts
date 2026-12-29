@@ -6,3 +6,10 @@ export function validarNovaSenha(atual: string, nova: string, confirmacao: strin
   if (nova === atual) return "A nova senha precisa ser diferente da atual.";
   return null;
 }
+
+/** Senha criada no primeiro acesso ou no cadastro da loja, digitada duas vezes. */
+export function erroDaPrimeiraSenha(senha: string, confirmacao: string): string | null {
+  if (senha.length < 8) return "A senha precisa ter pelo menos 8 caracteres.";
+  if (senha !== confirmacao) return "As duas senhas não são iguais. Digite de novo.";
+  return null;
+}

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createBrowserClient } from "@/lib/supabase/browser";
 import { destinoDoAparelho, registrarAparelho } from "@/lib/device";
 import { Logo } from "@/components/ui/Logo";
+import { erroDaPrimeiraSenha } from "@/lib/senha";
 
 type Passo = "email" | "codigo" | "senha" | "pronto";
 
@@ -17,6 +18,7 @@ export default function PrimeiroAcessoForm() {
   const [email, setEmail] = useState("");
   const [codigo, setCodigo] = useState("");
   const [senha, setSenha] = useState("");
+  const [confirmacao, setConfirmacao] = useState("");
   const [erro, setErro] = useState("");
   const [ocupado, setOcupado] = useState(false);
 
@@ -46,7 +48,8 @@ export default function PrimeiroAcessoForm() {
   async function guardarSenha(e: React.FormEvent) {
     e.preventDefault();
     setErro("");
-    if (senha.length < 8) return setErro("A senha precisa ter pelo menos 8 caracteres.");
+    const erroSenhaDigitada = erroDaPrimeiraSenha(senha, confirmacao);
+    if (erroSenhaDigitada) return setErro(erroSenhaDigitada);
     setOcupado(true);
     const { error } = await supabase.auth.updateUser({ password: senha });
     setOcupado(false);
@@ -90,6 +93,10 @@ export default function PrimeiroAcessoForm() {
           <label>
             Nova senha (mínimo de 8 caracteres)
             <input type="password" required minLength={8} autoComplete="new-password" value={senha} onChange={(e) => setSenha(e.target.value)} />
+          </label>
+          <label>
+            Repita a senha
+            <input type="password" required minLength={8} autoComplete="new-password" value={confirmacao} onChange={(e) => setConfirmacao(e.target.value)} />
           </label>
           <button type="submit" disabled={ocupado}>Guardar senha</button>
         </form>

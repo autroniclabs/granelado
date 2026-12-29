@@ -7,6 +7,7 @@ import { validateCnpj, normalizeCnpj } from "@/lib/cnpj";
 import { mensagemDeErro } from "@/lib/mensagens";
 import { createBrowserClient } from "@/lib/supabase/browser";
 import { Logo } from "@/components/ui/Logo";
+import { erroDaPrimeiraSenha } from "@/lib/senha";
 
 type Passo = "email" | "codigo" | "dados" | "pronto";
 
@@ -22,6 +23,7 @@ export default function CadastroForm({ convite }: { convite?: { token: string; e
   const [responsavel, setResponsavel] = useState("");
   const [celular, setCelular] = useState("");
   const [senha, setSenha] = useState("");
+  const [confirmacao, setConfirmacao] = useState("");
   const [termos, setTermos] = useState(false);
   const [erro, setErro] = useState("");
   const [ocupado, setOcupado] = useState(false);
@@ -54,7 +56,8 @@ export default function CadastroForm({ convite }: { convite?: { token: string; e
     e.preventDefault();
     setErro("");
     if (!validateCnpj(cnpj)) return setErro(mensagemDeErro("cnpj_invalido"));
-    if (senha.length < 8) return setErro("A senha precisa ter pelo menos 8 caracteres.");
+    const erroSenhaDigitada = erroDaPrimeiraSenha(senha, confirmacao);
+    if (erroSenhaDigitada) return setErro(erroSenhaDigitada);
     if (!termos) return setErro(mensagemDeErro("aceite_dos_termos_obrigatorio"));
     setOcupado(true);
     const { error: erroSenha } = await supabase.auth.updateUser({ password: senha });
@@ -128,7 +131,11 @@ export default function CadastroForm({ convite }: { convite?: { token: string; e
           </label>
           <label>
             Senha (mínimo de 8 caracteres)
-            <input type="password" required minLength={8} value={senha} onChange={(e) => setSenha(e.target.value)} />
+            <input type="password" required minLength={8} autoComplete="new-password" value={senha} onChange={(e) => setSenha(e.target.value)} />
+          </label>
+          <label>
+            Repita a senha
+            <input type="password" required minLength={8} autoComplete="new-password" value={confirmacao} onChange={(e) => setConfirmacao(e.target.value)} />
           </label>
           <label>
             <input type="checkbox" checked={termos} onChange={(e) => setTermos(e.target.checked)} /> Li e aceito os{" "}
