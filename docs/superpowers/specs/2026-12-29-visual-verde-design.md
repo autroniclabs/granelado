@@ -22,10 +22,10 @@ Dar ao Granelado cara de produto profissional antes de apresentar às lojas. Ref
 - **Trena (Estoque):** uma barra por peça, saldo sobre quantidade inicial. O número continua escrito.
 
 ## Etapas (cada uma só vai ao ar depois de o dono conferir)
-1. Cores, fonte, logo, ícone da aba, menu lateral e ícones.
+1. Cores, fonte, logo, ícone da aba, menu lateral e ícones. **Formulários de todas as telas:** nome do campo em cima, campos alinhados, mesma largura e espaçamento regular, botões no fim.
 2. Início da gestão.
 3. Estoque com a trena.
-4. Demais telas de gestão (formulários e tabelas arrumados).
+4. Demais telas de gestão: cada uma reorganizada (colunas, blocos, tabelas, ações).
 5. Pedido e Caixa, sem toques a mais no celular.
 6. Site público, entrada e avisos.
 
