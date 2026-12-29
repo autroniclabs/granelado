@@ -6,10 +6,10 @@ import { Logo } from "./Logo";
 const html = (props?: Parameters<typeof Logo>[0]) => renderToStaticMarkup(createElement(Logo, props));
 
 describe("Logo do Granelado", () => {
-  it("mostra o nome e as quatro cores da logomarca", () => {
+  it("mostra o nome e o cubo nos três verdes", () => {
     const h = html();
     expect(h).toContain("Granelado");
-    for (const cor of ["#F37021", "#FFB800", "#FFFFFF", "#2D3134"]) expect(h).toContain(cor);
+    for (const cor of ["#1E9C7A", "#0F6B55", "#138266"]) expect(h).toContain(cor);
   });
 
   it("não traz nada da loja de referência nem frase embaixo", () => {

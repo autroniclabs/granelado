@@ -53,7 +53,7 @@ function Tabela({ linhas, podeResolver, mostrarData }: { linhas: Linha[]; podeRe
       </thead>
       <tbody>
         {linhas.map((p) => (
-          <tr key={p.id} className={p.status === "awaiting_payment" ? "bg-laranja-suave/60" : undefined}>
+          <tr key={p.id} className={p.status === "awaiting_payment" ? "bg-marca-suave/60" : undefined}>
             {mostrarData && <td>{p.order_date}</td>}
             <td><strong className="font-display text-2xl font-black">{p.number}</strong></td>
             <td>{p.product_name}</td>

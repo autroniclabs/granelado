@@ -76,7 +76,7 @@ async function Registro({ searchParams }: Props) {
           <div className="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {hoje.map((r) => (
               <Card key={r.action}>
-                <span className="block font-display text-3xl font-black text-chumbo-escuro">{r.total}</span>
+                <span className="block font-display text-3xl font-black text-tinta">{r.total}</span>
                 <span className="text-sm">{rotuloDaAcao(r.action)}</span>
               </Card>
             ))}

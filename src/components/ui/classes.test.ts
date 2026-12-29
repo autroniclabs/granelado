@@ -2,14 +2,13 @@ import { describe, expect, it } from "vitest";
 import { alertClasses, buttonClasses } from "./classes";
 
 describe("buttonClasses", () => {
-  it("padrão é laranja com texto chumbo-escuro, nunca branco", () => {
+  it("padrão é verde com texto branco", () => {
     const c = buttonClasses();
-    expect(c).toContain("bg-laranja");
-    expect(c).toContain("text-chumbo-escuro");
-    expect(c).not.toContain("text-white");
+    expect(c).toContain("bg-marca ");
+    expect(c).toContain("text-white");
   });
   it("variantes", () => {
-    expect(buttonClasses({ variante: "escuro" })).toContain("bg-chumbo");
+    expect(buttonClasses({ variante: "escuro" })).toContain("bg-tinta");
     expect(buttonClasses({ variante: "perigo" })).toContain("bg-red-700");
   });
   it("tamanhos", () => {
@@ -32,7 +31,7 @@ describe("buttonClasses", () => {
 
 describe("alertClasses", () => {
   it("tons", () => {
-    expect(alertClasses("aviso")).toContain("bg-amarelo-suave");
+    expect(alertClasses("aviso")).toContain("bg-aviso-suave");
     expect(alertClasses("erro")).toContain("text-red-800");
     expect(alertClasses("ok")).toContain("bg-green-50");
   });

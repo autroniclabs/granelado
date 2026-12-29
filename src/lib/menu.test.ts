@@ -36,6 +36,14 @@ describe("menu por perfil", () => {
   });
 });
 
+describe("menu lateral", () => {
+  it("cada item diz o grupo e o ícone", () => {
+    const itens = menuFor(defaultPermissions("manager"));
+    expect([...new Set(itens.map((i) => i.grupo))]).toEqual(["Vender", "Mercadoria", "Conferir", "Loja"]);
+    for (const i of itens) expect(i.icone).toBeTruthy();
+  });
+});
+
 describe("destino inicial por nível", () => {
   it("gestor e supervisor caem na página geral de gestão", () => {
     expect(destinoInicial("manager")).toBe("/gestao");

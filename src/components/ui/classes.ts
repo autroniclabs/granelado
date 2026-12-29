@@ -3,12 +3,12 @@ export type TomAviso = "aviso" | "erro" | "info" | "ok";
 
 // Classes escritas por extenso (nunca montadas por pedaços) para o Tailwind enxergar.
 const BASE_BOTAO =
-  "inline-flex items-center justify-center gap-2 rounded-lg font-display font-bold uppercase tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-laranja disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-lg font-display font-bold uppercase tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca disabled:cursor-not-allowed disabled:opacity-50";
 
 const VARIANTES: Record<VarianteBotao, string> = {
-  primario: "bg-laranja text-chumbo-escuro hover:bg-laranja-escuro",
-  escuro: "bg-chumbo text-white hover:bg-chumbo-claro",
-  contorno: "border-2 border-chumbo bg-white text-chumbo hover:bg-concreto",
+  primario: "bg-marca text-white hover:bg-marca-forte",
+  escuro: "bg-tinta text-white hover:bg-tinta-clara",
+  contorno: "border-2 border-tinta bg-white text-tinta hover:bg-fundo",
   perigo: "bg-red-700 text-white hover:bg-red-800",
 };
 
@@ -27,9 +27,9 @@ export function buttonClasses(
 }
 
 const AVISOS: Record<TomAviso, string> = {
-  aviso: "border-amarelo-escuro bg-amarelo-suave text-chumbo-escuro",
+  aviso: "border-aviso bg-aviso-suave text-tinta",
   erro: "border-red-300 bg-red-50 text-red-800",
-  info: "border-chumbo/20 bg-concreto text-chumbo",
+  info: "border-tinta/20 bg-fundo text-tinta",
   ok: "border-green-300 bg-green-50 text-green-800",
 };
 

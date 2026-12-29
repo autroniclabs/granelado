@@ -16,7 +16,7 @@ export default function CadastroPage() {
 async function Cadastro() {
   if (await cadastroAberto()) return <CadastroForm />;
   return (
-    <main className="mx-auto my-8 max-w-md rounded-2xl border border-chumbo/10 bg-white p-6 shadow-sm">
+    <main className="mx-auto my-8 max-w-md rounded-2xl border border-tinta/10 bg-white p-6 shadow-sm">
       <div className="mb-5"><Logo /></div>
       <h1>Cadastro fechado por enquanto</h1>
       <p>O Granelado está em fase de testes e só recebe lojas por convite.</p>

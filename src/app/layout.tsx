@@ -1,18 +1,9 @@
 import type { Metadata } from "next";
-import { Barlow, Inter } from "next/font/google";
+import { DM_Sans } from "next/font/google";
 import "./globals.css";
 
-// Títulos e números em Barlow; textos em Inter (identidade industrial do Granelado).
-const barlow = Barlow({
-  variable: "--font-barlow",
-  subsets: ["latin"],
-  weight: ["600", "700", "800", "900"],
-});
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
+// DM Sans em títulos e textos (identidade verde do Granelado).
+const dm = DM_Sans({ variable: "--font-dm", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Granelado",
@@ -21,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className={`${barlow.variable} ${inter.variable}`}>
+    <html lang="pt-BR" className={dm.variable}>
       <body>{children}</body>
     </html>
   );

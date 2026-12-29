@@ -84,7 +84,7 @@ export default function CadastroForm({ convite }: { convite?: { token: string; e
   }
 
   return (
-    <main className="mx-auto my-8 max-w-md rounded-2xl border border-chumbo/10 bg-white p-6 shadow-sm"><div className="mb-5"><Logo /></div>
+    <main className="mx-auto my-8 max-w-md rounded-2xl border border-tinta/10 bg-white p-6 shadow-sm"><div className="mb-5"><Logo /></div>
       <h1>Cadastre a sua loja</h1>
       {erro && <p role="alert" style={{ color: "#b00020" }}>{erro}</p>}
 

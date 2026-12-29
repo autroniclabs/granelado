@@ -20,7 +20,7 @@ async function Aviso({ searchParams }: { searchParams: Promise<{ motivo?: string
   const gate = parseGate(motivo) ?? "fora_do_horario";
   const m = gateMessage(gate);
   return (
-    <main className="mx-auto my-8 max-w-md rounded-2xl border border-chumbo/10 bg-white p-6 shadow-sm"><div className="mb-5"><Logo /></div>
+    <main className="mx-auto my-8 max-w-md rounded-2xl border border-tinta/10 bg-white p-6 shadow-sm"><div className="mb-5"><Logo /></div>
       <h1>{m.titulo}</h1>
       <p>{m.texto}</p>
       <p>

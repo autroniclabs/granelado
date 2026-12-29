@@ -34,7 +34,7 @@ async function Chamada({ cheio, texto, nota }: { cheio?: boolean; texto: string;
     );
   }
   return (
-    <p className={`rounded-lg border border-amarelo-escuro bg-amarelo-suave px-4 py-3 font-semibold text-chumbo-escuro ${cheio ? "" : "mt-6 "}`}>
+    <p className={`rounded-lg border border-aviso bg-aviso-suave px-4 py-3 font-semibold text-tinta ${cheio ? "" : "mt-6 "}`}>
       Em fase de testes: no momento só recebemos lojas por convite.
     </p>
   );
@@ -56,41 +56,40 @@ export default function Inicio() {
         </Suspense>
       </section>
 
-      <section className="border-t border-chumbo/15 py-8">
+      <section className="border-t border-tinta/15 py-8">
         <h2 className="!mt-0 mb-5 font-display text-2xl font-extrabold">Como funciona</h2>
         <ol className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4">
           {PASSOS.map(([forte, resto], i) => (
-            <li key={forte} className="rounded-2xl border border-chumbo/10 bg-white p-5 shadow-sm">
-              <span className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-laranja font-display text-lg font-black text-chumbo-escuro">{i + 1}</span>
+            <li key={forte} className="rounded-2xl border border-tinta/10 bg-white p-5 shadow-sm">
+              <span className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-marca font-display text-lg font-black text-tinta">{i + 1}</span>
               <strong>{forte}</strong>{resto}
             </li>
           ))}
         </ol>
       </section>
 
-      <section className="border-t border-chumbo/15 py-8">
+      <section className="border-t border-tinta/15 py-8">
         <h2 className="!mt-0 mb-4 font-display text-2xl font-extrabold">Por que as lojas gostam</h2>
         <ul className="grid gap-3 pl-0 [list-style:none]">
           {VANTAGENS.map((v) => (
-            <li key={v} className="border-l-4 border-amarelo bg-white px-4 py-3 shadow-sm">{v}</li>
+            <li key={v} className="border-l-4 border-marca bg-white px-4 py-3 shadow-sm">{v}</li>
           ))}
         </ul>
       </section>
 
-      <section className="border-t border-chumbo/15 py-8">
+      <section className="border-t border-tinta/15 py-8">
         <h2 className="!mt-0 mb-3 font-display text-2xl font-extrabold">O que o Granelado não faz</h2>
         <p>
           É um sistema à parte, e controla só quantidades. Não mexe nos seus preços, na nota fiscal, no financeiro nem no sistema que você já usa.
         </p>
       </section>
 
-      <section className="border-t border-chumbo/15 py-8">
+      <section className="border-t border-tinta/15 py-8">
         <h2 className="!mt-0 mb-4 font-display text-2xl font-extrabold">Plano único</h2>
-        <div className="max-w-lg overflow-hidden rounded-2xl border-2 border-chumbo bg-white shadow-sm">
-          <div className="fundo-grade bg-chumbo-escuro px-5 py-4">
+        <div className="max-w-lg overflow-hidden rounded-2xl border-2 border-tinta bg-white shadow-sm">
+          <div className="fundo-grade bg-tinta px-5 py-4">
             <p className="!mb-0 font-display text-3xl font-black text-white">R$ 197,00 por mês</p>
           </div>
-          <div className="faixa-aviso h-2" />
           <div className="p-5">
             <p>Para a sua loja, com todas as funções. Os primeiros 21 dias são grátis, sem cartão.</p>
             <p>Sem fidelidade: você pode cancelar a qualquer momento.</p>

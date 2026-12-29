@@ -83,7 +83,7 @@ export function BuscaProduto({
 
   return (
     <div ref={raiz} className="relative max-w-xl">
-      <label htmlFor={`${base}-campo`} className="text-sm font-semibold text-chumbo">
+      <label htmlFor={`${base}-campo`} className="text-sm font-semibold text-tinta">
         Produto
       </label>
       <div className="mt-1 flex items-center gap-2" aria-busy={carregando}>
@@ -100,7 +100,7 @@ export function BuscaProduto({
           value={texto}
           onChange={(e) => aoDigitar(e.target.value)}
           onKeyDown={aoTeclar}
-          className="min-h-11 w-full rounded-lg border border-chumbo/30 bg-white px-3 text-base text-chumbo-escuro focus-visible:outline-2 focus-visible:outline-laranja"
+          className="min-h-11 w-full rounded-lg border border-tinta/30 bg-white px-3 text-base text-tinta focus-visible:outline-2 focus-visible:outline-marca"
         />
         {carregando && <Spinner texto="Carregando produto…" className="shrink-0" />}
         {podeTrocar && (
@@ -114,7 +114,7 @@ export function BuscaProduto({
           </button>
         )}
       </div>
-      <p id={idOrientacao} className="mt-1 text-xs text-chumbo/70">
+      <p id={idOrientacao} className="mt-1 text-xs text-tinta/70">
         {podeTrocar
           ? "Para trocar de produto, use o botão Trocar produto."
           : escolhido
@@ -123,7 +123,7 @@ export function BuscaProduto({
       </p>
 
       <div
-        className={`absolute left-0 right-0 z-10 mt-1 rounded-lg border border-chumbo/30 bg-white shadow-lg ${listaVisivel ? "" : "hidden"}`}
+        className={`absolute left-0 right-0 z-10 mt-1 rounded-lg border border-tinta/30 bg-white shadow-lg ${listaVisivel ? "" : "hidden"}`}
       >
         <ul id={idLista} role="listbox" aria-label="Produtos encontrados">
           {listaVisivel &&
@@ -137,14 +137,14 @@ export function BuscaProduto({
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => escolher(p)}
                 onMouseEnter={() => setAtivo(i)}
-                className={`cursor-pointer px-3 py-2 text-chumbo-escuro ${i === ativo ? "bg-laranja text-chumbo-escuro" : "hover:bg-concreto"}`}
+                className={`cursor-pointer px-3 py-2 text-tinta ${i === ativo ? "bg-marca text-white" : "hover:bg-fundo"}`}
               >
                 {p.name} <span className="text-sm opacity-70">({p.sale_unit})</span>
               </li>
             ))}
         </ul>
         {listaVisivel && (semResultado || total > itens.length) && (
-          <p role="status" className="border-t border-chumbo/10 px-3 py-2 text-sm text-chumbo/80">
+          <p role="status" className="border-t border-tinta/10 px-3 py-2 text-sm text-tinta/80">
             {semResultado ? "Nenhum produto encontrado." : "Há mais produtos. Digite mais letras para refinar."}
           </p>
         )}

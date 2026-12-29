@@ -86,7 +86,7 @@ export default function PedidoTela() {
     return (
       <main className="mx-auto max-w-md pb-8 text-center">
         <p>Pedido lançado. Anote o número na papeleta:</p>
-        <p className="font-display text-8xl font-black text-chumbo-escuro" style={{ margin: 0 }}>{numero}</p>
+        <p className="font-display text-8xl font-black text-tinta" style={{ margin: 0 }}>{numero}</p>
         <button type="button" onClick={reiniciar} className={buttonClasses({ tamanho: "lg", cheio: true })}>Novo pedido</button>
       </main>
     );
@@ -178,7 +178,7 @@ export default function PedidoTela() {
         <p>Este produto não tem saldo no Granelado. Venda do estoque normal.</p>
       ) : (
         <>
-          <p className="text-center font-display text-7xl font-black text-chumbo-escuro" style={{ margin: "0.5rem 0" }}>
+          <p className="text-center font-display text-7xl font-black text-tinta" style={{ margin: "0.5rem 0" }}>
             {qty} <small className="text-2xl font-bold">{dados.unidade}</small>
           </p>
           <div style={{ display: "flex", gap: "1rem", justifyContent: "center" }}>

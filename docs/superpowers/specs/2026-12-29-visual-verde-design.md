@@ -1,6 +1,6 @@
 # Visual verde do Granelado
 
-Data: 2026-12-29. Estado: **aguardando aprovação do dono**. Substitui a identidade de `2026-12-10-visual-design.md`.
+Data: 2026-12-29. Estado: **aprovado pelo dono em 2026-12-29**. Substitui a identidade de `2026-12-10-visual-design.md`.
 
 ## Intenção
 Dar ao Granelado cara de produto profissional antes de apresentar às lojas. Referência: a tela "Essencial" trazida pelo dono (cores e ícones) e a maquete "2 Prioridades".

@@ -1,34 +1,28 @@
 @import "tailwindcss";
 
-/* Identidade do Granelado (docs/superpowers/specs/2026-12-10-visual-design.md). Só tema claro. */
+/* Identidade do Granelado (docs/superpowers/specs/2026-12-29-visual-verde-design.md). Só tema claro. */
 @theme {
-  --color-chumbo: #2D3134;
-  --color-chumbo-escuro: #1F2225;
-  --color-chumbo-claro: #3E4347;
-  --color-concreto: #F4F5F7;
-  --color-laranja: #F37021;
-  --color-laranja-escuro: #D95E14;
-  --color-laranja-suave: #FFF3EB;
-  --color-laranja-texto: #B3470B; /* link de texto sobre fundo claro (5,5:1) */
-  --color-amarelo: #FFB800;
-  --color-amarelo-escuro: #E5A600;
-  --color-amarelo-suave: #FFF8E1;
-  --font-display: var(--font-barlow), sans-serif;
-  --font-sans: var(--font-inter), sans-serif;
+  --color-marca: #0F6B55; /* ação: sempre com texto branco */
+  --color-marca-forte: #0A5543;
+  --color-marca-suave: #E3F5EE;
+  --color-menu: #0C3B31;
+  --color-realce: #8FE3C4; /* destaque sobre fundo escuro */
+  --color-tinta: #17332C;
+  --color-tinta-clara: #2C4A42;
+  --color-fundo: #F7F9F9;
+  --color-aviso: #C98A00;
+  --color-aviso-suave: #FFF3D6;
+  --font-display: var(--font-dm), sans-serif;
+  --font-sans: var(--font-dm), sans-serif;
 }
 
 /* Fundo escuro com grade sutil (faixas de topo). */
 .fundo-grade {
-  background-color: #1F2225;
+  background-color: #0C3B31;
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
   background-size: 32px 32px;
-}
-
-/* Faixa diagonal amarela e chumbo, usada como detalhe sob as faixas escuras. */
-.faixa-aviso {
-  background: repeating-linear-gradient(-45deg, #FFB800, #FFB800 10px, #1F2225 10px, #1F2225 20px);
 }
 
 /*
@@ -42,12 +36,12 @@
   }
 
   body {
-    @apply bg-concreto font-sans text-chumbo;
+    @apply bg-fundo font-sans text-tinta;
     min-height: 100vh;
   }
 
   h1, h2, h3, h4 {
-    @apply font-display text-chumbo-escuro;
+    @apply font-display text-tinta;
   }
   h1 { @apply text-3xl font-black; }
   h2 { @apply mt-6 mb-2 text-xl font-extrabold; }
@@ -58,7 +52,7 @@
   ol { list-style: decimal; padding-left: 1.25rem; }
   fieldset { @apply rounded-lg border border-gray-300 p-3; }
 
-  a { @apply text-laranja-texto; }
+  a { @apply text-marca; }
   a:hover { @apply underline; }
 
   label { @apply mb-1 block text-sm font-semibold; }
@@ -71,24 +65,41 @@
   }
 
   button {
-    @apply cursor-pointer rounded-lg bg-chumbo px-4 py-2 font-bold text-white;
+    @apply cursor-pointer rounded-lg bg-tinta px-4 py-2 font-bold text-white;
   }
-  button:hover { @apply bg-chumbo-escuro; }
-  button[type="submit"] { @apply bg-laranja text-chumbo-escuro; }
-  button[type="submit"]:hover { @apply bg-laranja-escuro; }
+  button:hover { @apply bg-tinta; }
+  button[type="submit"] { @apply bg-marca text-white; }
+  button[type="submit"]:hover { @apply bg-marca-forte; }
   button:disabled { @apply cursor-not-allowed opacity-50; }
 
   table { @apply w-full border-collapse overflow-hidden rounded-xl bg-white shadow-sm; }
-  th { @apply bg-concreto text-left font-display text-xs font-bold uppercase tracking-wide text-chumbo; }
-  th, td { @apply border-b border-chumbo/10 px-3 py-3; }
-  tbody tr:hover { @apply bg-laranja-suave; }
+  th { @apply bg-fundo text-left font-display text-xs font-bold text-tinta; }
+  th, td { @apply border-b border-tinta/10 px-3 py-3; }
+  tbody tr:hover { @apply bg-marca-suave; }
 
-  main > h1 { @apply mb-4 border-l-8 border-laranja pl-3 text-4xl; }
-  summary { @apply cursor-pointer font-semibold text-laranja-texto; }
+  main > h1 { @apply mb-4 text-3xl; }
+  summary { @apply cursor-pointer font-semibold text-marca; }
   main { @apply px-4 py-6; }
 
+  /* Formulários: nome do campo em cima, campos alinhados e da mesma largura. */
+  label:has(> input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), > select, > textarea) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    margin-bottom: 0.875rem;
+  }
+  label > :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea),
+  form > div > :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea) {
+    width: 100%;
+    max-width: 24rem;
+    min-height: 2.75rem;
+  }
+  form > div { margin-bottom: 0.875rem; }
+  form > div > :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea) { display: block; }
+
   :focus-visible {
-    outline: 2px solid #F37021;
+    outline: 2px solid #0F6B55;
     outline-offset: 2px;
   }
 }

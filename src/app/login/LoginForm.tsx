@@ -51,16 +51,15 @@ export default function LoginForm() {
   }
 
   return (
-    <main className="min-h-dvh bg-concreto">
-      <div className="fundo-grade bg-chumbo-escuro px-4 pb-24 pt-10">
+    <main className="min-h-dvh bg-fundo">
+      <div className="fundo-grade bg-tinta px-4 pb-24 pt-10">
         <div className="mx-auto flex max-w-md justify-center">
           <Logo tom="escuro" tamanho="lg" />
         </div>
       </div>
-      <div className="faixa-aviso h-2" />
       <div className="mx-auto -mt-16 max-w-[28rem] px-4 pb-10">
         <Card>
-          <h1 className="mb-4 font-display text-2xl font-black text-chumbo-escuro">Entrar</h1>
+          <h1 className="mb-4 font-display text-2xl font-black text-tinta">Entrar</h1>
           {erro && (
             <div className="mb-4">
               <Alert tom="erro">{erro}</Alert>
@@ -72,9 +71,9 @@ export default function LoginForm() {
             <Button type="submit" tamanho="lg" cheio disabled={ocupado}>Entrar</Button>
           </form>
           <div className="mt-5 flex flex-col gap-2 text-sm">
-            <a href="/primeiro-acesso" className="font-semibold text-laranja-texto underline">Primeiro acesso ou esqueci a senha</a>
-            <p className="text-chumbo">
-              Ainda não tem loja? <a href="/cadastro" className="font-semibold text-laranja-texto underline">Cadastre-se</a>
+            <a href="/primeiro-acesso" className="font-semibold text-marca underline">Primeiro acesso ou esqueci a senha</a>
+            <p className="text-tinta">
+              Ainda não tem loja? <a href="/cadastro" className="font-semibold text-marca underline">Cadastre-se</a>
             </p>
           </div>
         </Card>

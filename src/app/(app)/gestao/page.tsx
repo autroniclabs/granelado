@@ -10,14 +10,13 @@ export const metadata = { title: "Gestão — Granelado" };
 export default function GestaoPage() {
   return (
     <>
-      <section className="fundo-grade bg-chumbo-escuro px-4 py-10">
+      <section className="fundo-grade bg-tinta px-4 py-10">
         <div className="mx-auto max-w-6xl">
-          <p className="!mb-1 font-display text-sm font-bold uppercase tracking-widest text-amarelo">Gestão</p>
+          <p className="!mb-1 font-display text-sm font-bold uppercase tracking-widest text-realce">Gestão</p>
           <h1 className="!m-0 !border-0 !p-0 text-4xl font-black !text-white sm:text-5xl">Gestão da loja</h1>
           <p className="!mb-0 mt-2 text-white/80">Escolha uma área para trabalhar.</p>
         </div>
       </section>
-      <div className="faixa-aviso h-2" />
       <main className="mx-auto max-w-6xl">
         <Suspense fallback={<p>Carregando…</p>}>
           <Atalhos />
@@ -40,7 +39,7 @@ async function Atalhos() {
       {itens.map((i) => (
         <li key={i.href}>
           <Link href={i.href} className="block">
-            <Card className="font-display text-xl font-bold text-chumbo hover:border-laranja">{i.rotulo}</Card>
+            <Card className="font-display text-xl font-bold text-tinta hover:border-marca">{i.rotulo}</Card>
           </Link>
         </li>
       ))}
