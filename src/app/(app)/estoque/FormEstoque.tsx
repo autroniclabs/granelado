@@ -63,7 +63,7 @@ export function AcoesDoGrupo({ grupo, unidade, podeAjustar, podeReimprimir }: {
   useAbrirEtiqueta(rSubst);
 
   return (
-    <div>
+    <div className="flex flex-wrap items-start gap-x-6 gap-y-2 text-sm [&_details[open]]:w-full [&_form]:mt-2">
       {podeReimprimir && <a href={`/etiquetas/${grupo}?reimpressao=1`} target="_blank" rel="noopener">Reimprimir etiqueta</a>}
       {podeAjustar && (
         <>

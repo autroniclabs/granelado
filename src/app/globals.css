@@ -103,3 +103,11 @@
     outline-offset: 2px;
   }
 }
+
+/* Trena do estoque (components/ui/Trena). */
+.trena { position: relative; height: 1.5rem; overflow: hidden; border-radius: 4px; background: #E8EFED; }
+.trena > span { position: absolute; top: 0; bottom: 0; left: 0; background: #3DBF97; border-right: 3px solid #0C3B31; }
+.trena::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 0.55rem; opacity: 0.45;
+  background: repeating-linear-gradient(90deg, #0C3B31 0 1px, transparent 1px calc(100% / var(--riscos)));
+}

@@ -17,8 +17,8 @@ SaaS brasileiro, multi-loja, de controle de estoque de produtos vendidos em peda
 
 ## Regras de produto
 - Nenhum preço de mercadoria em nenhuma tela (R2). O preço do plano na página pública é permitido.
-- Só tema claro. Paleta: chumbo `#2D3134`/`#1F2225`, laranja `#F37021`, amarelo `#FFB800`, fundo `#F4F5F7`. Texto sobre laranja é chumbo-escuro (branco falha no contraste); links usam `#B3470B`.
-- Fontes: Barlow (títulos) e Inter (texto). Logomarca "Granelado" sem frase.
+- Só tema claro. Paleta verde: ação `#0F6B55` (texto branco), menu `#0C3B31`, claro `#E3F5EE`, fundo `#F7F9F9`, texto `#17332C` (ver `docs/superpowers/specs/2026-12-29-visual-verde-design.md`).
+- Fonte: DM Sans. Logomarca: cubo verde e "Granelado", sem frase.
 - Menu por perfil vem de `src/lib/menu.ts`; componentes de interface em `src/components/ui/`.
 - A impressão de etiquetas (30 mm, `src/app/(app)/etiquetas/print.css`) e o CSV de movimentações não podem mudar sem conferência.
 - Cada página confere a permissão no banco; o menu só esconde links, não protege.

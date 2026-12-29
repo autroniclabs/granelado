@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createServerClient } from "@/lib/supabase/server";
 import { AcoesDoGrupo, FormIncluir } from "./FormEstoque";
 import { BuscaProduto } from "./BuscaProduto";
+import { Trena } from "@/components/ui/Trena";
 
 export const metadata = { title: "Estoque fracionado — Granelado" };
 
@@ -68,31 +69,45 @@ async function Estoque({ searchParams }: Props) {
       {produtos && produtos.length > 0 && idEscolhido && !p && <p role="alert">Produto não encontrado.</p>}
       {p && (
         <section>
-          <h2>{p.name}</h2>
-          <p>Saldo: {total} de no máximo {p.max_qty} {p.sale_unit}</p>
-          {podeIncluir && <FormIncluir produto={p.id} unidade={p.sale_unit} />}
-          {meus.length === 0 ? (
-            <p>Nenhum grupo ativo.</p>
-          ) : (
-            <table>
-              <thead>
-                <tr><th>Etiqueta</th><th>Saldo</th><th>Inicial</th><th>Entrada</th><th></th></tr>
-              </thead>
-              <tbody>
+          <div className="mt-6 rounded-2xl border border-tinta/10 bg-white">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-tinta/10 p-5">
+              <div>
+                <h2 className="!m-0">{p.name}</h2>
+                <p className="!m-0 text-tinta/70">No máximo {p.max_qty} {p.sale_unit} em estoque</p>
+              </div>
+              <p className="!m-0 text-3xl font-bold tabular-nums">
+                {total} {p.sale_unit} <span className="text-base font-normal text-tinta/70">em {meus.length} {meus.length === 1 ? "peça" : "peças"}</span>
+              </p>
+            </div>
+            {meus.length === 0 ? (
+              <p className="!m-0 p-5">Nenhum grupo ativo.</p>
+            ) : (
+              <ul className="!m-0 !list-none divide-y divide-tinta/10 !pl-0">
                 {meus.map((g) => (
-                  <tr key={g.id}>
-                    <td><strong>{g.code}</strong></td>
-                    <td>{g.balance} {p.sale_unit}</td>
-                    <td>{g.initial_qty}</td>
-                    <td>{new Date(g.entered_at).toLocaleDateString("pt-BR")}</td>
-                    <td>
-                      <AcoesDoGrupo grupo={g.id} unidade={p.sale_unit}
-                        podeAjustar={!!podeAjustar} podeReimprimir={!!podeIncluir} />
-                    </td>
-                  </tr>
+                  <li key={g.id} className="grid grid-cols-[1fr_auto] items-center gap-x-5 gap-y-2 p-5 md:grid-cols-[9rem_1fr_7rem]">
+                    <div>
+                      <strong>Etiqueta {g.code}</strong>
+                      <span className="block text-sm text-tinta/70">entrou em {new Date(g.entered_at).toLocaleDateString("pt-BR")}</span>
+                    </div>
+                    <div className="col-span-2 row-start-2 md:col-span-1 md:row-start-auto">
+                      <Trena saldo={Number(g.balance)} inicial={Number(g.initial_qty)} unidade={p.sale_unit} />
+                    </div>
+                    <div className="col-start-2 row-start-1 text-right tabular-nums md:col-start-auto md:row-start-auto">
+                      <strong className="text-xl">{g.balance} {p.sale_unit}</strong>
+                      <span className="block text-sm text-tinta/70">de {g.initial_qty} {p.sale_unit}</span>
+                    </div>
+                    <div className="col-span-full">
+                      <AcoesDoGrupo grupo={g.id} unidade={p.sale_unit} podeAjustar={!!podeAjustar} podeReimprimir={!!podeIncluir} />
+                    </div>
+                  </li>
                 ))}
-              </tbody>
-            </table>
+              </ul>
+            )}
+          </div>
+          {podeIncluir && (
+            <div className="mt-4 rounded-2xl border border-tinta/10 bg-white p-5">
+              <FormIncluir produto={p.id} unidade={p.sale_unit} />
+            </div>
           )}
         </section>
       )}

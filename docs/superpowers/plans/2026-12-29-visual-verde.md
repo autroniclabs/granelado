@@ -14,10 +14,10 @@
 - [x] Formulários: rótulo em cima do campo (`label:has(campo)`), largura até 24rem.
 
 ## Etapa 2: início da gestão
-- [ ] Atalhos, "Precisa de você" e "Hoje na loja", filtrados pela loja atual, por permissão e pelo dia no fuso da loja.
+- [x] Atalhos, "Precisa de você" e "Hoje na loja", filtrados pela loja atual, por permissão e pelo dia no fuso da loja.
 
 ## Etapa 3: Estoque
-- [ ] Componente `Trena({saldo, inicial, unidade})` com teste (saldo 0, igual ao inicial, maior que o inicial, inicial 0).
+- [x] Componente `Trena({saldo, inicial, unidade})` com teste (saldo 0, igual ao inicial, maior que o inicial, inicial 0).
 
 ## Conferir (o que mais pode quebrar)
 Impressão de etiquetas; câmera com o menu novo; texto branco em todo botão verde; "?" de ajuda ao lado do rótulo; vendedor no celular sem toque a mais.

@@ -3,9 +3,10 @@
 Use este arquivo para continuar depois de uma queda de energia. O texto bruto da conversa fica em
 `C:\Users\jr\.claude\projects\d---PROJETO-GRANEL\20d5b93a-dc12-4578-9804-a4fc42132798.jsonl` (no computador do dono).
 
-## Parei aqui (25/12/2026, computador desligado)
-- O **Registro de alterações** está pronto, revisado e commitado no ramo `feat/registro-alteracoes`. O ramo existe **só neste computador** (não foi enviado ao GitHub).
-- O dono recebeu o passo a passo de publicação e **ainda não avisou que aplicou a 0030**. Ao retomar, conferir com ele (`npx supabase migration list --remote` mostra se a 0030 aparece na coluna Remote). Se não aplicou, seguir "O que o dono faz para publicar", abaixo. Se já aplicou, juntar o ramo no `main` e enviar **logo** (com o OK dele): até lá a reimpressão não funciona no site.
+## Parei aqui (29/12/2026)
+- **Visual verde**, etapas 1 a 3 prontas no ramo `feat/visual-verde` (só neste computador, **não publicado**): cores, fonte, logo, menu lateral, formulários, início da gestão e Estoque com a trena. Sem migração no banco. 179 testes Vitest.
+- Falta: o dono conferir as fotos (`D:\\Downloads\\granelado-etapas2e3`) e autorizar juntar no `main`. Depois, etapas 4 a 6 do desenho em `docs/superpowers/specs/2026-12-29-visual-verde-design.md`.
+- Já no ar: registro de alterações, planilhas com acentos (Windows-1252), traço de corte, repetir a senha. Teste guiado de usuários aprovado.
 
 ## Onde estamos
 - Granelado: SaaS de controle de estoque de produtos vendidos em pedaços (Next.js 16.5, React 19, Supabase, Vitest). Dono é leigo e fala português: responder em português simples, com passo a passo.
