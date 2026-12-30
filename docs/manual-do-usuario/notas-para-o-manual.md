@@ -45,6 +45,7 @@ O responsável pelo cadastro passa a ser o **gestor** da loja. Cada CNPJ complet
 ## Expediente, escala e liberação temporária (R22)
 
 - Em **Configurações**, o gestor escolhe o **fuso horário** da loja; em **Configurações → Expediente**, os **dias** e o **horário** em que a loja funciona. Todos os horários valem no fuso da loja, não no do celular.
+- Na tela **Usuários**, o gestor pode **corrigir o nome** de qualquer pessoa da loja, inclusive o dele, no botão **Corrigir nome**. A mudança fica no Registro de alterações.
 - Na tela **Usuários**, o gestor define a **escala** de cada pessoa (dias e horário), sempre dentro do expediente da loja. O gestor nunca tem escala: entra a qualquer hora.
 - Fora do expediente ou da escala, a pessoa vê só a mensagem "fora do seu horário" e não acessa nada, nem para consultar. O início do horário vale; a hora de fim, não.
 - **Liberação temporária:** para inventário ou hora extra, o gestor (ou o supervisor, para vendedor e caixa) libera a pessoa por até 24 horas, informando o motivo. Pode ser cancelada antes.

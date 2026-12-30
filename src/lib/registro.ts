@@ -56,6 +56,7 @@ const ROTULOS: Record<string, string> = {
   convite_aceito: "Convite aceito",
   usuario_ativado: "Usuário reativado",
   usuario_inativado: "Usuário inativado",
+  nome_alterado: "Nome corrigido",
   gestor_nomeado: "Gestor nomeado",
   gestor_excluido: "Gestor excluído",
   gestor_saiu: "Gestor saiu da loja",
@@ -205,6 +206,8 @@ export function detalheDaAcao(l: LinhaRegistro, { fuso = "America/Sao_Paulo", pe
       });
       return sobre(juntar(...mudancas));
     }
+    case "nome_alterado":
+      return mudanca(texto(antes.name), texto(depois.name));
     case "nivel_alterado":
     case "gestor_nomeado":
       return sobre(mudanca(doMapa(NIVEIS, texto(antes.role)) ?? "", doMapa(NIVEIS, texto(depois.role)) ?? ""));
@@ -250,7 +253,7 @@ const ACOES_DA_CATEGORIA: Record<string, string> = {
   estoque: "baixa grupo_excluido etiqueta_substituida reimpressao etiqueta_invalida aviso_grupo_aberto_ignorado grupo_incluido",
   pedidos: "pedido_cancelado pedido_estornado pedido_lancado pedido_liberado",
   acessos: "aparelho_novo aparelho_aprovado aparelho_recusado aparelho_revogado sessao_derrubada acesso_negado acesso_pausado acesso_liberado liberacao_temporaria liberacao_cancelada aparelho_registrado",
-  pessoas: "usuario_criado permissao_alterada nivel_alterado convite_aceito usuario_ativado usuario_inativado gestor_nomeado gestor_excluido gestor_saiu",
+  pessoas: "usuario_criado permissao_alterada nivel_alterado convite_aceito usuario_ativado usuario_inativado gestor_nomeado gestor_excluido gestor_saiu nome_alterado",
   configuracao: "produto_criado produto_alterado sku_alterado expediente_alterado escala_alterada fuso_alterado",
   auditoria: "auditoria_aberta auditoria_encerrada consistencia_verificada",
 };

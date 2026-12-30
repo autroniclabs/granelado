@@ -5,10 +5,11 @@ Use este arquivo para continuar depois de uma queda de energia. O texto bruto da
 
 ## Parei aqui (30/12/2026)
 - **Visual verde, etapas 1 a 5: publicadas** (no `main` e enviadas ao GitHub). Falta o dono conferir no site o Pedido (com a câmera do celular) e o Caixa.
-- **Menu lateral** mostra "Nome - Cargo" (`src/lib/nomeECargo.ts`). Se aparecer um telefone, ele foi gravado no campo nome (`profiles.name`); não há tela para editar o nome.
+- **Menu lateral** mostra "Nome - Cargo" (`src/lib/nomeECargo.ts`). Se aparecer um telefone, ele foi gravado no campo nome (`profiles.name`); o gestor corrige no botão abaixo.
+- **Botão "Corrigir nome"** em Usuários (só gestor; função `rename_user`, migração **0032**): pronto no ramo `feat/corrigir-nome`. **Falta o dono aplicar a 0032 na nuvem**; só depois juntar no `main`.
 - **Próximo:** etapa 6 (página pública, login e avisos). Desenho em `docs/superpowers/specs/2026-12-29-visual-verde-design.md`.
-- Banco da nuvem em dia: migrações 0001 a 0031 aplicadas. Nada para rodar no banco.
-- Suítes: 192 Vitest, 651 pgTAP (o banco não mudou depois da 0031).
+- Banco da nuvem: migrações 0001 a 0031 aplicadas; falta a 0032.
+- Suítes: 193 Vitest, 667 pgTAP.
 
 ## Onde estamos
 - Granelado: SaaS de controle de estoque de produtos vendidos em pedaços (Next.js 16.5, React 19, Supabase, Vitest). Dono é leigo e fala português: responder em português simples, com passo a passo.

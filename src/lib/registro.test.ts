@@ -50,8 +50,8 @@ describe("rotuloDaAcao", () => {
 
   it("tem rótulo para toda ação citada na classificação do banco", () => {
     const pasta = "supabase/migrations";
-    const sql = readFileSync(`${pasta}/${readdirSync(pasta).find((f) => f.startsWith("0030"))}`, "utf8");
-    const funcao = sql.slice(0, sql.indexOf("create function public.change_log("));
+    const sql = readFileSync(`${pasta}/${readdirSync(pasta).find((f) => f.startsWith("0032"))}`, "utf8");
+    const funcao = sql.slice(sql.indexOf("function public.log_action_info("));
     const acoes = [...funcao.matchAll(/'([a-z]+_[a-z_]+|baixa|reimpressao)'/g)].map((m) => m[1]);
     expect(acoes.length).toBeGreaterThan(30);
     for (const a of acoes) expect(rotuloDaAcao(a), a).not.toBe(a);
@@ -201,9 +201,19 @@ describe("hojeNoFuso", () => {
   });
 });
 
+describe("nome_alterado", () => {
+  it("mostra o nome de antes e o de depois", () => {
+    const linha = {
+      id: 1, created_at: "2026-12-30T12:00:00Z", user_label: null, action: "nome_alterado", category: "pessoas", weight: "attention",
+      entity: "profiles", entity_id: "u1", before: { name: "11 90000-0000" }, after: { name: "Ana Lima" }, reason: null,
+    };
+    expect(detalheDaAcao(linha)).toBe("11 90000-0000 → Ana Lima");
+  });
+});
+
 describe("categoriaDaAcao", () => {
-  it("é a mesma divisão que o banco faz (migração 0030)", () => {
-    const sql = readFileSync("supabase/migrations/0030_registro_de_alteracoes.sql", "utf-8");
+  it("é a mesma divisão que o banco faz (migração 0032)", () => {
+    const sql = readFileSync("supabase/migrations/0032_corrigir_nome.sql", "utf-8");
     const blocos = [...sql.matchAll(/when p_action in \(([^)]*)\) then '(estoque|pedidos|acessos|pessoas|configuracao|auditoria)'/g)];
     expect(blocos).toHaveLength(6);
     for (const [, lista, categoria] of blocos) {

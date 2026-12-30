@@ -20,6 +20,7 @@ const MENSAGENS: Record<string, string> = {
   nao_pode_alterar_o_proprio_nivel: "Você não pode alterar o seu próprio nível.",
   nao_pode_desativar_a_si_mesmo: "Você não pode inativar a si mesmo.",
   quantidades_invalidas: "As quantidades (fração mínima, máximo e conversão) precisam ser maiores que zero.",
+  nome_invalido: "Digite o nome da pessoa, com letras e no máximo 80 caracteres.",
   motivo_obrigatorio: "Informe o motivo.",
   acima_do_maximo: "Passa da quantidade máxima configurada para este produto.",
   fracao_invalida: "A quantidade precisa ser múltipla da menor fração do produto.",

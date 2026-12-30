@@ -64,6 +64,18 @@ export async function alternarAtivo(formData: FormData): Promise<void> {
   revalidatePath("/usuarios");
 }
 
+/** Corrige o nome de uma pessoa da loja. Só o gestor; a regra está no banco. */
+export async function corrigirNome(_anterior: Resultado, formData: FormData): Promise<Resultado> {
+  const supabase = await createServerClient();
+  const { error } = await supabase.rpc("rename_user", {
+    p_user: String(formData.get("usuario")),
+    p_name: String(formData.get("nome") ?? ""),
+  });
+  if (error) return { ok: false, mensagem: mensagemDeErro(error.message) };
+  revalidatePath("/", "layout"); // o nome também aparece no menu
+  return { ok: true, mensagem: "Nome corrigido." };
+}
+
 /** Nomeia outra pessoa como gestora. Quem nomeia continua gestor (não há troca). A regra está no banco. */
 export async function nomearGestor(_anterior: Resultado, formData: FormData): Promise<Resultado> {
   const supabase = await createServerClient();

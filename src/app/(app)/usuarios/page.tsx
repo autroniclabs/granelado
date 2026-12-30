@@ -1,5 +1,6 @@
 import NomearGestorBotao from "./NomearGestorBotao";
 import { ExcluirGestorBotao } from "./AcoesDeGestor";
+import { CorrigirNome } from "./CorrigirNome";
 import { Suspense } from "react";
 import { TituloDaPagina } from "@/components/ui/Pagina";
 import { Badge } from "@/components/ui/Badge";
@@ -123,6 +124,7 @@ async function ListaDeUsuarios() {
               )}
               {pode && (
                 <td>
+                  {souGestor && <CorrigirNome usuario={p.user_id} nome={p.name} />}
                   {p.role !== "manager" && souGestor && p.active && <NomearGestorBotao usuario={p.user_id} nome={p.name} />}
                   {p.role === "manager" && p.active && p.user_id !== eu?.user_id && p.nominated_by !== null &&
                     (souPrincipal || p.nominated_by === eu?.user_id) && <ExcluirGestorBotao usuario={p.user_id} nome={p.name} />}
