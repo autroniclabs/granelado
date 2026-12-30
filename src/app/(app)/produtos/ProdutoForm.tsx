@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { generateSku } from "@/lib/sku";
 import { salvarProduto, type ResultadoProduto } from "./actions";
 import { Ajuda } from "@/components/ui/Ajuda";
+import { Alert } from "@/components/ui/Alert";
 
 export type ProdutoInicial = {
   id: string;
@@ -17,7 +18,7 @@ export type ProdutoInicial = {
   reversible: boolean;
 };
 
-export default function ProdutoForm({ inicial }: { inicial?: ProdutoInicial }) {
+export default function ProdutoForm({ inicial, emEstoque = false }: { inicial?: ProdutoInicial; emEstoque?: boolean }) {
   const [sku, setSku] = useState(inicial?.sku ?? "");
   const [resultado, enviar, ocupado] = useActionState<ResultadoProduto, FormData>(async (anterior, dados) => {
     const r = await salvarProduto(anterior, dados);
@@ -35,6 +36,12 @@ export default function ProdutoForm({ inicial }: { inicial?: ProdutoInicial }) {
         </p>
       )}
       {inicial && <input type="hidden" name="id" value={inicial.id} />}
+      {emEstoque && (
+        <Alert tom="aviso">
+          Este produto está em estoque e não pode ser editado. Exclua antes as peças no <a href={`/estoque?produto=${inicial?.id}`} className="font-semibold underline">Estoque</a> e conclua os pedidos no Caixa.
+        </Alert>
+      )}
+      <fieldset disabled={emEstoque} className="!m-0 !border-0 !p-0 [&_:disabled]:cursor-not-allowed [&_:disabled]:opacity-60">
       <label>
         Código do produto (SKU)
         <input name="sku" value={sku} onChange={(e) => setSku(e.target.value)} />
@@ -81,6 +88,7 @@ export default function ProdutoForm({ inicial }: { inicial?: ProdutoInicial }) {
         <Ajuda texto={'O item aceita estorno quando o produto pode ser devolvido ao estoque. Ex.: tubo de PVC não aceita estorno, pois, depois de fracionado, não pode ser "colado" de volta. Nesse caso, deve ser gerada uma nova entrada, com nova etiqueta, e a(s) etiqueta(s) antiga(s) devem ser descartadas.'} />
       </div>
       <button type="submit" disabled={ocupado || sku.trim() === ""}>CONFIRMAR</button>
+      </fieldset>
     </form>
   );
 }

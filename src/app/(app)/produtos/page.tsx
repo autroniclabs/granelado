@@ -23,6 +23,8 @@ async function ListaDeProdutos({ searchParams }: { searchParams: Promise<{ edita
     .order("name");
 
   const emEdicao = produtos?.find((p) => p.id === editar);
+  // Quem barra a edição é o banco (save_product); aqui a tela só avisa e trava os campos.
+  const { data: emEstoque } = emEdicao ? await supabase.rpc("product_in_stock", { p_product: emEdicao.id }) : { data: false };
 
   return (
     <main className="mx-auto max-w-6xl">
@@ -30,6 +32,7 @@ async function ListaDeProdutos({ searchParams }: { searchParams: Promise<{ edita
       {pode && (
         <ProdutoForm
           key={emEdicao?.id ?? "novo"}
+          emEstoque={emEstoque === true}
           inicial={emEdicao && {
             id: emEdicao.id,
             sku: emEdicao.sku,

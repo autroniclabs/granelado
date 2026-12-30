@@ -37,6 +37,7 @@ const MENSAGENS: Record<string, string> = {
   periodo_invalido: "A data inicial não pode ser depois da data final.",
   produto_inativo: "Este produto está inativo.",
   produto_nao_encontrado: "Produto não encontrado.",
+  produto_em_estoque: "Este produto está em estoque. Para editar, exclua antes as peças no Estoque e conclua os pedidos no Caixa.",
   ja_e_dono: "Esta pessoa já é dona da plataforma.",
   dono_nao_remove_a_si_mesmo: "Você não pode remover a si mesmo. Peça a outro dono.",
   dono_nao_encontrado: "Dono não encontrado.",
