@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { createServerClient } from "@/lib/supabase/server";
 import ProdutoForm from "./ProdutoForm";
+import { buttonClasses } from "@/components/ui/classes";
 
 export const metadata = { title: "Produtos — Granelado" };
 
@@ -28,7 +29,13 @@ async function ListaDeProdutos({ searchParams }: { searchParams: Promise<{ edita
 
   return (
     <main className="mx-auto max-w-6xl">
-      <h1>Produtos</h1>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h1 className="!mb-0">Produtos</h1>
+        {/* <a> (recarga completa) para o formulário sempre voltar limpo, mesmo já estando em /produtos. */}
+        {pode && (
+          <a href="/produtos" className={`${buttonClasses()} hover:no-underline`}>Novo</a>
+        )}
+      </div>
       {pode && (
         <ProdutoForm
           key={emEdicao?.id ?? "novo"}
