@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
+import { Diferenca } from "@/components/ui/Diferenca";
 import { abrirAuditoria, verificarConsistencia, type ResultadoAuditoria, type ResultadoConsistencia } from "./actions";
 
 export function AbrirAuditoria({ produtos }: { produtos: { id: string; name: string }[] }) {
@@ -38,7 +39,7 @@ export function VerificarConsistencia() {
                 <tbody>
                   {r.divergencias.map((d) => (
                     <tr key={d.code}>
-                      <td>{d.code}</td><td>{d.product_name}</td><td>{d.balance}</td><td>{d.movements_sum}</td><td>{d.difference}</td>
+                      <td>{d.code}</td><td>{d.product_name}</td><td>{d.balance}</td><td>{d.movements_sum}</td><td><Diferenca valor={d.difference} /></td>
                     </tr>
                   ))}
                 </tbody>

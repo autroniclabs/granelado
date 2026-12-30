@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { TituloDaPagina } from "@/components/ui/Pagina";
 import { Badge } from "@/components/ui/Badge";
+import { Diferenca } from "@/components/ui/Diferenca";
 import { createServerClient } from "@/lib/supabase/server";
 import { mensagemDeErro } from "@/lib/mensagens";
 import Contagem from "./Contagem";
@@ -21,8 +22,6 @@ export default function AuditoriaDetalhe(props: Props) {
     </Suspense>
   );
 }
-
-const sinal = (n: number) => (n > 0 ? `+${n}` : String(n));
 
 async function Detalhe({ params }: Props) {
   const { id } = await params;
@@ -83,7 +82,7 @@ async function Detalhe({ params }: Props) {
             {conferidos.map((l) => (
               <tr key={l.group_code}>
                 <td>{l.group_code}</td><td>{l.sku}</td><td>{l.product_name}</td>
-                <td>{l.system_balance}</td><td>{l.counted}</td><td><Badge tom={l.difference ? "erro" : "ok"}>{sinal(l.difference ?? 0)}</Badge></td>
+                <td>{l.system_balance}</td><td>{l.counted}</td><td><Diferenca valor={l.difference ?? 0} /></td>
                 <td>{l.moved_since_read ? "Houve movimentação depois da leitura" : ""}</td>
               </tr>
             ))}

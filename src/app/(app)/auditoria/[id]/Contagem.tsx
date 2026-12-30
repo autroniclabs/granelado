@@ -2,6 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react";
 import QrScanner from "@/components/QrScanner";
+import { Diferenca } from "@/components/ui/Diferenca";
 import { encerrarAuditoria, registrarContagem, type ResultadoAuditoria, type ResultadoContagem } from "../actions";
 
 /** Leitura da etiqueta + quantidade encontrada. Mostra a diferença na hora; nada aqui muda o saldo. */
@@ -46,7 +47,7 @@ export default function Contagem({ auditoria }: { auditoria: string }) {
         <div role="status">
           <p>
             Etiqueta {resultado.code}: encontrado {resultado.counted}. Diferença em relação ao sistema:{" "}
-            <strong>{resultado.difference > 0 ? `+${resultado.difference}` : resultado.difference}</strong>
+            {resultado.difference === 0 ? <strong>0</strong> : <Diferenca valor={resultado.difference} />}
           </p>
           {resultado.movedSinceRead && <p role="alert">Houve movimentação deste grupo depois da leitura anterior. Confira a diferença.</p>}
         </div>

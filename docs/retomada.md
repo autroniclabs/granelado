@@ -7,7 +7,7 @@ Use este arquivo para continuar depois de uma queda de energia. O texto bruto da
 - **Visual verde, etapas 1 a 5: publicadas** (no `main` e enviadas ao GitHub). Falta o dono conferir no site o Pedido (com a câmera do celular) e o Caixa.
 - **Próximo:** etapa 6 (página pública, login e avisos). Desenho em `docs/superpowers/specs/2026-12-29-visual-verde-design.md`.
 - Banco da nuvem em dia: migrações 0001 a 0031 aplicadas. Nada para rodar no banco.
-- Suítes: 184 Vitest, 651 pgTAP (o banco não mudou depois da 0031).
+- Suítes: 187 Vitest, 651 pgTAP (o banco não mudou depois da 0031).
 
 ## Onde estamos
 - Granelado: SaaS de controle de estoque de produtos vendidos em pedaços (Next.js 16.5, React 19, Supabase, Vitest). Dono é leigo e fala português: responder em português simples, com passo a passo.
@@ -59,7 +59,6 @@ Use este arquivo para continuar depois de uma queda de energia. O texto bruto da
 - **Visual verde**, etapas 1 a 4.
 
 ### Para corrigir depois
-- **Outras telas e a conta dono + gestor:** Movimentações, Usuários, Aparelhos e outras parecem não filtrar pela loja atual; a conta que é dono da plataforma e gestor pode ver nomes de outras lojas nelas. No Registro de alterações isso já foi corrigido (`lerLojaAtual` em `auditoria/registro/consulta.ts`).
 - Registro de alterações: a baixa não diz de qual grupo foi ("Saldo 10 → 8"); planilha muito grande demora e pode repetir uma linha se alguém mexer na loja durante o download.
 
 ### Perguntas em aberto para o dono
@@ -69,7 +68,8 @@ Use este arquivo para continuar depois de uma queda de energia. O texto bruto da
 Quando há migração nova: `git checkout <ramo>`, `npx supabase db push --remote --dry-run` (deve listar só as migrações novas), depois `npx supabase db push --remote`, depois `git checkout main` e avisar o Claude, que junta no `main` (a Vercel publica o `main` sozinha). Sem migração, basta o Claude juntar no `main`.
 
 ## Pendências (ordem sugerida)
-2. **Testes guiados com o dono:** feitos cadastro de produto, entrada de estoque com impressão, reimpressão registrada na auditoria, criação de usuários e aprovação de aparelhos. Faltam: pedido pelo vendedor e finalização no caixa, relatórios, fim de expediente, contagem da auditoria e configurações. A câmera já abre; a **leitura de etiquetas** ainda não foi testada.
+1. Decidido não fazer (dono, 30/12): filtrar pela loja atual em Movimentações, Usuários e Aparelhos para a conta que é dono e gestor.
+2. **Testes guiados com o dono:** feitos cadastro de produto, entrada de estoque com impressão, reimpressão registrada na auditoria, criação de usuários, aprovação de aparelhos, pedido e caixa, relatórios, fim de expediente e contagem da auditoria (30/12). Falta: configurações.
 3. **CSP** (política de conteúdo) em modo de teste primeiro.
 4. Limite de tentativas de login e backups do Supabase (verificar).
 5. **Termos e Privacidade** definitivos (hoje provisórios).
