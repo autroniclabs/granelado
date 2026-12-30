@@ -1,4 +1,7 @@
 import { Suspense } from "react";
+import { TituloDaPagina } from "@/components/ui/Pagina";
+import { Abas } from "@/components/ui/Abas";
+import { ABAS_DOS_RELATORIOS } from "../abas";
 import { createServerClient } from "@/lib/supabase/server";
 import { mensagemDeErro } from "@/lib/mensagens";
 import { buscarFatia, formatarDataHora, lerFiltros, TIPOS, type LinhaRelatorio } from "./consulta";
@@ -10,7 +13,7 @@ const LIMITE_NA_TELA = 500;
 
 export default function MovimentacoesPage(props: Props) {
   return (
-    <Suspense fallback={<main className="mx-auto max-w-6xl"><p>Carregando…</p></main>}>
+    <Suspense fallback={<main data-assunto="relatorios" className="mx-auto max-w-6xl"><p>Carregando…</p></main>}>
       <Relatorio {...props} />
     </Suspense>
   );
@@ -24,7 +27,7 @@ async function Relatorio({ searchParams }: Props) {
 
   if (!pode) {
     return (
-      <main className="mx-auto max-w-6xl">
+      <main data-assunto="relatorios" className="mx-auto max-w-6xl">
         <h1>Relatório de movimentações</h1>
         <p>{mensagemDeErro("sem_permissao")}</p>
       </main>
@@ -54,9 +57,10 @@ async function Relatorio({ searchParams }: Props) {
   ).toString();
 
   return (
-    <main className="mx-auto max-w-6xl">
-      <h1>Relatório de movimentações</h1>
-      <form method="get">
+    <main data-assunto="relatorios" className="mx-auto max-w-6xl">
+      <TituloDaPagina icone="relatorios" titulo="Relatório de movimentações" />
+      <Abas rotulo="Relatórios" itens={ABAS_DOS_RELATORIOS} atual="/relatorios/movimentacoes" />
+      <form method="get" className="painel campos">
         <label>
           De
           <input type="date" name="de" required defaultValue={filtros?.de} />
@@ -104,7 +108,7 @@ async function Relatorio({ searchParams }: Props) {
       {erro && <p role="alert" style={{ color: "#b00020" }}>{erro}</p>}
       {!filtros && <p>Escolha o período para gerar o relatório.</p>}
       {filtros && !erro && (
-        <>
+        <div className="painel">
           <p>
             {linhas.length === 0 ? "Nenhuma movimentação neste período." : `${temMais ? "Mostrando as primeiras " : ""}${linhas.length} linha(s).`}{" "}
             {linhas.length > 0 && <a href={`/relatorios/movimentacoes/csv?${consulta}`}>Baixar planilha</a>}
@@ -128,13 +132,13 @@ async function Relatorio({ searchParams }: Props) {
                     <td>{formatarDataHora(l.moved_at, fuso)}</td>
                     <td>{l.reason ?? ""}</td>
                     <td>{l.user_label ?? ""}</td>
-                    <td style={{ textAlign: "right" }}>{l.qty > 0 ? `+${l.qty}` : l.qty}</td>
+                    <td className={`text-right font-bold ${l.qty > 0 ? "text-marca" : "text-red-700"}`}>{l.qty > 0 ? `+${l.qty}` : l.qty}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           )}
-        </>
+        </div>
       )}
     </main>
   );

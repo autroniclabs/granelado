@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { TituloDaPagina } from "@/components/ui/Pagina";
 import { createServerClient } from "@/lib/supabase/server";
 import { formatUser } from "@/lib/formatUser";
 import AcoesDoPedido from "./AcoesDoPedido";
@@ -80,8 +81,8 @@ async function Pedidos() {
   const antigos = (pendentes ?? []) as Linha[];
 
   return (
-    <main className="mx-auto max-w-6xl">
-      <h1>Caixa</h1>
+    <main data-assunto="caixa" className="mx-auto max-w-6xl">
+      <TituloDaPagina icone="caixa" titulo="Caixa" />
       {antigos.length > 0 && (
         <section>
           <h2>Pendentes de dias anteriores</h2>

@@ -6,7 +6,7 @@ import { cadastrarUsuario, type Resultado } from "./actions";
 export default function NovoUsuarioForm() {
   const [resultado, enviar, ocupado] = useActionState<Resultado, FormData>(cadastrarUsuario, null);
   return (
-    <form action={enviar}>
+    <form action={enviar} className="painel campos">
       <h2>Cadastrar pessoa</h2>
       {resultado && (
         <p role={resultado.ok ? "status" : "alert"} style={{ color: resultado.ok ? "#1b5e20" : "#b00020" }}>

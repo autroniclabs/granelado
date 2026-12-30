@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import type { ItemDoMenu } from "@/lib/menu";
+import { CORES } from "./cores";
 import { Icone, type NomeDoIcone } from "./Icone";
 import { Logo } from "./Logo";
 
@@ -24,7 +25,9 @@ export default function MenuLateral({ itens, inicio, nome, sair }: Props) {
           aria-current={ativo ? "page" : undefined}
           className={`flex min-h-10 items-center gap-3 rounded-lg px-3 hover:no-underline ${ativo ? "bg-white font-bold text-menu" : "text-white/85 hover:bg-white/10"}`}
         >
-          <Icone nome={icone} />
+          <span className={ativo ? "" : CORES[icone].noMenu}>
+            <Icone nome={icone} />
+          </span>
           {rotulo}
         </Link>
       </li>

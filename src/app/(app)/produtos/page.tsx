@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import { TituloDaPagina } from "@/components/ui/Pagina";
+import { Badge } from "@/components/ui/Badge";
 import { createServerClient } from "@/lib/supabase/server";
 import ProdutoForm from "./ProdutoForm";
 import { buttonClasses } from "@/components/ui/classes";
@@ -7,7 +9,7 @@ export const metadata = { title: "Produtos — Granelado" };
 
 export default function ProdutosPage({ searchParams }: { searchParams: Promise<{ editar?: string }> }) {
   return (
-    <Suspense fallback={<main className="mx-auto max-w-6xl"><p>Carregando…</p></main>}>
+    <Suspense fallback={<main data-assunto="produtos" className="mx-auto max-w-6xl"><p>Carregando…</p></main>}>
       <ListaDeProdutos searchParams={searchParams} />
     </Suspense>
   );
@@ -28,14 +30,13 @@ async function ListaDeProdutos({ searchParams }: { searchParams: Promise<{ edita
   const { data: emEstoque } = emEdicao ? await supabase.rpc("product_in_stock", { p_product: emEdicao.id }) : { data: false };
 
   return (
-    <main className="mx-auto max-w-6xl">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h1 className="!mb-0">Produtos</h1>
+    <main data-assunto="produtos" className="mx-auto max-w-6xl">
+      <TituloDaPagina icone="produtos" titulo="Produtos" sub="O que a sua loja vende em pedaços.">
         {/* <a> (recarga completa) para o formulário sempre voltar limpo, mesmo já estando em /produtos. */}
         {pode && (
           <a href="/produtos" className={`${buttonClasses()} hover:no-underline`}>Novo</a>
         )}
-      </div>
+      </TituloDaPagina>
       {pode && (
         <ProdutoForm
           key={emEdicao?.id ?? "novo"}
@@ -53,7 +54,7 @@ async function ListaDeProdutos({ searchParams }: { searchParams: Promise<{ edita
           }}
         />
       )}
-      {pode && <hr className="my-6 border-t border-[#D5D8DC]" />}
+      <div className="painel">
       {produtos && produtos.length > 0 ? (
         <table>
           <thead>
@@ -69,11 +70,11 @@ async function ListaDeProdutos({ searchParams }: { searchParams: Promise<{ edita
           <tbody>
             {produtos.map((p) => (
               <tr key={p.id}>
-                <td>{p.sku}</td>
-                <td>{p.name}</td>
-                <td>{p.sale_unit}</td>
+                <td className="max-w-40 break-all text-sm text-tinta/70">{p.sku}</td>
+                <td><strong>{p.name}</strong></td>
+                <td><Badge tom="destaque">{p.sale_unit}</Badge></td>
                 <td>{p.max_qty}</td>
-                <td>{p.reversible ? "Sim" : "Não"}</td>
+                <td><Badge tom={p.reversible ? "ok" : "cancelado"}>{p.reversible ? "Sim" : "Não"}</Badge></td>
                 {pode && <td><a href={`/produtos?editar=${p.id}`}>Editar</a></td>}
               </tr>
             ))}
@@ -82,6 +83,7 @@ async function ListaDeProdutos({ searchParams }: { searchParams: Promise<{ edita
       ) : (
         <p>Nenhum produto cadastrado ainda.</p>
       )}
+      </div>
     </main>
   );
 }

@@ -111,3 +111,39 @@
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 0.55rem; opacity: 0.45;
   background: repeating-linear-gradient(90deg, #0C3B31 0 1px, transparent 1px calc(100% / var(--riscos)));
 }
+
+/* Cor do assunto de cada tela (mesmas cores de components/ui/cores.ts). */
+main[data-assunto] { --cor: #0F6B55; --cor-suave: #E3F5EE; }
+main[data-assunto="caixa"], main[data-assunto="relatorios"] { --cor: #2857B8; --cor-suave: #E8F0FE; }
+main[data-assunto="estoque"], main[data-assunto="usuarios"] { --cor: #8A5A00; --cor-suave: #FFF3D6; }
+main[data-assunto="produtos"], main[data-assunto="configuracoes"] { --cor: #6440B8; --cor-suave: #F0EBFD; }
+main[data-assunto] th { background: var(--cor-suave); color: var(--cor); }
+main[data-assunto] h2 { color: var(--cor); }
+
+@layer components {
+  /* Bloco branco com a faixa na cor do assunto. Tabelas largas rolam dentro dele. */
+  .painel {
+    background: #fff;
+    border: 1px solid rgb(23 51 44 / 0.1);
+    border-top: 4px solid var(--cor, #0F6B55);
+    border-radius: 1rem;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    overflow-x: auto;
+  }
+  .painel > h2:first-of-type { margin-top: 0; }
+  .painel > :last-child { margin-bottom: 0; }
+  .painel table { box-shadow: none; }
+
+  /* Formulário em colunas: quantas couberem. Títulos, avisos e o botão ocupam a linha toda. */
+  .campos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    column-gap: 1rem;
+    align-items: start;
+  }
+  .campos > * { min-width: 0; }
+  .campos > :is(h2, p, fieldset, table, [role="alert"], [role="status"], [type="submit"]) { grid-column: 1 / -1; }
+  .campos > [type="submit"] { justify-self: start; }
+  .campos > label > :is(input, select), .campos > div > :is(input:not([type="checkbox"]), select) { max-width: none; }
+}

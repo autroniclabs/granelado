@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { TituloDaPagina } from "@/components/ui/Pagina";
 import { redirect } from "next/navigation";
 import { createServerClient } from "@/lib/supabase/server";
 import { AcoesDoGrupo, FormIncluir } from "./FormEstoque";
@@ -59,8 +60,8 @@ async function Estoque({ searchParams }: Props) {
   const total = meus.reduce((s, g) => s + Number(g.balance), 0);
 
   return (
-    <main className="mx-auto max-w-6xl">
-      <h1>Estoque fracionado</h1>
+    <main data-assunto="estoque" className="mx-auto max-w-6xl">
+      <TituloDaPagina icone="estoque" titulo="Estoque fracionado" />
       {(!produtos || produtos.length === 0) ? (
         <p>Cadastre um produto primeiro (menu Produtos).</p>
       ) : (

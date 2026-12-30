@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { TituloDaPagina } from "@/components/ui/Pagina";
+import { Badge } from "@/components/ui/Badge";
 import { createServerClient } from "@/lib/supabase/server";
 import { mensagemDeErro } from "@/lib/mensagens";
 import Contagem from "./Contagem";
@@ -14,7 +16,7 @@ type Linha = {
 
 export default function AuditoriaDetalhe(props: Props) {
   return (
-    <Suspense fallback={<main className="mx-auto max-w-6xl"><p>Carregando…</p></main>}>
+    <Suspense fallback={<main data-assunto="auditoria" className="mx-auto max-w-6xl"><p>Carregando…</p></main>}>
       <Detalhe {...props} />
     </Suspense>
   );
@@ -28,7 +30,7 @@ async function Detalhe({ params }: Props) {
   const { data: pode } = await supabase.rpc("has_permission", { p_key: "audit" });
   if (!pode) {
     return (
-      <main className="mx-auto max-w-6xl">
+      <main data-assunto="auditoria" className="mx-auto max-w-6xl">
         <h1>Auditoria</h1>
         <p>{mensagemDeErro("sem_permissao")}</p>
       </main>
@@ -41,7 +43,7 @@ async function Detalhe({ params }: Props) {
   const { data: linhasBrutas, error } = await supabase.rpc("audit_report", { p_audit: id });
   if (!auditoria || error) {
     return (
-      <main className="mx-auto max-w-6xl">
+      <main data-assunto="auditoria" className="mx-auto max-w-6xl">
         <h1>Auditoria</h1>
         <p>{mensagemDeErro("auditoria_nao_encontrada")}</p>
         <p><Link href="/auditoria">Voltar</Link></p>
@@ -61,17 +63,18 @@ async function Detalhe({ params }: Props) {
   const encerrada = auditoria.closed_at !== null;
 
   return (
-    <main className="mx-auto max-w-6xl">
-      <h1>Auditoria — {auditoria.product_name ?? "todos os produtos"}</h1>
+    <main data-assunto="auditoria" className="mx-auto max-w-6xl">
+      <TituloDaPagina icone="auditoria" titulo={<>Auditoria de {auditoria.product_name ?? "todos os produtos"}</>} />
       <p>
         Aberta em {formato.format(new Date(auditoria.opened_at))} por {auditoria.opened_by_label ?? "—"}.{" "}
-        {encerrada ? `Encerrada em ${formato.format(new Date(auditoria.closed_at!))}.` : "Em andamento."}{" "}
+        <Badge tom={encerrada ? "ok" : "espera"}>{encerrada ? `Encerrada em ${formato.format(new Date(auditoria.closed_at!))}` : "Em andamento"}</Badge>{" "}
         <Link href="/auditoria">Voltar</Link>
       </p>
       <p>Esta auditoria nunca muda o saldo. As diferenças são tratadas por você, no Estoque.</p>
 
       {!encerrada && <Contagem auditoria={id} />}
 
+      <section className="painel">
       <h2>Conferidos ({conferidos.length})</h2>
       {conferidos.length === 0 ? <p>Nenhum grupo conferido ainda.</p> : (
         <table>
@@ -80,7 +83,7 @@ async function Detalhe({ params }: Props) {
             {conferidos.map((l) => (
               <tr key={l.group_code}>
                 <td>{l.group_code}</td><td>{l.sku}</td><td>{l.product_name}</td>
-                <td>{l.system_balance}</td><td>{l.counted}</td><td>{sinal(l.difference ?? 0)}</td>
+                <td>{l.system_balance}</td><td>{l.counted}</td><td><Badge tom={l.difference ? "erro" : "ok"}>{sinal(l.difference ?? 0)}</Badge></td>
                 <td>{l.moved_since_read ? "Houve movimentação depois da leitura" : ""}</td>
               </tr>
             ))}
@@ -88,6 +91,8 @@ async function Detalhe({ params }: Props) {
         </table>
       )}
 
+      </section>
+      <section className="painel">
       <h2>Não conferidos ({naoConferidos.length})</h2>
       {naoConferidos.length === 0 ? <p>Todos os grupos ativos foram conferidos.</p> : (
         <table>
@@ -100,6 +105,7 @@ async function Detalhe({ params }: Props) {
         </table>
       )}
 
+      </section>
       <p><a href={`/auditoria/${id}/csv`}>Baixar planilha</a></p>
     </main>
   );

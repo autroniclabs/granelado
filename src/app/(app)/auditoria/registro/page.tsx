@@ -5,7 +5,9 @@ import { formatUser } from "@/lib/formatUser";
 import { mensagemDeErro } from "@/lib/mensagens";
 import { rotuloDaAcao, type LinhaRegistro } from "@/lib/registro";
 import { createServerClient } from "@/lib/supabase/server";
-import { AbasDaAuditoria } from "../Abas";
+import { Abas } from "@/components/ui/Abas";
+import { TituloDaPagina } from "@/components/ui/Pagina";
+import { ABAS_DA_AUDITORIA } from "../abas";
 import {
   buscarRegistro,
   categoriasDoNivel,
@@ -25,7 +27,7 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 export default function RegistroPage(props: Props) {
   return (
-    <Suspense fallback={<main className="mx-auto max-w-6xl"><p>Carregando…</p></main>}>
+    <Suspense fallback={<main data-assunto="auditoria" className="mx-auto max-w-6xl"><p>Carregando…</p></main>}>
       <Registro {...props} />
     </Suspense>
   );
@@ -37,7 +39,7 @@ async function Registro({ searchParams }: Props) {
   const { data: pode } = await supabase.rpc("has_permission", { p_key: "audit" });
   if (!pode) {
     return (
-      <main className="mx-auto max-w-6xl">
+      <main data-assunto="auditoria" className="mx-auto max-w-6xl">
         <h1>Auditoria</h1>
         <p>{mensagemDeErro("sem_permissao")}</p>
       </main>
@@ -62,9 +64,9 @@ async function Registro({ searchParams }: Props) {
   const endereco = (pagina: number) => `/auditoria/registro?${consultaDoRegistro(filtros, pagina)}`;
 
   return (
-    <main className="mx-auto max-w-6xl">
-      <h1>Auditoria</h1>
-      <AbasDaAuditoria atual="/auditoria/registro" />
+    <main data-assunto="auditoria" className="mx-auto max-w-6xl">
+      <TituloDaPagina icone="auditoria" titulo="Auditoria" />
+      <Abas rotulo="Seções da auditoria" itens={ABAS_DA_AUDITORIA} atual="/auditoria/registro" />
 
       <section>
         <h2>Hoje</h2>
@@ -84,7 +86,7 @@ async function Registro({ searchParams }: Props) {
         )}
       </section>
 
-      <section>
+      <section className="painel">
         <h2>Histórico</h2>
         {/* A chave recria o formulário quando os filtros mudam, para os campos mostrarem o que está valendo. */}
         <form method="get" action="/auditoria/registro" key={consultaDoRegistro(filtros)} className="flex flex-wrap items-end gap-3">

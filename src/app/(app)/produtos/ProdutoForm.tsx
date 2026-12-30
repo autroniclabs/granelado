@@ -28,7 +28,7 @@ export default function ProdutoForm({ inicial, emEstoque = false }: { inicial?: 
   }, null);
 
   return (
-    <form action={enviar}>
+    <form action={enviar} className="painel">
       <h2>{inicial ? "Editar produto" : "Cadastrar produto"}</h2>
       {resultado && (
         <p role={resultado.ok ? "status" : "alert"} style={{ color: resultado.ok ? "#1b5e20" : "#b00020" }}>
@@ -41,12 +41,12 @@ export default function ProdutoForm({ inicial, emEstoque = false }: { inicial?: 
           Este produto está em estoque e não pode ser editado. Exclua antes as peças no <a href={`/estoque?produto=${inicial?.id}`} className="font-semibold underline">Estoque</a> e conclua os pedidos no Caixa.
         </Alert>
       )}
-      <fieldset disabled={emEstoque} className="!m-0 !border-0 !p-0 [&_:disabled]:cursor-not-allowed [&_:disabled]:opacity-60">
+      <fieldset disabled={emEstoque} className="campos !m-0 !border-0 !p-0 [&_:disabled]:cursor-not-allowed [&_:disabled]:opacity-60">
       <label>
         Código do produto (SKU)
         <input name="sku" value={sku} onChange={(e) => setSku(e.target.value)} />
       </label>
-      <div className="mb-3 flex items-center">
+      <div className="mb-3 flex items-center self-center">
         <button type="button" onClick={() => setSku(generateSku())}>Gerar código</button>
         <Ajuda texto="Cria um código único para este produto, sem você precisar inventar. Se a sua loja já usa um código próprio para ele, digite-o no campo acima e não clique aqui. O botão CONFIRMAR só funciona com o código preenchido." />
       </div>
@@ -81,7 +81,7 @@ export default function ProdutoForm({ inicial, emEstoque = false }: { inicial?: 
         Quantidade máxima em estoque
         <input name="quantidade_maxima" inputMode="numeric" pattern="[0-9]+" required defaultValue={inicial?.max_qty} />
       </label>
-      <div className="mb-3 flex items-center">
+      <div className="mb-3 flex items-center self-center">
         <label className="!mb-0">
           <input type="checkbox" name="estorno" defaultChecked={inicial?.reversible ?? false} /> Aceita estorno
         </label>

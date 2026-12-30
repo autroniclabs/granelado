@@ -1,4 +1,7 @@
 import { Suspense } from "react";
+import { TituloDaPagina } from "@/components/ui/Pagina";
+import { Abas } from "@/components/ui/Abas";
+import { ABAS_DOS_RELATORIOS } from "../abas";
 import { createServerClient } from "@/lib/supabase/server";
 import { mensagemDeErro } from "@/lib/mensagens";
 
@@ -25,7 +28,7 @@ const hora = (iso: string, fuso: string) => new Date(iso).toLocaleTimeString("pt
 
 export default function FimDeExpedientePage(props: Props) {
   return (
-    <Suspense fallback={<main className="mx-auto max-w-6xl"><p>Carregando…</p></main>}>
+    <Suspense fallback={<main data-assunto="relatorios" className="mx-auto max-w-6xl"><p>Carregando…</p></main>}>
       <Conteudo {...props} />
     </Suspense>
   );
@@ -41,7 +44,7 @@ async function Conteudo({ searchParams }: Props) {
 
   if (error) {
     return (
-      <main className="mx-auto max-w-6xl">
+      <main data-assunto="relatorios" className="mx-auto max-w-6xl">
         <h1>Fim de expediente</h1>
         <p role="alert">{mensagemDeErro(error.message)}</p>
       </main>
@@ -50,9 +53,10 @@ async function Conteudo({ searchParams }: Props) {
   const r = rel as Relatorio;
 
   return (
-    <main className="mx-auto max-w-6xl">
-      <h1>Fim de expediente</h1>
-      <form method="get">
+    <main data-assunto="relatorios" className="mx-auto max-w-6xl">
+      <TituloDaPagina icone="relatorios" titulo="Fim de expediente" />
+      <Abas rotulo="Relatórios" itens={ABAS_DOS_RELATORIOS} atual="/relatorios/fim-de-expediente" />
+      <form method="get" className="painel campos">
         <label>
           Dia
           <input type="date" name="data" defaultValue={data ?? ""} />
@@ -64,7 +68,7 @@ async function Conteudo({ searchParams }: Props) {
         (o sistema não obriga o fechamento).
       </p>
 
-      <section>
+      <section className="painel">
         <h2>Pedidos não liberados ({r.pending_orders.length})</h2>
         {r.pending_orders.length === 0 ? <p>Nenhum.</p> : (
           <table>
@@ -85,7 +89,7 @@ async function Conteudo({ searchParams }: Props) {
         <p><a href="/caixa">Resolver na tela do caixa</a></p>
       </section>
 
-      <section>
+      <section className="painel">
         <h2>Entradas de estoque ({r.inclusions.length})</h2>
         {r.inclusions.length === 0 ? <p>Nenhuma.</p> : (
           <table>
@@ -106,7 +110,7 @@ async function Conteudo({ searchParams }: Props) {
         )}
       </section>
 
-      <section>
+      <section className="painel">
         <h2>Exceções ({r.exceptions.length})</h2>
         {r.exceptions.length === 0 ? <p>Nenhuma.</p> : (
           <table>

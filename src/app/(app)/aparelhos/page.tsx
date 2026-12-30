@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import { TituloDaPagina } from "@/components/ui/Pagina";
+import { Badge } from "@/components/ui/Badge";
 import { createServerClient } from "@/lib/supabase/server";
 import { formatUser } from "@/lib/formatUser";
 import { DecidirAparelho, RevogarAparelho } from "./FilaDeAparelhos";
@@ -15,7 +17,7 @@ const AVISOS: Record<string, string> = {
 
 export default function AparelhosPage() {
   return (
-    <Suspense fallback={<main className="mx-auto max-w-6xl"><p>Carregando…</p></main>}>
+    <Suspense fallback={<main data-assunto="aparelhos" className="mx-auto max-w-6xl"><p>Carregando…</p></main>}>
       <Aparelhos />
     </Suspense>
   );
@@ -26,7 +28,7 @@ async function Aparelhos() {
   const { data: pode } = await supabase.rpc("has_permission", { p_key: "manage_access" });
   if (!pode) {
     return (
-      <main className="mx-auto max-w-6xl">
+      <main data-assunto="aparelhos" className="mx-auto max-w-6xl">
         <h1>Aparelhos</h1>
         <p>Só o gestor e o supervisor cuidam dos aparelhos da loja.</p>
       </main>
@@ -55,10 +57,10 @@ async function Aparelhos() {
   const novos = (avisos ?? []).filter((a: { seen_at: string | null }) => !a.seen_at).length;
 
   return (
-    <main className="mx-auto max-w-6xl">
-      <h1>Aparelhos</h1>
-      <p>Cada pessoa usa até 2 aparelhos aprovados, um de cada vez. O primeiro aparelho é aprovado sozinho; os seguintes esperam a sua decisão.</p>
+    <main data-assunto="aparelhos" className="mx-auto max-w-6xl">
+      <TituloDaPagina icone="aparelhos" titulo="Aparelhos" sub="Cada pessoa usa até 2 aparelhos aprovados, um de cada vez. O primeiro é aprovado sozinho; os seguintes esperam a sua decisão." />
 
+      <section className="painel">
       <h2>Esperando aprovação</h2>
       {!fila || fila.length === 0 ? (
         <p>Nenhum aparelho esperando.</p>
@@ -78,6 +80,9 @@ async function Aparelhos() {
         </table>
       )}
 
+      </section>
+
+      <section className="painel">
       <h2>Avisos {novos > 0 && <small>({novos} {novos === 1 ? "novo" : "novos"})</small>}</h2>
       {!avisos || avisos.length === 0 ? (
         <p>Nenhum aviso nos últimos 30 dias.</p>
@@ -98,17 +103,23 @@ async function Aparelhos() {
         </>
       )}
 
+      </section>
+
+      <section>
       <h2>Aparelhos por pessoa</h2>
+      <div className="grid items-start gap-x-4 md:grid-cols-2">
       {aparelhos.every((a) => a.lista.length === 0) ? (
         <p>Ninguém registrou aparelho ainda.</p>
       ) : (
         aparelhos.filter((a) => a.lista.length > 0).map(({ pessoa, lista }) => (
-          <section key={pessoa.user_id}>
-            <h3>{formatUser(pessoa.user_code, pessoa.name)}</h3>
-            <ul>
+          <section key={pessoa.user_id} className="painel">
+            <h3 className="!mt-0">{formatUser(pessoa.user_code, pessoa.name)}</h3>
+            <ul className="!list-none !pl-0">
               {lista.map((d) => (
-                <li key={d.device_id}>
-                  {d.label || "Aparelho sem nome"} — {SITUACAO[d.status] ?? d.status} ({data.format(new Date(d.created_at))})
+                <li key={d.device_id} className="flex flex-wrap items-center gap-2 border-t border-tinta/10 py-2">
+                  <strong>{d.label || "Aparelho sem nome"}</strong>
+                  <Badge tom={d.status === "approved" ? "ok" : d.status === "pending" ? "espera" : "erro"}>{SITUACAO[d.status] ?? d.status}</Badge>
+                  <span className="text-sm text-tinta/70">{data.format(new Date(d.created_at))}</span>
                   {d.status === "pending" && pessoa.user_id === auth.user?.id && (
                     <> — <a href="/aparelho/confirmar">Confirmar com o código do e-mail</a> (abra este link no próprio aparelho que está aguardando)</>
                   )}
@@ -122,6 +133,8 @@ async function Aparelhos() {
           </section>
         ))
       )}
+      </div>
+      </section>
     </main>
   );
 }

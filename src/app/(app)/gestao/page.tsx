@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { createServerClient } from "@/lib/supabase/server";
 import { menuFor } from "@/lib/menu";
 import { effectivePermissions, type UserRole } from "@/lib/permissions";
-import { Icone, type NomeDoIcone } from "@/components/ui/Icone";
+import { Selo } from "@/components/ui/Pagina";
 import { hojeNoFuso, lerLojaAtual } from "../auditoria/registro/consulta";
 import { montarResumo } from "./resumo";
 
@@ -16,27 +16,6 @@ export default function GestaoPage() {
         <Inicio />
       </Suspense>
     </main>
-  );
-}
-
-// Uma cor por assunto, a mesma nos cartões e nas listas.
-const CORES: Record<string, string> = {
-  pedido: "bg-marca-suave text-marca",
-  caixa: "bg-[#E8F0FE] text-[#2857B8]",
-  estoque: "bg-aviso-suave text-[#8A5A00]",
-  produtos: "bg-[#F0EBFD] text-[#6440B8]",
-  relatorios: "bg-[#E8F0FE] text-[#2857B8]",
-  auditoria: "bg-marca-suave text-marca",
-  usuarios: "bg-aviso-suave text-[#8A5A00]",
-  aparelhos: "bg-marca-suave text-marca",
-  configuracoes: "bg-[#F0EBFD] text-[#6440B8]",
-};
-
-function Selo({ icone }: { icone: NomeDoIcone }) {
-  return (
-    <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${CORES[icone]}`}>
-      <Icone nome={icone} className="size-6" />
-    </span>
   );
 }
 

@@ -1,6 +1,8 @@
 import NomearGestorBotao from "./NomearGestorBotao";
 import { ExcluirGestorBotao } from "./AcoesDeGestor";
 import { Suspense } from "react";
+import { TituloDaPagina } from "@/components/ui/Pagina";
+import { Badge } from "@/components/ui/Badge";
 import { createServerClient } from "@/lib/supabase/server";
 import { formatUser } from "@/lib/formatUser";
 import { alternarAtivo } from "./actions";
@@ -20,7 +22,7 @@ const NIVEIS: Record<string, string> = {
 
 export default function UsuariosPage() {
   return (
-    <Suspense fallback={<main className="mx-auto max-w-6xl"><p>Carregando…</p></main>}>
+    <Suspense fallback={<main data-assunto="usuarios" className="mx-auto max-w-6xl"><p>Carregando…</p></main>}>
       <ListaDeUsuarios />
     </Suspense>
   );
@@ -52,7 +54,7 @@ async function ListaDeUsuarios() {
 
   if (!pessoas || pessoas.length === 0) {
     return (
-      <main className="mx-auto max-w-6xl">
+      <main data-assunto="usuarios" className="mx-auto max-w-6xl">
         <h1>Usuários</h1>
         <p>Esta conta ainda não está ligada a nenhuma loja.</p>
       </main>
@@ -60,8 +62,9 @@ async function ListaDeUsuarios() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl">
-      <h1>Usuários</h1>
+    <main data-assunto="usuarios" className="mx-auto max-w-6xl">
+      <TituloDaPagina icone="usuarios" titulo="Usuários" sub="Quem entra na sua loja e o que pode fazer." />
+      <div className="painel">
       <table>
         <thead>
           <tr>
@@ -76,8 +79,8 @@ async function ListaDeUsuarios() {
           {pessoas.map((p) => (
             <tr key={p.user_id}>
               <td>{formatUser(p.user_code, p.name)}</td>
-              <td>{p.role === "manager" && p.nominated_by === null ? "Gestor principal" : NIVEIS[p.role] ?? p.role}</td>
-              <td>{p.active ? "Ativo" : "Inativo"}</td>
+              <td><Badge tom={p.role === "manager" ? "destaque" : p.role === "supervisor" ? "info" : "espera"}>{p.role === "manager" && p.nominated_by === null ? "Gestor principal" : NIVEIS[p.role] ?? p.role}</Badge></td>
+              <td><Badge tom={p.active ? "ok" : "cancelado"}>{p.active ? "Ativo" : "Inativo"}</Badge></td>
               {(podeAcesso || podeEscala) && (
                 <td>
                   {p.role === "manager" ? (
@@ -106,7 +109,7 @@ async function ListaDeUsuarios() {
                         />
                       )}
                       {escalaDe.get(p.user_id)?.pausado && (
-                        <div><strong>Pausado</strong>: {escalaDe.get(p.user_id)?.motivo}</div>
+                        <div><Badge tom="erro">Pausado</Badge> {escalaDe.get(p.user_id)?.motivo}</div>
                       )}
                       {podeAcesso && p.user_id !== eu?.user_id && (eu?.role === "manager" || p.role === "seller" || p.role === "cashier") && (
                         <>
@@ -136,6 +139,7 @@ async function ListaDeUsuarios() {
           ))}
         </tbody>
       </table>
+      </div>
       {pode && <NovoUsuarioForm />}
     </main>
   );
