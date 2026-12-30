@@ -55,7 +55,7 @@ export default function MenuLateral({ itens, inicio, nome, sair }: Props) {
           ))}
         </nav>
         <div className="mt-auto flex flex-wrap items-center gap-3 border-t border-white/15 px-3 pt-3 text-sm">
-          {nome ? <span className="w-full truncate font-semibold">{nome}</span> : null}
+          {nome ? <span className="w-full break-words font-semibold">{nome}</span> : null}
           <Link href="/conta" onClick={fechar} className="!text-white underline">Conta</Link>
           {sair}
         </div>
