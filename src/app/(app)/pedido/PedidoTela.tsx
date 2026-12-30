@@ -6,7 +6,7 @@ import { Alert } from "@/components/ui/Alert";
 import { buttonClasses } from "@/components/ui/classes";
 import { TituloDaPagina } from "@/components/ui/Pagina";
 import { allocate } from "@/lib/allocation";
-import { addFraction, fromThousandths, subFraction, toThousandths } from "@/lib/quantity";
+import { addFraction, fromThousandths, mostrarQuantidade as ver, subFraction, toThousandths } from "@/lib/quantity";
 import {
   buscarProdutos,
   carregarProduto,
@@ -87,7 +87,7 @@ export default function PedidoTela() {
     return (
       <main data-assunto="pedido" className="mx-auto max-w-md pb-8 text-center">
         <div className="painel">
-          <p>Pedido lançado. Anote o número na papeleta:</p>
+          <p>Pedido lançado.</p>
           <p className="font-display text-8xl font-black text-marca" style={{ margin: "0 0 1rem" }}>{numero}</p>
           <button type="button" onClick={reiniciar} className={buttonClasses({ tamanho: "lg", cheio: true })}>Novo pedido</button>
         </div>
@@ -161,14 +161,14 @@ export default function PedidoTela() {
 
       <section className="painel">
         <div className="flex flex-wrap gap-2">
-          <p className="!mb-0 rounded-lg bg-fundo px-3 py-2">Saldo total: <strong>{dados.saldoTotal} {dados.unidade}</strong></p>
+          <p className="!mb-0 rounded-lg bg-fundo px-3 py-2">Saldo total: <strong>{ver(dados.saldoTotal)} {dados.unidade}</strong></p>
           {aberto && (
             <p className="!mb-0 rounded-lg bg-aviso-suave px-3 py-2">
-              Grupo aberto (etiqueta {aberto.code}): <strong>{saldoDoAberto} {dados.unidade}</strong>
+              Grupo aberto (etiqueta {aberto.code}): <strong>{saldoDoAberto && ver(saldoDoAberto)} {dados.unidade}</strong>
             </p>
           )}
         </div>
-        {lido && <p className="!mt-2 text-sm text-tinta/70">Etiqueta lida: {lido.code} (saldo {lido.balance} {dados.unidade})</p>}
+        {lido && <p className="!mt-2 text-sm text-tinta/70">Etiqueta lida: {lido.code} (saldo {ver(lido.balance)} {dados.unidade})</p>}
         {outros.length > 0 && (
           <div className="mt-2">
             <button type="button" onClick={() => setVerOutros(!verOutros)} aria-expanded={verOutros}
@@ -177,7 +177,7 @@ export default function PedidoTela() {
             </button>
             {verOutros && (
               <ul className="!mb-0 !mt-1 !list-none !pl-0 text-sm">
-                {outros.map((g) => <li key={g.id}>Etiqueta {g.code}: {g.balance} {dados.unidade}</li>)}
+                {outros.map((g) => <li key={g.id}>Etiqueta {g.code}: {ver(g.balance)} {dados.unidade}</li>)}
               </ul>
             )}
           </div>
@@ -187,7 +187,7 @@ export default function PedidoTela() {
       {avisoR7 && aberto && (
         <div className="mb-3">
           <Alert tom="aviso">
-            Recomendamos consumir primeiro o grupo aberto (etiqueta {aberto.code}, saldo {aberto.balance} {dados.unidade}).
+            Recomendamos consumir primeiro o grupo aberto (etiqueta {aberto.code}, saldo {ver(aberto.balance)} {dados.unidade}).
             Você pode continuar com o grupo que escolheu.
           </Alert>
         </div>
@@ -198,7 +198,7 @@ export default function PedidoTela() {
       ) : (
         <section className="painel">
           <p className="!mb-2 text-center font-display text-7xl font-black text-tinta">
-            {qty} <small className="text-2xl font-bold">{dados.unidade}</small>
+            {ver(qty)} <small className="text-2xl font-bold">{dados.unidade}</small>
           </p>
           <div className="mb-4 grid grid-cols-2 gap-3">
             <button type="button" className={buttonClasses({ variante: "escuro", tamanho: "lg", cheio: true }) + " !min-h-16 !text-4xl"} disabled={qty === "0.000"}
@@ -214,7 +214,7 @@ export default function PedidoTela() {
             <ul>
               {distribuicao.lines.map((l) => (
                 <li key={l.group_id}>
-                  Etiqueta {dados.grupos.find((g) => g.id === l.group_id)?.code}: {l.qty} {dados.unidade}
+                  Etiqueta {dados.grupos.find((g) => g.id === l.group_id)?.code}: {ver(l.qty)} {dados.unidade}
                 </li>
               ))}
             </ul>
@@ -224,19 +224,19 @@ export default function PedidoTela() {
             <div>
               <p>
                 {lidoId
-                  ? `Faltam ${distribuicao.remaining} ${dados.unidade}. De qual grupo você tirou o complemento?`
+                  ? `Faltam ${ver(distribuicao.remaining)} ${dados.unidade}. De qual grupo você tirou o complemento?`
                   : "De qual grupo você tirou?"}
               </p>
               {escolhiveis.map((g) => (
                 <button key={g.id} type="button" onClick={() => setExtras([...extras, g.id])} className={buttonClasses({ variante: "contorno", cheio: true }) + " mb-2"}>
-                  Etiqueta {g.code} — saldo {g.balance}
+                  Etiqueta {g.code} — saldo {ver(g.balance)}
                 </button>
               ))}
             </div>
           )}
 
           <label>
-            Observação (pode ser o nome do cliente)
+            Observação
             <input className="w-full" value={obs} onChange={(e) => setObs(e.target.value)} />
           </label>
           <button type="button" onClick={confirmar} className={buttonClasses({ tamanho: "lg", cheio: true })}

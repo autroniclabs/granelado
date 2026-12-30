@@ -27,3 +27,8 @@ export function subFraction(current: string, step: string): string {
   const dif = toThousandths(current) - toThousandths(step);
   return fromThousandths(dif < 0n ? 0n : dif);
 }
+
+/** Como a quantidade aparece na tela: "3.000" → "3" (e não parece três mil); "2.500" → "2,5". */
+export function mostrarQuantidade(value: string): string {
+  return fromThousandths(toThousandths(value)).replace(/\.?0+$/, "").replace(".", ",");
+}
