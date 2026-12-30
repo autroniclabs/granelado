@@ -1,13 +1,13 @@
-# Retomada do trabalho (atualizado em 29/12/2026)
+# Retomada do trabalho (atualizado em 30/12/2026)
 
 Use este arquivo para continuar depois de uma queda de energia. O texto bruto da conversa fica em
 `C:\Users\jr\.claude\projects\d---PROJETO-GRANEL\20d5b93a-dc12-4578-9804-a4fc42132798.jsonl` (no computador do dono).
 
-## Parei aqui (29/12/2026)
-- **Visual verde, etapas 1 a 4: publicadas** (no `main` e enviadas ao GitHub). Falta o dono conferir no site as cores e telas da etapa 4 (Produtos, Usuários, Aparelhos, Relatórios, Auditoria, Configurações).
-- **Próximo:** etapa 5 (Pedido e Caixa, **sem toques a mais no celular**) e etapa 6 (página pública, login e avisos). Desenho em `docs/superpowers/specs/2026-12-29-visual-verde-design.md`.
+## Parei aqui (30/12/2026)
+- **Visual verde, etapas 1 a 5: publicadas** (no `main` e enviadas ao GitHub). Falta o dono conferir no site o Pedido (com a câmera do celular) e o Caixa.
+- **Próximo:** etapa 6 (página pública, login e avisos). Desenho em `docs/superpowers/specs/2026-12-29-visual-verde-design.md`.
 - Banco da nuvem em dia: migrações 0001 a 0031 aplicadas. Nada para rodar no banco.
-- Suítes: 182 Vitest, 651 pgTAP (o banco não mudou depois da 0031).
+- Suítes: 184 Vitest, 651 pgTAP (o banco não mudou depois da 0031).
 
 ## Onde estamos
 - Granelado: SaaS de controle de estoque de produtos vendidos em pedaços (Next.js 16.5, React 19, Supabase, Vitest). Dono é leigo e fala português: responder em português simples, com passo a passo.
