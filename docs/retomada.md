@@ -1,26 +1,28 @@
-# Retomada do trabalho (atualizado em 25/12/2026)
+# Retomada do trabalho (atualizado em 29/12/2026)
 
 Use este arquivo para continuar depois de uma queda de energia. O texto bruto da conversa fica em
 `C:\Users\jr\.claude\projects\d---PROJETO-GRANEL\20d5b93a-dc12-4578-9804-a4fc42132798.jsonl` (no computador do dono).
 
 ## Parei aqui (29/12/2026)
-- **Visual verde**, etapas 1 a 3 prontas no ramo `feat/visual-verde` (só neste computador, **não publicado**): cores, fonte, logo, menu lateral, formulários, início da gestão e Estoque com a trena. Sem migração no banco. 179 testes Vitest.
-- Falta: o dono conferir as fotos (`D:\\Downloads\\granelado-etapas2e3`) e autorizar juntar no `main`. Depois, etapas 4 a 6 do desenho em `docs/superpowers/specs/2026-12-29-visual-verde-design.md`.
-- Já no ar: registro de alterações, planilhas com acentos (Windows-1252), traço de corte, repetir a senha. Teste guiado de usuários aprovado.
+- **Visual verde, etapas 1 a 4: publicadas** (no `main` e enviadas ao GitHub). Falta o dono conferir no site as cores e telas da etapa 4 (Produtos, Usuários, Aparelhos, Relatórios, Auditoria, Configurações).
+- **Próximo:** etapa 5 (Pedido e Caixa, **sem toques a mais no celular**) e etapa 6 (página pública, login e avisos). Desenho em `docs/superpowers/specs/2026-12-29-visual-verde-design.md`.
+- Banco da nuvem em dia: migrações 0001 a 0031 aplicadas. Nada para rodar no banco.
+- Suítes: 182 Vitest, 651 pgTAP (o banco não mudou depois da 0031).
 
 ## Onde estamos
 - Granelado: SaaS de controle de estoque de produtos vendidos em pedaços (Next.js 16.5, React 19, Supabase, Vitest). Dono é leigo e fala português: responder em português simples, com passo a passo.
-- **Produção:** www.granelado.com.br publica o ramo **main** (Vercel). O `main` contém a Fase 6 (controle de acesso, tarefas 20–24) e o redesenho visual (etapas 1 a 4), aprovado pelo dono em 11/12/2026.
-- Banco da nuvem com migrações 0001–0029 (a 0028 foi aplicada em 20/12/2026 e a 0029 confirmada em 24/12/2026). Resend e SMTP configurados. DNS na Vercel.
+- **Produção:** www.granelado.com.br publica o ramo **main** (Vercel). O `gh` não está instalado: o Claude não vê o painel da Vercel.
+- Resend e SMTP configurados. DNS na Vercel.
 - A conta do dono é também gestor (mesma conta em `platform_owners`).
 
-## Visual (feito)
-- Tailwind v4, tema industrial (chumbo, laranja, amarelo), fontes Barlow + Inter, logomarca "Granelado" sem frase, só tema claro.
-- Componentes em `src/components/ui/` (Logo, Button, Field, Card, Alert, Badge, MenuDoApp, MenuLinks, classes.ts).
+## Visual atual (verde)
+- Tailwind v4, só tema claro. Ação `#0F6B55`, menu `#0C3B31`, claro `#E3F5EE`, fundo `#F7F9F9`, texto `#17332C`. Fonte DM Sans. Logomarca: cubo verde e "Granelado", sem frase.
+- Menu lateral (`src/components/ui/MenuLateral.tsx`), ícones em dois tons (`Icone.tsx`), Estoque com a trena (`Trena.tsx`).
+- **Uma cor por assunto** (etapa 4): verde (pedido, auditoria, aparelhos), azul (caixa, relatórios), âmbar (estoque, usuários), roxo (produtos, configurações). Ver `src/components/ui/cores.ts`, `Pagina.tsx` e `main[data-assunto]` em `globals.css`.
+- Registro de alterações: uma cor por categoria (`auditoria/registro/coresDaCategoria.ts`). A lista ação → categoria de `src/lib/registro.ts` espelha a da migração 0030, e há teste que compara as duas.
 - Menu por perfil: `src/lib/menu.ts` (`menuFor`, `destinoInicial`) e `effectivePermissions` em `src/lib/permissions.ts`.
 - Entrada: gestor e supervisor vão para `/gestao`; vendedor para `/pedido`; caixa para `/caixa`; dono para `/dono`.
-- Contraste: texto sobre laranja é chumbo-escuro `#1F2225` (branco falha); links usam `#B3470B`.
-- Documentos: `docs/superpowers/specs/2026-12-10-visual-design.md`, `...-visual-stitch.md` e o plano em `docs/superpowers/plans/`.
+- O tema antigo (chumbo e laranja) foi substituído; os documentos de 10/12 em `docs/superpowers/` são só histórico.
 
 ## Feito depois do visual (12/12/2026)
 - Cabeçalhos de segurança simples em `next.config.ts` (câmera liberada só para o próprio site). O CSP ainda não foi feito: seria em modo de teste (`Report-Only`) primeiro.
@@ -48,26 +50,17 @@ Use este arquivo para continuar depois de uma queda de energia. O texto bruto da
 - **Teste 2 (entrada de estoque e etiquetas), parte feita pelo dono:** entrada de 3 unidades e impressão física funcionaram; as recusas (0, negativo, fração, acima do máximo) também funcionaram. Spinner de carregamento na busca de produto: anel grosso laranja, meio segundo por volta (`src/components/ui/Spinner.tsx`).
 - Suítes: 111 Vitest, 596 pgTAP.
 
-## Pronto no ramo, falta publicar (24/12/2026): Registro de alterações
-- Ramo `feat/registro-alteracoes` (**não está no `main`, ou seja, ainda não está no site**). Desenho em `docs/superpowers/specs/2026-12-23-registro-de-alteracoes-design.md`, plano em `docs/superpowers/plans/2026-12-23-registro-de-alteracoes.md`. As 5 tarefas estão feitas.
-- **Aba nova:** Auditoria → **Registro de alterações** (`/auditoria/registro`): resumo de hoje, filtros (período, usuário, categoria, incluir rotina), tabela de 50 em 50 e botão **Baixar planilha**.
-- **Quem vê o quê** (conferido no banco): é preciso ter a permissão **Auditoria**. O gestor vê tudo da loja. O supervisor (e qualquer outro que não seja gestor) **não vê** "Pessoas e permissões", "Produtos e configuração" nem "Outras", e não vê ações de acesso e aparelhos de gestores e supervisores.
-- **Leitura direta fechada** (dentro da 0030, decisão do dono em 25/12): pela API, só o gestor da loja e o dono da plataforma leem o registro bruto; os demais só pelas telas.
-- **Reimpressão de etiqueta agora exige motivo** (até 200 letras). O registro é gravado antes de abrir a janela de impressão.
-- Melhorias que ficaram para depois: a baixa não diz de qual grupo foi ("Saldo 10 → 8"); planilha muito grande (milhares de linhas) demora e, se alguém mexer na loja durante o download, pode repetir uma linha.
-- Suítes: 164 Vitest, 643 pgTAP (tsc, eslint e build limpos). Testes automáticos apenas: **ninguém testou as telas novas à mão ainda**.
-- Banco da nuvem: a 0029 **já está aplicada**; **falta só a 0030**.
-
-### O que o dono faz para publicar
-**Atenção:** faça os passos 3 e 4 um logo depois do outro, num horário sem movimento, e deixe o Claude aberto e avisado **antes** do passo 3. Do passo 3 até a Vercel terminar de publicar (alguns minutos depois do passo 4), a **reimpressão de etiqueta não funciona** no site (a 0030 muda o banco e o site ainda é o antigo).
-1. No terminal, na pasta do projeto: `git checkout feat/registro-alteracoes`.
-2. `npx supabase db push --remote --dry-run` (só mostra o que faria). Deve listar **apenas** a `0030_registro_de_alteracoes.sql`. Se listar outra coisa, pare e avise o Claude.
-3. `npx supabase db push --remote` (aplica de verdade). Se o terminal pedir senha, digite só no terminal; não mande para ninguém.
-4. Na mesma hora: `git checkout main` e avisar o Claude para juntar o ramo no `main` e enviar (a Vercel publica sozinha em alguns minutos).
-5. Conferir no site: em **Estoque**, clicar em **Reimprimir etiqueta** num grupo, tentar imprimir sem motivo (deve recusar), preencher o motivo e imprimir; depois abrir **Auditoria → Registro de alterações** e ver se a linha aparece com o motivo. **Esta conferência ainda está pendente.**
+## Feito em 24 a 29/12/2026 (tudo publicado)
+- **Registro de alterações** (migração 0030): aba em Auditoria (`/auditoria/registro`) com resumo de hoje, filtros, tabela e **Baixar planilha**. Precisa da permissão Auditoria; o supervisor não vê pessoas, permissões, configuração nem os acessos de gestores e supervisores. Reimpressão de etiqueta agora **exige motivo**. Conferido pelo dono.
+- **Planilhas** em Windows-1252, para o Excel antigo mostrar os acentos (`src/lib/csv.ts`).
+- **Etiqueta:** linha de corte cheia à esquerda (`print.css`), conferida pelo dono.
+- **Repetir a senha** no primeiro acesso e no cadastro da loja.
+- **Produto com peça em estoque não pode ser editado** (migração 0031, teste `205_produto_em_estoque.sql`), e botão **Novo** na tela de produtos.
+- **Visual verde**, etapas 1 a 4.
 
 ### Para corrigir depois
 - **Outras telas e a conta dono + gestor:** Movimentações, Usuários, Aparelhos e outras parecem não filtrar pela loja atual; a conta que é dono da plataforma e gestor pode ver nomes de outras lojas nelas. No Registro de alterações isso já foi corrigido (`lerLojaAtual` em `auditoria/registro/consulta.ts`).
+- Registro de alterações: a baixa não diz de qual grupo foi ("Saldo 10 → 8"); planilha muito grande demora e pode repetir uma linha se alguém mexer na loja durante o download.
 
 ### Perguntas em aberto para o dono
 - A divisão do supervisor usa o nível **atual** da pessoa: quem deixou de ser supervisor passa a aparecer no histórico de acessos que o supervisor vê. Está bom assim?
@@ -76,12 +69,12 @@ Use este arquivo para continuar depois de uma queda de energia. O texto bruto da
 Quando há migração nova: `git checkout <ramo>`, `npx supabase db push --remote --dry-run` (deve listar só as migrações novas), depois `npx supabase db push --remote`, depois `git checkout main` e avisar o Claude, que junta no `main` (a Vercel publica o `main` sozinha). Sem migração, basta o Claude juntar no `main`.
 
 ## Pendências (ordem sugerida)
-2. **Testes guiados com o dono** (em andamento): o Teste 1 (cadastro de produto) está feito. **Teste 2: entrada de estoque** com **impressão de etiquetas**: entrada de 3 unidades e impressão física e as recusas (0, negativo, fração, acima do máximo) já funcionaram (20/12/2026); falta conferir só a reimpressão registrada na auditoria (depois de publicar o Registro de alterações; passo 5 acima). Depois: criação de usuários, pedido pelo vendedor e finalização no caixa, relatórios, fim de expediente, auditoria, aparelhos, configurações. A câmera já abre; a **leitura de etiquetas** ainda não foi testada.
+2. **Testes guiados com o dono:** feitos cadastro de produto, entrada de estoque com impressão, reimpressão registrada na auditoria, criação de usuários e aprovação de aparelhos. Faltam: pedido pelo vendedor e finalização no caixa, relatórios, fim de expediente, contagem da auditoria e configurações. A câmera já abre; a **leitura de etiquetas** ainda não foi testada.
 3. **CSP** (política de conteúdo) em modo de teste primeiro.
 4. Limite de tentativas de login e backups do Supabase (verificar).
 5. **Termos e Privacidade** definitivos (hoje provisórios).
 5b. Decidido não fazer (dono, 20/12): restaurar o nome do produto com Esc ou clique fora, e aviso de status para leitor de tela.
-6. Refinar telas de gestão; aviso de desenvolvimento `Date.now()` nas telas da loja (o build passa).
+6. Ramos já juntados no `main` continuam neste computador (apagar só com o OK do dono). Aviso de desenvolvimento `Date.now()` nas telas da loja (o build passa).
 7. Conversa com contador; Vercel Hobby é uso não comercial (migrar para Pro antes de cobrar).
 8. A conta do dono ainda é também gestor da loja de teste; vale ter uma conta de dono sem loja. (O login manda quem é dono para `/dono`; a loja se abre digitando `/gestao` na barra de endereço.)
 9. Corrigir uma palavra errada no template de e-mail do Supabase (painel: Authentication, Emails; modelos Confirm sign up e Magic Link). O dono já foi orientado; a cópia local é `supabase/templates/codigo.html`.
