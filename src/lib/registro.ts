@@ -245,3 +245,17 @@ export function detalheDaAcao(l: LinhaRegistro, { fuso = "America/Sao_Paulo", pe
       return "";
   }
 }
+
+const ACOES_DA_CATEGORIA: Record<string, string> = {
+  estoque: "baixa grupo_excluido etiqueta_substituida reimpressao etiqueta_invalida aviso_grupo_aberto_ignorado grupo_incluido",
+  pedidos: "pedido_cancelado pedido_estornado pedido_lancado pedido_liberado",
+  acessos: "aparelho_novo aparelho_aprovado aparelho_recusado aparelho_revogado sessao_derrubada acesso_negado acesso_pausado acesso_liberado liberacao_temporaria liberacao_cancelada aparelho_registrado",
+  pessoas: "usuario_criado permissao_alterada nivel_alterado convite_aceito usuario_ativado usuario_inativado gestor_nomeado gestor_excluido gestor_saiu",
+  configuracao: "produto_criado produto_alterado sku_alterado expediente_alterado escala_alterada fuso_alterado",
+  auditoria: "auditoria_aberta auditoria_encerrada consistencia_verificada",
+};
+
+/** A categoria de uma ação, igual à do banco. O resumo de hoje só traz a ação. */
+export function categoriaDaAcao(action: string): string {
+  return Object.keys(ACOES_DA_CATEGORIA).find((c) => ACOES_DA_CATEGORIA[c].split(" ").includes(action)) ?? "outras";
+}

@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import { Alert } from "@/components/ui/Alert";
-import { Card } from "@/components/ui/Card";
+import { Icone } from "@/components/ui/Icone";
 import { formatUser } from "@/lib/formatUser";
 import { mensagemDeErro } from "@/lib/mensagens";
-import { rotuloDaAcao, type LinhaRegistro } from "@/lib/registro";
+import { categoriaDaAcao, rotuloDaAcao, type LinhaRegistro } from "@/lib/registro";
 import { createServerClient } from "@/lib/supabase/server";
 import { Abas } from "@/components/ui/Abas";
 import { TituloDaPagina } from "@/components/ui/Pagina";
@@ -20,6 +20,7 @@ import {
   mensagemSemLinhas,
   POR_PAGINA,
 } from "./consulta";
+import { corDaCategoria } from "./coresDaCategoria";
 
 export const metadata = { title: "Registro de alterações — Granelado" };
 
@@ -75,14 +76,22 @@ async function Registro({ searchParams }: Props) {
         ) : hoje.length === 0 ? (
           <p>Nada de atenção hoje.</p>
         ) : (
-          <div className="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {hoje.map((r) => (
-              <Card key={r.action}>
-                <span className="block font-display text-3xl font-black text-tinta">{r.total}</span>
-                <span className="text-sm">{rotuloDaAcao(r.action)}</span>
-              </Card>
-            ))}
-          </div>
+          <ul className="!mb-4 grid !list-none grid-cols-2 gap-3 !pl-0 sm:grid-cols-3 lg:grid-cols-4">
+            {hoje.map((r) => {
+              const cor = corDaCategoria(categoriaDaAcao(r.action));
+              return (
+                <li key={r.action} className={`flex items-center gap-3 rounded-2xl border-l-4 p-4 ${cor.fundo}`}>
+                  <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${cor.etiqueta}`}>
+                    <Icone nome={cor.icone} className="size-6" />
+                  </span>
+                  <span>
+                    <strong className="block text-3xl leading-none tabular-nums">{r.total}</strong>
+                    <span className="text-sm">{rotuloDaAcao(r.action)}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
         )}
       </section>
 
@@ -147,7 +156,12 @@ async function Registro({ searchParams }: Props) {
                       <tr key={l.id}>
                         <td>{colunas["Data e hora"]}</td>
                         <td>{colunas["Usuário"]}</td>
-                        <td>{colunas["O que foi feito"]}</td>
+                        <td>
+                          <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-bold ${corDaCategoria(l.category).etiqueta}`}>
+                            <Icone nome={corDaCategoria(l.category).icone} className="size-4" />
+                            {colunas["O que foi feito"]}
+                          </span>
+                        </td>
                         <td>{colunas["Detalhe"]}</td>
                         <td>{colunas["Motivo"]}</td>
                       </tr>

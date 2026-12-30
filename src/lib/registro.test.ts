@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { consultaDoRegistro, hojeNoFuso, lerFiltrosRegistro } from "@/app/(app)/auditoria/registro/consulta";
-import { detalheDaAcao, motivoDaAcao, ROTULO_CATEGORIA, rotuloDaAcao, type LinhaRegistro } from "./registro";
+import { categoriaDaAcao, detalheDaAcao, motivoDaAcao, ROTULO_CATEGORIA, rotuloDaAcao, type LinhaRegistro } from "./registro";
 
 function linha(action: string, extra: Partial<LinhaRegistro> = {}): LinhaRegistro {
   return {
@@ -198,5 +198,17 @@ describe("hojeNoFuso", () => {
   it("usa o dia do fuso da loja, não o do servidor", () => {
     expect(hojeNoFuso("America/Sao_Paulo", new Date("2026-12-24T02:00:00Z"))).toBe("2026-12-23");
     expect(hojeNoFuso("America/Sao_Paulo", new Date("2026-12-24T04:00:00Z"))).toBe("2026-12-24");
+  });
+});
+
+describe("categoriaDaAcao", () => {
+  it("é a mesma divisão que o banco faz (migração 0030)", () => {
+    const sql = readFileSync("supabase/migrations/0030_registro_de_alteracoes.sql", "utf-8");
+    const blocos = [...sql.matchAll(/when p_action in \(([^)]*)\) then '(estoque|pedidos|acessos|pessoas|configuracao|auditoria)'/g)];
+    expect(blocos).toHaveLength(6);
+    for (const [, lista, categoria] of blocos) {
+      for (const [, acao] of lista.matchAll(/'([a-z_]+)'/g)) expect([acao, categoriaDaAcao(acao)]).toEqual([acao, categoria]);
+    }
+    expect(categoriaDaAcao("acao_nova")).toBe("outras");
   });
 });
