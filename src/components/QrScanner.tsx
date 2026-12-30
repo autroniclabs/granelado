@@ -63,9 +63,9 @@ export default function QrScanner({ onCode }: { onCode: (code: number) => void }
     <div>
       <video ref={videoRef} className="mb-3 rounded-xl" style={{ width: "100%", maxWidth: 360, display: ligada ? "block" : "none" }} muted playsInline />
       {!ligada ? (
-        <button type="button" onClick={ligar} className={buttonClasses({ tamanho: "lg", cheio: true })}>Ler etiqueta com a câmera</button>
+        <button type="button" onClick={ligar} className={buttonClasses({ tamanho: "lg", cheio: true }) + " mb-4"}>Ler etiqueta com a câmera</button>
       ) : (
-        <button type="button" onClick={desligar} className={buttonClasses({ variante: "contorno", cheio: true })}>Desligar câmera</button>
+        <button type="button" onClick={desligar} className={buttonClasses({ variante: "contorno", cheio: true }) + " mb-4"}>Desligar câmera</button>
       )}
       {aviso && <p role="alert" style={{ color: "#b00020" }}>{aviso}</p>}
       <form onSubmit={usarDigitado}>

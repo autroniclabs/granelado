@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import QrScanner from "@/components/QrScanner";
 import { Alert } from "@/components/ui/Alert";
 import { buttonClasses } from "@/components/ui/classes";
+import { TituloDaPagina } from "@/components/ui/Pagina";
 import { allocate } from "@/lib/allocation";
 import { addFraction, fromThousandths, subFraction, toThousandths } from "@/lib/quantity";
 import {
@@ -84,34 +85,42 @@ export default function PedidoTela() {
 
   if (numero !== null) {
     return (
-      <main className="mx-auto max-w-md pb-8 text-center">
-        <p>Pedido lançado. Anote o número na papeleta:</p>
-        <p className="font-display text-8xl font-black text-tinta" style={{ margin: 0 }}>{numero}</p>
-        <button type="button" onClick={reiniciar} className={buttonClasses({ tamanho: "lg", cheio: true })}>Novo pedido</button>
+      <main data-assunto="pedido" className="mx-auto max-w-md pb-8 text-center">
+        <div className="painel">
+          <p>Pedido lançado. Anote o número na papeleta:</p>
+          <p className="font-display text-8xl font-black text-marca" style={{ margin: "0 0 1rem" }}>{numero}</p>
+          <button type="button" onClick={reiniciar} className={buttonClasses({ tamanho: "lg", cheio: true })}>Novo pedido</button>
+        </div>
       </main>
     );
   }
 
   if (!dados) {
     return (
-      <main className="mx-auto max-w-md pb-8">
-        <h1>Novo pedido</h1>
+      <main data-assunto="pedido" className="mx-auto max-w-md pb-8">
+        <TituloDaPagina icone="pedido" titulo="Novo pedido" />
         {erro && <div className="mb-3"><Alert tom="erro">{erro}</Alert></div>}
-        <QrScanner onCode={aoLerCodigo} />
-        <form onSubmit={pesquisar}>
-          <label>
-            Etiqueta ilegível? Busque o produto por nome ou código da loja
-            <input value={busca} onChange={(e) => setBusca(e.target.value)} />
-          </label>
-          <button type="submit" disabled={ocupado} className={buttonClasses({ variante: "escuro", cheio: true })}>Buscar</button>
-        </form>
-        <ul className="mt-3 flex list-none flex-col gap-2 pl-0">
-          {achados.map((p) => (
-            <li key={p.id}>
-              <button type="button" onClick={() => escolherProduto(p.id)} className={buttonClasses({ variante: "contorno", cheio: true })}>{p.name} ({p.sku})</button>
-            </li>
-          ))}
-        </ul>
+        <section className="painel">
+          <QrScanner onCode={aoLerCodigo} />
+        </section>
+        <section className="painel">
+          <form onSubmit={pesquisar}>
+            <label>
+              Etiqueta ilegível? Busque o produto por nome ou código da loja
+              <input value={busca} onChange={(e) => setBusca(e.target.value)} />
+            </label>
+            <button type="submit" disabled={ocupado} className={buttonClasses({ variante: "escuro", cheio: true })}>Buscar</button>
+          </form>
+          {achados.length > 0 && (
+            <ul className="!mt-3 flex !list-none flex-col gap-2 !pl-0">
+              {achados.map((p) => (
+                <li key={p.id}>
+                  <button type="button" onClick={() => escolherProduto(p.id)} className={buttonClasses({ variante: "contorno", cheio: true })}>{p.name} ({p.sku})</button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </main>
     );
   }
@@ -146,45 +155,55 @@ export default function PedidoTela() {
   }
 
   return (
-    <main className="mx-auto max-w-md pb-8">
-      <h1>{dados.nome}</h1>
+    <main data-assunto="pedido" className="mx-auto max-w-md pb-8">
+      <TituloDaPagina icone="pedido" titulo={dados.nome} />
       {erro && <div className="mb-3"><Alert tom="erro">{erro}</Alert></div>}
-      <p>Saldo total: <strong>{dados.saldoTotal} {dados.unidade}</strong></p>
-      {aberto && (
-        <p>
-          Grupo aberto (etiqueta {aberto.code}): <strong>{saldoDoAberto} {dados.unidade}</strong>
-        </p>
-      )}
-      {outros.length > 0 && (
-        <p>
-          <button type="button" onClick={() => setVerOutros(!verOutros)}>…</button>{" "}
-          {verOutros && (
-            <span>
-              {outros.map((g) => `etiqueta ${g.code}: ${g.balance}`).join(" · ")}
-            </span>
+
+      <section className="painel">
+        <div className="flex flex-wrap gap-2">
+          <p className="!mb-0 rounded-lg bg-fundo px-3 py-2">Saldo total: <strong>{dados.saldoTotal} {dados.unidade}</strong></p>
+          {aberto && (
+            <p className="!mb-0 rounded-lg bg-aviso-suave px-3 py-2">
+              Grupo aberto (etiqueta {aberto.code}): <strong>{saldoDoAberto} {dados.unidade}</strong>
+            </p>
           )}
-        </p>
-      )}
-      {lido && <p>Etiqueta lida: {lido.code} (saldo {lido.balance} {dados.unidade})</p>}
+        </div>
+        {lido && <p className="!mt-2 text-sm text-tinta/70">Etiqueta lida: {lido.code} (saldo {lido.balance} {dados.unidade})</p>}
+        {outros.length > 0 && (
+          <div className="mt-2">
+            <button type="button" onClick={() => setVerOutros(!verOutros)} aria-expanded={verOutros}
+              className="!bg-transparent !p-0 text-sm !text-marca underline">
+              {verOutros ? "Esconder outros grupos" : `Outros grupos (${outros.length})`}
+            </button>
+            {verOutros && (
+              <ul className="!mb-0 !mt-1 !list-none !pl-0 text-sm">
+                {outros.map((g) => <li key={g.id}>Etiqueta {g.code}: {g.balance} {dados.unidade}</li>)}
+              </ul>
+            )}
+          </div>
+        )}
+      </section>
 
       {avisoR7 && aberto && (
-        <Alert tom="aviso">
-          Recomendamos consumir primeiro o grupo aberto (etiqueta {aberto.code}, saldo {aberto.balance} {dados.unidade}).
-          Você pode continuar com o grupo que escolheu.
-        </Alert>
+        <div className="mb-3">
+          <Alert tom="aviso">
+            Recomendamos consumir primeiro o grupo aberto (etiqueta {aberto.code}, saldo {aberto.balance} {dados.unidade}).
+            Você pode continuar com o grupo que escolheu.
+          </Alert>
+        </div>
       )}
 
       {semSaldo ? (
         <p>Este produto não tem saldo no Granelado. Venda do estoque normal.</p>
       ) : (
-        <>
-          <p className="text-center font-display text-7xl font-black text-tinta" style={{ margin: "0.5rem 0" }}>
+        <section className="painel">
+          <p className="!mb-2 text-center font-display text-7xl font-black text-tinta">
             {qty} <small className="text-2xl font-bold">{dados.unidade}</small>
           </p>
-          <div style={{ display: "flex", gap: "1rem", justifyContent: "center" }}>
-            <button type="button" className={buttonClasses({ variante: "escuro", tamanho: "lg" }) + " !text-3xl w-24"} disabled={qty === "0.000"}
+          <div className="mb-4 grid grid-cols-2 gap-3">
+            <button type="button" className={buttonClasses({ variante: "escuro", tamanho: "lg", cheio: true }) + " !min-h-16 !text-4xl"} disabled={qty === "0.000"}
               onClick={() => setQty(subFraction(qty, dados.fracaoMinima))} aria-label="Diminuir">−</button>
-            <button type="button" className={buttonClasses({ tamanho: "lg" }) + " !text-3xl w-24"} disabled={noMaximo}
+            <button type="button" className={buttonClasses({ tamanho: "lg", cheio: true }) + " !min-h-16 !text-4xl"} disabled={noMaximo}
               onClick={() => setQty(addFraction(qty, dados.fracaoMinima, dados.saldoTotal))} aria-label="Aumentar">+</button>
           </div>
           {noMaximo && (
@@ -218,13 +237,13 @@ export default function PedidoTela() {
 
           <label>
             Observação (pode ser o nome do cliente)
-            <input value={obs} onChange={(e) => setObs(e.target.value)} />
+            <input className="w-full" value={obs} onChange={(e) => setObs(e.target.value)} />
           </label>
           <button type="button" onClick={confirmar} className={buttonClasses({ tamanho: "lg", cheio: true })}
             disabled={ocupado || toThousandths(qty) === 0n || falta}>Confirmar pedido</button>
-        </>
+        </section>
       )}
-      <button type="button" onClick={reiniciar} className={buttonClasses({ variante: "contorno", cheio: true }) + " mt-3"}>Descartar</button>
+      <button type="button" onClick={reiniciar} className={buttonClasses({ variante: "contorno", cheio: true })}>Descartar</button>
     </main>
   );
 }
