@@ -6,9 +6,9 @@ Use este arquivo para continuar depois de uma queda de energia. O texto bruto da
 ## Parei aqui (30/12/2026)
 - **Visual verde, etapas 1 a 5: publicadas** (no `main` e enviadas ao GitHub). Falta o dono conferir no site o Pedido (com a câmera do celular) e o Caixa.
 - **Menu lateral** mostra "Nome - Cargo" (`src/lib/nomeECargo.ts`). Se aparecer um telefone, ele foi gravado no campo nome (`profiles.name`); o gestor corrige no botão abaixo.
-- **Botão "Corrigir nome"** em Usuários (só gestor; função `rename_user`, migração **0032**): pronto no ramo `feat/corrigir-nome`. **Falta o dono aplicar a 0032 na nuvem**; só depois juntar no `main`.
+- **Botão "Corrigir nome"** em Usuários (só gestor; função `rename_user`, migração **0032**): publicado em 30/12; falta o dono conferir no site.
 - **Próximo:** etapa 6 (página pública, login e avisos). Desenho em `docs/superpowers/specs/2026-12-29-visual-verde-design.md`.
-- Banco da nuvem: migrações 0001 a 0031 aplicadas; falta a 0032.
+- Banco da nuvem: migrações 0001 a 0032 aplicadas (a 0032 confirmada pelo dono em 30/12). Nada para rodar no banco.
 - Suítes: 193 Vitest, 667 pgTAP.
 
 ## Onde estamos
