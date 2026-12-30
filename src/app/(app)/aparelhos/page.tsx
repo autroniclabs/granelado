@@ -1,6 +1,8 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { TituloDaPagina } from "@/components/ui/Pagina";
 import { Badge } from "@/components/ui/Badge";
+import { buttonClasses } from "@/components/ui/classes";
 import { createServerClient } from "@/lib/supabase/server";
 import { formatUser } from "@/lib/formatUser";
 import { DecidirAparelho, RevogarAparelho } from "./FilaDeAparelhos";
@@ -15,15 +17,20 @@ const AVISOS: Record<string, string> = {
   sessao_derrubada: "abriu a conta em outro aparelho e derrubou a sessão anterior",
 };
 
-export default function AparelhosPage() {
+const AVISOS_NA_TELA = 5;
+
+type Props = { searchParams: Promise<{ avisos?: string }> };
+
+export default function AparelhosPage({ searchParams }: Props) {
   return (
     <Suspense fallback={<main data-assunto="aparelhos" className="mx-auto max-w-6xl"><p>Carregando…</p></main>}>
-      <Aparelhos />
+      <Aparelhos searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Aparelhos() {
+async function Aparelhos({ searchParams }: Props) {
+  const todos = (await searchParams).avisos === "todos";
   const supabase = await createServerClient();
   const { data: pode } = await supabase.rpc("has_permission", { p_key: "manage_access" });
   if (!pode) {
@@ -89,17 +96,24 @@ async function Aparelhos() {
       ) : (
         <>
           <ul>
-            {avisos.map((a: { alert_id: string; kind: string; user_name: string | null; user_code: number | null; created_at: string; seen_at: string | null }) => (
+            {(todos ? avisos : avisos.slice(0, AVISOS_NA_TELA)).map((a: { alert_id: string; kind: string; user_name: string | null; user_code: number | null; created_at: string; seen_at: string | null }) => (
               <li key={a.alert_id} style={{ fontWeight: a.seen_at ? "normal" : "bold" }}>
                 {data.format(new Date(a.created_at))} — {a.user_name ? formatUser(a.user_code ?? 0, a.user_name) : "Alguém"} {AVISOS[a.kind] ?? a.kind}.
               </li>
             ))}
           </ul>
-          {novos > 0 && (
-            <form action={marcarAvisosVistos}>
-              <button type="submit">Marcar como vistos</button>
-            </form>
-          )}
+          <div className="flex flex-wrap items-center gap-3">
+            {avisos.length > AVISOS_NA_TELA && (
+              <Link href={todos ? "/aparelhos" : "/aparelhos?avisos=todos"} scroll={false} className={`${buttonClasses({ variante: "contorno" })} normal-case tracking-normal hover:no-underline`}>
+                {todos ? `Ver só os últimos ${AVISOS_NA_TELA}` : `Todos (${avisos.length})`}
+              </Link>
+            )}
+            {novos > 0 && (
+              <form action={marcarAvisosVistos} className="!m-0">
+                <button type="submit">Marcar como vistos</button>
+              </form>
+            )}
+          </div>
         </>
       )}
 
