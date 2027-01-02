@@ -1,15 +1,22 @@
-# Retomada do trabalho (atualizado em 30/12/2026)
+# Retomada do trabalho (atualizado em 02/01/2027)
 
 Use este arquivo para continuar depois de uma queda de energia. O texto bruto da conversa fica em
 `C:\Users\jr\.claude\projects\d---PROJETO-GRANEL\20d5b93a-dc12-4578-9804-a4fc42132798.jsonl` (no computador do dono).
 
-## Parei aqui (30/12/2026)
-- **Visual verde, etapas 1 a 5: publicadas** (no `main` e enviadas ao GitHub). Falta o dono conferir no site o Pedido (com a câmera do celular) e o Caixa.
-- **Menu lateral** mostra "Nome - Cargo" (`src/lib/nomeECargo.ts`). Se aparecer um telefone, ele foi gravado no campo nome (`profiles.name`); o gestor corrige no botão abaixo.
-- **Botão "Corrigir nome"** em Usuários (só gestor; função `rename_user`, migração **0032**): publicado em 30/12; falta o dono conferir no site.
-- **Próximo:** etapa 6 (página pública, login e avisos). Desenho em `docs/superpowers/specs/2026-12-29-visual-verde-design.md`.
-- Banco da nuvem: migrações 0001 a 0032 aplicadas (a 0032 confirmada pelo dono em 30/12). Nada para rodar no banco.
-- Suítes: 193 Vitest, 667 pgTAP.
+## Parei aqui (02/01/2027)
+- **Publicado em 30/12** (no `main` e no GitHub): visual verde etapas 1 a 5; cor da diferença na auditoria (zero como antes, positiva azul, negativa vermelha; `src/components/ui/Diferenca.tsx`); menu lateral com "Nome - Cargo" (`src/lib/nomeECargo.ts`); botão **Corrigir nome** em Usuários (só gestor; função `rename_user`, migração 0032).
+- Banco da nuvem em dia: migrações 0001 a 0032 (a 0032 confirmada pelo dono). Nada para rodar no banco.
+- Suítes: 193 Vitest, 667 pgTAP. O banco local tem dados de uso manual que fazem o `supabase test db` falhar; em 30/12 os testes rodaram numa cópia vazia, sem apagar esses dados.
+
+### Próximos passos, em ordem
+1. **Urgente, com o dono:** o prazo de acesso da loja dele venceu e ela está nos 3 dias de tolerância; a tela de 02/01 dizia "bloqueado em 2 dias". Em `/dono`, na linha da loja: **Prorrogar / reativar**, data vazia (sem prazo), **Salvar**. Ainda não confirmado. O prazo é da loja, não da pessoa, e não há exceção para a loja do dono.
+2. **Conta de dono vê dados de todas as lojas (aguarda o OK do dono para corrigir).** A leitura direta das tabelas libera tudo para quem está em `platform_owners` (`is_owner()` nas políticas), e várias telas da loja não filtram a loja atual. Visto em Usuários em 02/01 (pessoas de duas lojas na mesma lista). Gestor comum não é atingido. Em 30/12 o dono pediu para desconsiderar; em 02/01 o Claude recomendou corrigir, e ele ainda não respondeu.
+   - Telas a revisar: Usuários, Aparelhos, Produtos, Estoque, Pedido, etiquetas, Auditoria, Movimentações (e o CSV), Fim de expediente, Configurações e Expediente.
+   - **Risco no Expediente:** com mais de uma loja, a consulta `.single()` falha para essa conta, o formulário abre em branco, e salvar em branco apaga o horário da loja. Nas Configurações, o fuso aparece sempre como Brasília.
+   - Caminho: filtrar por `store_id`, como `lerLojaAtual` (`src/app/(app)/auditoria/registro/consulta.ts`).
+3. **Criar a segunda loja de teste:** o dono vai fazer. Por convite em `/dono`, em janela anônima, com outro CNPJ e um e-mail nunca usado. A tela Usuários só cria pessoas da mesma loja, e quem é excluído fica inativo, com o e-mail preso à loja antiga. Foi isso que pareceu vazamento entre lojas em 02/01: o usuário tinha sido criado na loja antiga (o dono confirmou o engano).
+4. **Teste guiado de Configurações:** o roteiro foi entregue na conversa e falta executar. Usar um gestor que não seja dono da plataforma. Conferir: trocar o fuso e voltar; recusas do expediente (dia sem horário, fim antes do início); escala fora do expediente recusada; vendedor barrado fora do horário; gestor nunca barrado; no fim, repor os valores originais.
+5. **Visual, etapa 6** (página pública, login e avisos). Desenho em `docs/superpowers/specs/2026-12-29-visual-verde-design.md`.
 
 ## Onde estamos
 - Granelado: SaaS de controle de estoque de produtos vendidos em pedaços (Next.js 16.5, React 19, Supabase, Vitest). Dono é leigo e fala português: responder em português simples, com passo a passo.
@@ -70,7 +77,7 @@ Use este arquivo para continuar depois de uma queda de energia. O texto bruto da
 Quando há migração nova: `git checkout <ramo>`, `npx supabase db push --remote --dry-run` (deve listar só as migrações novas), depois `npx supabase db push --remote`, depois `git checkout main` e avisar o Claude, que junta no `main` (a Vercel publica o `main` sozinha). Sem migração, basta o Claude juntar no `main`.
 
 ## Pendências (ordem sugerida)
-1. Decidido não fazer (dono, 30/12): filtrar pela loja atual em Movimentações, Usuários e Aparelhos para a conta que é dono e gestor.
+1. Conta de dono vê dados de todas as lojas: ver "Próximos passos", item 2.
 2. **Testes guiados com o dono:** feitos cadastro de produto, entrada de estoque com impressão, reimpressão registrada na auditoria, criação de usuários, aprovação de aparelhos, pedido e caixa, relatórios, fim de expediente e contagem da auditoria (30/12). Falta: configurações.
 3. **CSP** (política de conteúdo) em modo de teste primeiro.
 4. Limite de tentativas de login e backups do Supabase (verificar).
